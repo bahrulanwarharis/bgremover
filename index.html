@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BG Remover Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---- Layout konsep: panel kontrol kiri (fixed) + area preview kanan (scrollable), */
+  /*      mirip aplikasi desktop BG Remover, supaya familiar dipakai. ---- */
+  :root {
+    --bg: #f5f4f2;
+    --panel: #ffffff;
+    --fg: #1b1b1f;
+    --muted: #6b6b73;
+    --border: #e3e1dc;
+    --accent: #2e8b57;
+    --accent-fg: #ffffff;
+    --danger: #c0392b;
+    --danger-bg: #fdecea;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15151a;
+      --panel: #1e1e24;
+      --fg: #f0efec;
+      --muted: #9a98a5;
+      --border: #313138;
+      --accent: #3ca86c;
+      --accent-fg: #0b1510;
+      --danger: #e67868;
+      --danger-bg: #3a2220;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15151a;
+    --panel: #1e1e24;
+    --fg: #f0efec;
+    --muted: #9a98a5;
+    --border: #313138;
+    --accent: #3ca86c;
+    --accent-fg: #0b1510;
+    --danger: #e67868;
+    --danger-bg: #3a2220;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  h1, h2, .display {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    padding: 1.25rem max(16px, env(safe-area-inset-left, 0px));
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; }
+  header .tag { color: var(--muted); font-size: 0.85rem; }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 1.5rem max(16px, env(safe-area-inset-left, 0px)) 2rem max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+  }
+  .controls {
+    flex: 1 1 280px;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: fit-content;
+  }
+  .controls label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+  select, button.file-btn {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+  .hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    line-height: 1.4;
+  }
+  .btn {
+    padding: 0.7rem 1rem;
+    border-radius: 9px;
+    border: none;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-fg); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary { background: var(--bg); color: var(--fg); border: 1px solid var(--border); }
+
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .dropzone.drag { border-color: var(--accent); color: var(--accent); }
+
+  .status-box {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.5;
+    min-height: 1.2em;
+  }
+  .status-box.error { color: var(--danger); background: var(--danger-bg); padding: 0.6rem 0.75rem; border-radius: 8px; }
+
+  .progress-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+
+  .preview-area {
+    flex: 2 1 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .preview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 640px) {
+    .preview-grid { grid-template-columns: 1fr; }
+  }
+  .preview-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .preview-card h2 {
+    font-size: 0.85rem;
+    margin: 0;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .canvas-wrap {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      linear-gradient(45deg, var(--border) 25%, transparent 25%) 0 0 / 16px 16px,
+      linear-gradient(-45deg, var(--border) 25%, transparent 25%) 0 0 / 16px 16px,
+      linear-gradient(45deg, transparent 75%, var(--border) 75%) 0 0 / 16px 16px,
+      linear-gradient(-45deg, transparent 75%, var(--border) 75%) 0 0 / 16px 16px;
+    background-color: var(--panel);
+    overflow: hidden;
+  }
+  .canvas-wrap img { max-width: 100%; max-height: 420px; display: block; }
+  .canvas-wrap .placeholder { color: var(--muted); font-size: 0.85rem; padding: 2rem; text-align: center; }
+
+  footer {
+    padding: 1rem max(16px, env(safe-area-inset-left, 0px)) max(1.5rem, env(safe-area-inset-bottom, 0px));
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>BG Remover Web</h1>
+    <span class="tag">AI 100% di browser Anda — tidak ada upload ke server</span>
+  </header>
+
+  <main>
+    <section class="panel controls">
+      <div>
+        <label for="fileInput">Gambar</label>
+        <div class="dropzone" id="dropzone">
+          Klik atau seret gambar ke sini<br>(JPG, PNG, WEBP)
+        </div>
+        <input type="file" id="fileInput" accept="image/*" style="display:none">
+      </div>
+
+      <div>
+        <label for="modelSelect">Kualitas Model</label>
+        <select id="modelSelect">
+          <option value="isnet_fp16">Standar (±80MB, direkomendasikan)</option>
+          <option value="isnet_quint8">Ringan/Cepat (±40MB, sedikit kurang presisi)</option>
+        </select>
+        <div class="hint">Diunduh sekali oleh browser, lalu tersimpan di cache untuk pemakaian berikutnya.</div>
+      </div>
+
+      <div>
+        <label for="deviceSelect">Akselerasi</label>
+        <select id="deviceSelect">
+          <option value="gpu">GPU (WebGPU, lebih cepat jika didukung browser)</option>
+          <option value="cpu">CPU (paling kompatibel)</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" id="runBtn" disabled>Hapus Background</button>
+      <button class="btn btn-secondary" id="downloadBtn" style="display:none">Simpan Hasil (PNG)</button>
+
+      <div class="progress-track" id="progressTrack" style="display:none">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="status-box" id="statusBox">Pilih gambar untuk mulai.</div>
+    </section>
+
+    <section class="preview-area">
+      <div class="preview-grid">
+        <div class="preview-card panel">
+          <h2>Sebelum</h2>
+          <div class="canvas-wrap" id="beforeWrap"><div class="placeholder">Belum ada gambar</div></div>
+        </div>
+        <div class="preview-card panel">
+          <h2>Sesudah</h2>
+          <div class="canvas-wrap" id="afterWrap"><div class="placeholder">Hasil akan muncul di sini</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Semua pemrosesan AI berjalan lokal di perangkat Anda lewat WebAssembly — gambar tidak pernah dikirim ke server manapun.
+  </footer>
+</div>
+
+<script type="module">
+  const fileInput = document.getElementById('fileInput');
+  const dropzone = document.getElementById('dropzone');
+  const runBtn = document.getElementById('runBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const statusBox = document.getElementById('statusBox');
+  const progressTrack = document.getElementById('progressTrack');
+  const progressFill = document.getElementById('progressFill');
+  const beforeWrap = document.getElementById('beforeWrap');
+  const afterWrap = document.getElementById('afterWrap');
+  const modelSelect = document.getElementById('modelSelect');
+  const deviceSelect = document.getElementById('deviceSelect');
+
+  let currentFile = null;
+  let resultBlob = null;
+  let removeBackgroundFn = null;
+  let libLoadError = null;
+
+  function setStatus(text, isError = false) {
+    statusBox.textContent = text;
+    statusBox.classList.toggle('error', isError);
+  }
+
+  function logError(label, err) {
+    const detail = (err && err.stack) ? err.stack : String(err);
+    console.error(label, err);
+    setStatus(`⚠️ ${label}: ${detail}`.slice(0, 600), true);
+  }
+
+  // ---- Load library (lazy, biar halaman tetap kebuka walau gagal load) ----
+  async function ensureLibLoaded() {
+    if (removeBackgroundFn) return removeBackgroundFn;
+    if (libLoadError) throw libLoadError;
+    setStatus('Memuat library AI...');
+    try {
+      const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+      removeBackgroundFn = mod.removeBackground || mod.default;
+      if (typeof removeBackgroundFn !== 'function') {
+        throw new Error('Modul termuat tapi fungsi removeBackground tidak ditemukan. mod=' + JSON.stringify(Object.keys(mod)));
+      }
+      setStatus('Library AI siap. Pilih gambar untuk mulai.');
+      return removeBackgroundFn;
+    } catch (e) {
+      libLoadError = e;
+      logError('Gagal memuat library AI (cek koneksi internet)', e);
+      throw e;
+    }
+  }
+  ensureLibLoaded().catch(() => {}); // mulai preload di background, abaikan error di titik ini
+
+  // ---- Pemilihan file ----
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('drag');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file) {
+    currentFile = file;
+    resultBlob = null;
+    downloadBtn.style.display = 'none';
+    const url = URL.createObjectURL(file);
+    beforeWrap.innerHTML = `<img src="${url}" alt="before">`;
+    afterWrap.innerHTML = '<div class="placeholder">Hasil akan muncul di sini</div>';
+    runBtn.disabled = false;
+    setStatus(`Gambar dimuat: ${file.name}`);
+  }
+
+  // ---- Proses hapus background ----
+  runBtn.addEventListener('click', async () => {
+    if (!currentFile) return;
+    runBtn.disabled = true;
+    progressTrack.style.display = 'block';
+    progressFill.style.width = '0%';
+    setStatus('Memproses...');
+
+    try {
+      const fn = await ensureLibLoaded();
+
+      const result = await fn(currentFile, {
+        model: modelSelect.value,
+        device: deviceSelect.value,
+        output: { format: 'image/png', quality: 1.0, type: 'foreground' },
+        progress: (key, current, total) => {
+          if (total > 0) {
+            const pct = Math.round((current / total) * 100);
+            progressFill.style.width = pct + '%';
+            setStatus(`Memproses: ${key} (${pct}%)`);
+          }
+        },
+      });
+
+      resultBlob = result;
+      const url = URL.createObjectURL(result);
+      afterWrap.innerHTML = `<img src="${url}" alt="after">`;
+      downloadBtn.style.display = 'block';
+
+      const bitmap = await createImageBitmap(result);
+      setStatus(`Selesai! Resolusi hasil: ${bitmap.width}×${bitmap.height}px.`);
+      progressTrack.style.display = 'none';
+    } catch (e) {
+      logError('Gagal memproses gambar', e);
+      progressTrack.style.display = 'none';
+    } finally {
+      runBtn.disabled = false;
+    }
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    if (!resultBlob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(resultBlob);
+    const base = currentFile ? currentFile.name.replace(/\.[^.]+$/, '') : 'hasil';
+    a.download = `${base}_nobg.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+</script>
+</body>
+</html>
