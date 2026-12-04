@@ -254,6 +254,16 @@
         </select>
       </div>
 
+      <div>
+        <label for="edgeModeSelect">Mode Tepi</label>
+        <select id="edgeModeSelect">
+          <option value="standard">Standar (cepat)</option>
+          <option value="sharp">Tegas - Presisi (GrabCut)</option>
+          <option value="hybrid">Gabungan Otomatis (Rambut + Tegas)</option>
+        </select>
+        <div class="hint" id="edgeModeHint">Langsung pakai hasil AI. Paling cepat.</div>
+      </div>
+
       <button class="btn btn-primary" id="runBtn" disabled>Hapus Background</button>
       <button class="btn btn-secondary" id="downloadBtn" style="display:none">Simpan Hasil (PNG)</button>
 
@@ -294,11 +304,24 @@
   const afterWrap = document.getElementById('afterWrap');
   const modelSelect = document.getElementById('modelSelect');
   const deviceSelect = document.getElementById('deviceSelect');
+  const edgeModeSelect = document.getElementById('edgeModeSelect');
+  const edgeModeHint = document.getElementById('edgeModeHint');
+
+  const EDGE_MODE_HINTS = {
+    standard: 'Langsung pakai hasil AI. Paling cepat.',
+    sharp: 'Terbaik untuk objek garis tegas & kontras tinggi (produk, kotak, benda geometris). Tepi dikunci ke batas warna asli di foto. Butuh download tambahan (OpenCV, ±9MB) saat pertama dipakai.',
+    hybrid: 'Otomatis per-area dalam satu foto: rambut/bulu diseleksi halus, garis tegas diseleksi tajam. Butuh download tambahan (OpenCV, ±9MB) saat pertama dipakai.',
+  };
+  edgeModeSelect.addEventListener('change', () => {
+    edgeModeHint.textContent = EDGE_MODE_HINTS[edgeModeSelect.value] || '';
+  });
 
   let currentFile = null;
   let resultBlob = null;
   let removeBackgroundFn = null;
   let libLoadError = null;
+  let cvInstance = null;
+  let cvLoadError = null;
 
   function setStatus(text, isError = false) {
     statusBox.textContent = text;
@@ -331,6 +354,188 @@
     }
   }
   ensureLibLoaded().catch(() => {}); // mulai preload di background, abaikan error di titik ini
+
+  // ---- Load OpenCV.js (lazy, cuma kalau mode Tegas/Gabungan dipilih) ----
+  async function ensureCvLoaded() {
+    if (cvInstance) return cvInstance;
+    if (cvLoadError) throw cvLoadError;
+    setStatus('Memuat OpenCV (untuk mode Tegas/Gabungan)...');
+    try {
+      const mod = await import('https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.11.0-release.1/+esm');
+      const cvReady = mod.default;
+      cvInstance = await cvReady;
+      return cvInstance;
+    } catch (e) {
+      cvLoadError = e;
+      logError('Gagal memuat OpenCV', e);
+      throw e;
+    }
+  }
+
+  // ---- Helper: ambil ImageData ukuran asli dari File atau Blob gambar ----
+  async function imageDataFromImageSource(fileOrBlob) {
+    const bitmap = await createImageBitmap(fileOrBlob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bitmap, 0, 0);
+    return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+  }
+
+  // ---- Refine tepi pakai GrabCut: mengunci ulang tepi ke batas warna asli ----
+  function refineEdgesGrabCut(cv, origMatRGBA, alphaMat) {
+    let bgr = new cv.Mat();
+    cv.cvtColor(origMatRGBA, bgr, cv.COLOR_RGBA2BGR);
+
+    let gcMask = new cv.Mat(alphaMat.rows, alphaMat.cols, cv.CV_8UC1);
+    const alphaData = alphaMat.data;
+    const gcData = gcMask.data;
+    let hasSeed = false;
+    for (let i = 0; i < alphaData.length; i++) {
+      const a = alphaData[i];
+      if (a > 200) { gcData[i] = cv.GC_FGD; hasSeed = true; }
+      else if (a > 50) { gcData[i] = cv.GC_PR_FGD; hasSeed = true; }
+      else if (a <= 5) { gcData[i] = cv.GC_BGD; }
+      else { gcData[i] = cv.GC_PR_BGD; }
+    }
+
+    if (!hasSeed) {
+      bgr.delete(); gcMask.delete();
+      return alphaMat.clone();
+    }
+
+    let bgdModel = new cv.Mat();
+    let fgdModel = new cv.Mat();
+    let rect = new cv.Rect(0, 0, alphaMat.cols, alphaMat.rows);
+    let refinedBlur;
+
+    try {
+      cv.grabCut(bgr, gcMask, rect, bgdModel, fgdModel, 5, cv.GC_INIT_WITH_MASK);
+
+      let refined = new cv.Mat(alphaMat.rows, alphaMat.cols, cv.CV_8UC1);
+      const refData = refined.data;
+      const gcData2 = gcMask.data;
+      for (let i = 0; i < gcData2.length; i++) {
+        const v = gcData2[i];
+        refData[i] = (v === cv.GC_FGD || v === cv.GC_PR_FGD) ? 255 : 0;
+      }
+      refinedBlur = new cv.Mat();
+      // Anti-alias tipis supaya tepi tidak bergerigi
+      cv.GaussianBlur(refined, refinedBlur, new cv.Size(3, 3), 0.6, 0.6, cv.BORDER_DEFAULT);
+      refined.delete();
+    } catch (e) {
+      console.error('GrabCut gagal, pakai alpha asli sebagai fallback:', e);
+      refinedBlur = alphaMat.clone();
+    }
+
+    bgr.delete(); gcMask.delete(); bgdModel.delete(); fgdModel.delete();
+    return refinedBlur;
+  }
+
+  // ---- Peta 'koherensi arah tepi': 1 = garis tegas/lurus, 0 = tekstur kacau (rambut/bulu) ----
+  function edgeCoherenceMap(cv, origMatRGBA, width, height) {
+    let gray = new cv.Mat();
+    cv.cvtColor(origMatRGBA, gray, cv.COLOR_RGBA2GRAY);
+
+    const sigma = Math.min(12, Math.max(3, Math.max(width, height) * 0.005));
+
+    let gx = new cv.Mat(), gy = new cv.Mat();
+    cv.Sobel(gray, gx, cv.CV_32F, 1, 0, 3);
+    cv.Sobel(gray, gy, cv.CV_32F, 0, 1, 3);
+
+    let gxx = new cv.Mat(), gyy = new cv.Mat(), gxy = new cv.Mat();
+    cv.multiply(gx, gx, gxx);
+    cv.multiply(gy, gy, gyy);
+    cv.multiply(gx, gy, gxy);
+
+    let jxx = new cv.Mat(), jyy = new cv.Mat(), jxy = new cv.Mat();
+    const ksize = new cv.Size(0, 0);
+    cv.GaussianBlur(gxx, jxx, ksize, sigma, sigma, cv.BORDER_DEFAULT);
+    cv.GaussianBlur(gyy, jyy, ksize, sigma, sigma, cv.BORDER_DEFAULT);
+    cv.GaussianBlur(gxy, jxy, ksize, sigma, sigma, cv.BORDER_DEFAULT);
+
+    const jxxData = jxx.data32F, jyyData = jyy.data32F, jxyData = jxy.data32F;
+    const n = jxxData.length;
+    const coherence = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const diff = jxxData[i] - jyyData[i];
+      const num = Math.sqrt(diff * diff + 4 * jxyData[i] * jxyData[i]);
+      const den = jxxData[i] + jyyData[i] + 1e-6;
+      let c = num / den;
+      coherence[i] = c < 0 ? 0 : (c > 1 ? 1 : c);
+    }
+
+    gray.delete(); gx.delete(); gy.delete();
+    gxx.delete(); gyy.delete(); gxy.delete();
+    jxx.delete(); jyy.delete(); jxy.delete();
+    return coherence;
+  }
+
+  // ---- Gabungkan alpha_soft (AI biasa) + alpha_sharp (GrabCut) pakai peta koherensi ----
+  function blendEdgesHybrid(cv, alphaSoftMat, alphaSharpMat, coherence) {
+    const soft = alphaSoftMat.data;
+    const sharp = alphaSharpMat.data;
+    const n = soft.length;
+    const blended = new cv.Mat(alphaSoftMat.rows, alphaSoftMat.cols, cv.CV_8UC1);
+    const out = blended.data;
+    for (let i = 0; i < n; i++) {
+      const s = soft[i], h = sharp[i];
+      const inBand = (s > 3 && s < 252) || (h > 3 && h < 252);
+      if (inBand) {
+        const w = coherence[i]; // bobot menuju 'tegas'
+        let v = Math.round(w * h + (1 - w) * s);
+        out[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
+      } else {
+        out[i] = s;
+      }
+    }
+    return blended;
+  }
+
+  // ---- Terapkan mode Tegas/Gabungan ke hasil AI mentah ----
+  async function applyEdgeMode(edgeMode, originalFile, aiResultBlob, width, height) {
+    const cv = await ensureCvLoaded();
+
+    const origImageData = await imageDataFromImageSource(originalFile);
+    const aiImageData = await imageDataFromImageSource(aiResultBlob);
+
+    let origMat = cv.matFromImageData(origImageData);
+    let alphaMat = new cv.Mat(height, width, cv.CV_8UC1);
+    const rgbaData = aiImageData.data;
+    const alphaArr = alphaMat.data;
+    for (let i = 0, p = 3; i < alphaArr.length; i++, p += 4) {
+      alphaArr[i] = rgbaData[p];
+    }
+
+    let finalAlphaMat;
+    if (edgeMode === 'sharp') {
+      finalAlphaMat = refineEdgesGrabCut(cv, origMat, alphaMat);
+    } else {
+      const sharpMat = refineEdgesGrabCut(cv, origMat, alphaMat);
+      const coherence = edgeCoherenceMap(cv, origMat, width, height);
+      finalAlphaMat = blendEdgesHybrid(cv, alphaMat, sharpMat, coherence);
+      sharpMat.delete();
+    }
+
+    const outAlpha = finalAlphaMat.data;
+    const outImageData = new ImageData(width, height);
+    const outData = outImageData.data;
+    for (let i = 0, p = 0; i < outAlpha.length; i++, p += 4) {
+      outData[p] = rgbaData[p];
+      outData[p + 1] = rgbaData[p + 1];
+      outData[p + 2] = rgbaData[p + 2];
+      outData[p + 3] = outAlpha[i];
+    }
+
+    origMat.delete(); alphaMat.delete(); finalAlphaMat.delete();
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').putImageData(outImageData, 0, 0);
+    return await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  }
 
   // ---- Pemilihan file ----
   dropzone.addEventListener('click', () => fileInput.click());
@@ -369,7 +574,7 @@
     try {
       const fn = await ensureLibLoaded();
 
-      const result = await fn(currentFile, {
+      let result = await fn(currentFile, {
         model: modelSelect.value,
         device: deviceSelect.value,
         output: { format: 'image/png', quality: 1.0, type: 'foreground' },
@@ -381,6 +586,14 @@
           }
         },
       });
+
+      const bitmapCheck = await createImageBitmap(result);
+      const edgeMode = edgeModeSelect.value;
+
+      if (edgeMode !== 'standard') {
+        setStatus(edgeMode === 'sharp' ? 'Mempertajam tepi (GrabCut)...' : 'Menggabungkan tepi halus & tegas...');
+        result = await applyEdgeMode(edgeMode, currentFile, result, bitmapCheck.width, bitmapCheck.height);
+      }
 
       resultBlob = result;
       const url = URL.createObjectURL(result);
