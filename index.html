@@ -383,13 +383,47 @@
     return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
   }
 
-  // ---- Refine tepi pakai GrabCut: mengunci ulang tepi ke batas warna asli ----
-  function refineEdgesGrabCut(cv, origMatRGBA, alphaMat) {
-    let bgr = new cv.Mat();
-    cv.cvtColor(origMatRGBA, bgr, cv.COLOR_RGBA2BGR);
+  // ---- Helper: resize Mat supaya sisi terpanjang <= maxSide (untuk kerja cepat) ----
+  const CV_WORK_MAX_SIDE = 768;
 
-    let gcMask = new cv.Mat(alphaMat.rows, alphaMat.cols, cv.CV_8UC1);
-    const alphaData = alphaMat.data;
+  function resizeMatMaxSide(cv, mat, maxSide) {
+    const longSide = Math.max(mat.rows, mat.cols);
+    if (longSide <= maxSide) {
+      return { mat: mat.clone(), scale: 1 };
+    }
+    const scale = maxSide / longSide;
+    const newCols = Math.max(1, Math.round(mat.cols * scale));
+    const newRows = Math.max(1, Math.round(mat.rows * scale));
+    let dst = new cv.Mat();
+    cv.resize(mat, dst, new cv.Size(newCols, newRows), 0, 0, cv.INTER_AREA);
+    return { mat: dst, scale };
+  }
+
+  function resizeMatToSize(cv, mat, cols, rows, interpolation) {
+    let dst = new cv.Mat();
+    cv.resize(mat, dst, new cv.Size(cols, rows), 0, 0, interpolation);
+    return dst;
+  }
+
+  function yieldToUI() {
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  // ---- Refine tepi pakai GrabCut: mengunci ulang tepi ke batas warna asli ----
+  // Diproses di resolusi lebih kecil (GrabCut berat di WASM), lalu hasilnya
+  // di-upscale kembali ke resolusi ASLI penuh sebelum dikembalikan.
+  function refineEdgesGrabCut(cv, origMatRGBA, alphaMat) {
+    const fullCols = alphaMat.cols, fullRows = alphaMat.rows;
+    const { mat: origSmall, scale } = resizeMatMaxSide(cv, origMatRGBA, CV_WORK_MAX_SIDE);
+    const alphaSmall = (scale === 1)
+      ? alphaMat.clone()
+      : resizeMatToSize(cv, alphaMat, origSmall.cols, origSmall.rows, cv.INTER_LINEAR);
+
+    let bgr = new cv.Mat();
+    cv.cvtColor(origSmall, bgr, cv.COLOR_RGBA2BGR);
+
+    let gcMask = new cv.Mat(alphaSmall.rows, alphaSmall.cols, cv.CV_8UC1);
+    const alphaData = alphaSmall.data;
     const gcData = gcMask.data;
     let hasSeed = false;
     for (let i = 0; i < alphaData.length; i++) {
@@ -400,45 +434,61 @@
       else { gcData[i] = cv.GC_PR_BGD; }
     }
 
+    let refinedSmall;
     if (!hasSeed) {
-      bgr.delete(); gcMask.delete();
-      return alphaMat.clone();
-    }
-
-    let bgdModel = new cv.Mat();
-    let fgdModel = new cv.Mat();
-    let rect = new cv.Rect(0, 0, alphaMat.cols, alphaMat.rows);
-    let refinedBlur;
-
-    try {
-      cv.grabCut(bgr, gcMask, rect, bgdModel, fgdModel, 5, cv.GC_INIT_WITH_MASK);
-
-      let refined = new cv.Mat(alphaMat.rows, alphaMat.cols, cv.CV_8UC1);
-      const refData = refined.data;
-      const gcData2 = gcMask.data;
-      for (let i = 0; i < gcData2.length; i++) {
-        const v = gcData2[i];
-        refData[i] = (v === cv.GC_FGD || v === cv.GC_PR_FGD) ? 255 : 0;
+      refinedSmall = alphaSmall.clone();
+    } else {
+      const bgdModel = new cv.Mat();
+      const fgdModel = new cv.Mat();
+      const rect = new cv.Rect(0, 0, alphaSmall.cols, alphaSmall.rows);
+      try {
+        cv.grabCut(bgr, gcMask, rect, bgdModel, fgdModel, 5, cv.GC_INIT_WITH_MASK);
+        const refined = new cv.Mat(alphaSmall.rows, alphaSmall.cols, cv.CV_8UC1);
+        const refData = refined.data;
+        const gcData2 = gcMask.data;
+        for (let i = 0; i < gcData2.length; i++) {
+          const v = gcData2[i];
+          refData[i] = (v === cv.GC_FGD || v === cv.GC_PR_FGD) ? 255 : 0;
+        }
+        refinedSmall = new cv.Mat();
+        // Anti-alias tipis supaya tepi tidak bergerigi
+        cv.GaussianBlur(refined, refinedSmall, new cv.Size(3, 3), 0.6, 0.6, cv.BORDER_DEFAULT);
+        refined.delete();
+      } catch (e) {
+        console.error('GrabCut gagal, pakai alpha asli sebagai fallback:', e);
+        refinedSmall = alphaSmall.clone();
+      } finally {
+        bgdModel.delete();
+        fgdModel.delete();
       }
-      refinedBlur = new cv.Mat();
-      // Anti-alias tipis supaya tepi tidak bergerigi
-      cv.GaussianBlur(refined, refinedBlur, new cv.Size(3, 3), 0.6, 0.6, cv.BORDER_DEFAULT);
-      refined.delete();
-    } catch (e) {
-      console.error('GrabCut gagal, pakai alpha asli sebagai fallback:', e);
-      refinedBlur = alphaMat.clone();
     }
 
-    bgr.delete(); gcMask.delete(); bgdModel.delete(); fgdModel.delete();
-    return refinedBlur;
+    bgr.delete();
+    gcMask.delete();
+
+    let refinedFull;
+    if (scale === 1) {
+      refinedFull = refinedSmall;
+    } else {
+      refinedFull = resizeMatToSize(cv, refinedSmall, fullCols, fullRows, cv.INTER_LINEAR);
+      refinedSmall.delete();
+    }
+
+    origSmall.delete();
+    alphaSmall.delete();
+    return refinedFull;
   }
 
   // ---- Peta 'koherensi arah tepi': 1 = garis tegas/lurus, 0 = tekstur kacau (rambut/bulu) ----
+  // Juga diproses di resolusi kerja yang lebih kecil, lalu di-upscale ke resolusi penuh.
   function edgeCoherenceMap(cv, origMatRGBA, width, height) {
-    let gray = new cv.Mat();
-    cv.cvtColor(origMatRGBA, gray, cv.COLOR_RGBA2GRAY);
+    const { mat: origSmall, scale } = resizeMatMaxSide(cv, origMatRGBA, CV_WORK_MAX_SIDE);
+    const workW = origSmall.cols, workH = origSmall.rows;
 
-    const sigma = Math.min(12, Math.max(3, Math.max(width, height) * 0.005));
+    let gray = new cv.Mat();
+    cv.cvtColor(origSmall, gray, cv.COLOR_RGBA2GRAY);
+
+    const sigma = Math.min(12, Math.max(3, Math.max(workW, workH) * 0.005));
 
     let gx = new cv.Mat(), gy = new cv.Mat();
     cv.Sobel(gray, gx, cv.CV_32F, 1, 0, 3);
@@ -457,19 +507,32 @@
 
     const jxxData = jxx.data32F, jyyData = jyy.data32F, jxyData = jxy.data32F;
     const n = jxxData.length;
-    const coherence = new Float32Array(n);
+    let coherenceSmall = new cv.Mat(workH, workW, cv.CV_32FC1);
+    const cohData = coherenceSmall.data32F;
     for (let i = 0; i < n; i++) {
       const diff = jxxData[i] - jyyData[i];
       const num = Math.sqrt(diff * diff + 4 * jxyData[i] * jxyData[i]);
       const den = jxxData[i] + jyyData[i] + 1e-6;
       let c = num / den;
-      coherence[i] = c < 0 ? 0 : (c > 1 ? 1 : c);
+      cohData[i] = c < 0 ? 0 : (c > 1 ? 1 : c);
     }
 
     gray.delete(); gx.delete(); gy.delete();
     gxx.delete(); gyy.delete(); gxy.delete();
     jxx.delete(); jyy.delete(); jxy.delete();
-    return coherence;
+
+    let coherenceFull;
+    if (scale === 1) {
+      coherenceFull = coherenceSmall;
+    } else {
+      coherenceFull = resizeMatToSize(cv, coherenceSmall, width, height, cv.INTER_LINEAR);
+      coherenceSmall.delete();
+    }
+    origSmall.delete();
+
+    const result = coherenceFull.data32F.slice(); // salin keluar sebelum Mat-nya dihapus
+    coherenceFull.delete();
+    return result;
   }
 
   // ---- Gabungkan alpha_soft (AI biasa) + alpha_sharp (GrabCut) pakai peta koherensi ----
@@ -508,14 +571,20 @@
       alphaArr[i] = rgbaData[p];
     }
 
+    await yieldToUI(); // kasih browser kesempatan repaint sebelum komputasi berat
+
     let finalAlphaMat;
     if (edgeMode === 'sharp') {
       finalAlphaMat = refineEdgesGrabCut(cv, origMat, alphaMat);
+      await yieldToUI();
     } else {
       const sharpMat = refineEdgesGrabCut(cv, origMat, alphaMat);
+      await yieldToUI();
       const coherence = edgeCoherenceMap(cv, origMat, width, height);
+      await yieldToUI();
       finalAlphaMat = blendEdgesHybrid(cv, alphaMat, sharpMat, coherence);
       sharpMat.delete();
+      await yieldToUI();
     }
 
     const outAlpha = finalAlphaMat.data;
