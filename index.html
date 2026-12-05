@@ -1349,9 +1349,9 @@ select:disabled{opacity:.62;cursor:not-allowed}
 
   function setMatteEditing(enabled) {
     matteEditing = enabled;
-    // Brush visualization is transient: keep the selection masks internally,
-    // but never redraw old brush trails when entering or switching tools.
-    if (enabled) clearMatteOverlayMarks();
+    // The live stroke is only a preview, but the saved selection mask remains
+    // visible. Rebuild its colored overlay whenever the user enters or switches tools.
+    if (enabled) redrawMatteOverlayFromSelection();
     if (matteStage) matteStage.classList.toggle('editing', enabled);
     matteEditBtn.title = enabled ? 'Mode kuas aktif' : 'Mode normal';
     matteEditBtn.setAttribute('aria-label', matteEditBtn.title);
@@ -2009,9 +2009,9 @@ select:disabled{opacity:.62;cursor:not-allowed}
       isEdgeSharpenApplied = false; appliedEdgeSharpenStrength = null;
       isFringeCleanupApplied = false; appliedFringeCleanupStrength = null;
       updateAfterPreview(finalBlob, 'Hasil dengan area objek dipulihkan');
-      // The correction is committed to the result; the brush overlay is only
-      // a temporary gesture preview and must disappear after processing.
-      clearMatteOverlayMarks();
+      // Keep the saved green restore mask visible after processing. The image
+      // result is committed independently, so switching tools won't erase it.
+      redrawMatteOverlayFromSelection();
       if (!keepToolActive) deactivateMatteTool();
       matteHelp.textContent = keepToolActive
         ? `Pulihkan objek otomatis diterapkan ${Math.round(strength * 100)}%. Brush tetap aktif untuk sapuan berikutnya.`
@@ -2071,9 +2071,9 @@ select:disabled{opacity:.62;cursor:not-allowed}
       isEdgeSharpenApplied = false; appliedEdgeSharpenStrength = null;
       isFringeCleanupApplied = false; appliedFringeCleanupStrength = null;
       updateAfterPreview(finalBlob, 'Hasil dengan background brush');
-      // The correction is committed to the result; the brush overlay is only
-      // a temporary gesture preview and must disappear after processing.
-      clearMatteOverlayMarks();
+      // Keep the saved red background mask visible after processing. Its mask
+      // remains separate from the restore mask and survives tool switching.
+      redrawMatteOverlayFromSelection();
       if (!keepToolActive) deactivateMatteTool();
       updateSharpenControls();
       downloadBtn.classList.remove('hidden');
@@ -2170,9 +2170,8 @@ select:disabled{opacity:.62;cursor:not-allowed}
       sharpenEnabled.checked = false;
       edgeSharpenEnabled.checked = false;
       updateAfterPreview(finalBlob, 'Hasil selective alpha matting');
-      // Keep the internal selection mask and the processed result, but remove
-      // the visible brush trail immediately after every completed stroke.
-      clearMatteOverlayMarks();
+      // Preserve the saved purple selection visualization after processing.
+      redrawMatteOverlayFromSelection();
       if (!keepToolActive) deactivateMatteTool();
       matteHelp.textContent = keepToolActive
         ? `Alpha Matting otomatis diterapkan ${Math.round(intensity * 100)}%. Brush tetap aktif untuk sapuan berikutnya.`
