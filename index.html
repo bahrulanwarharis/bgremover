@@ -3,293 +3,404 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BG Remover Web</title>
+<title>BG Remover — Studio</title>
+<meta name="theme-color" content="#0c1020">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* ---- Layout konsep: panel kontrol kiri (fixed) + area preview kanan (scrollable), */
-  /*      mirip aplikasi desktop BG Remover, supaya familiar dipakai. ---- */
-  :root {
-    --bg: #f5f4f2;
-    --panel: #ffffff;
-    --fg: #1b1b1f;
-    --muted: #6b6b73;
-    --border: #e3e1dc;
-    --accent: #2e8b57;
-    --accent-fg: #ffffff;
-    --danger: #c0392b;
-    --danger-bg: #fdecea;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #15151a;
-      --panel: #1e1e24;
-      --fg: #f0efec;
-      --muted: #9a98a5;
-      --border: #313138;
-      --accent: #3ca86c;
-      --accent-fg: #0b1510;
-      --danger: #e67868;
-      --danger-bg: #3a2220;
-      color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #15151a;
-    --panel: #1e1e24;
-    --fg: #f0efec;
-    --muted: #9a98a5;
-    --border: #313138;
-    --accent: #3ca86c;
-    --accent-fg: #0b1510;
-    --danger: #e67868;
-    --danger-bg: #3a2220;
-    color-scheme: dark;
-  }
+:root{
+  color-scheme:dark;
+  --bg:#090d19;--bg2:#0d1324;--panel:#111a2d;--panel2:#0d1628;
+  --line:rgba(150,170,215,.16);--line2:rgba(150,170,215,.25);
+  --text:#f4f7ff;--muted:#94a2bd;--muted2:#71809d;
+  --accent:#8b70ff;--accent2:#35c9e8;--green:#39d6a0;--red:#ff7185;
+  --shadow:0 22px 70px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:'DM Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 18% -10%,rgba(101,77,220,.22),transparent 38%),radial-gradient(ellipse at 88% 2%,rgba(28,174,204,.13),transparent 32%),linear-gradient(180deg,#0b1020 0%,#090d19 68%);}
+button,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:76px;padding:0 clamp(18px,4vw,54px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(9,13,25,.72);backdrop-filter:blur(18px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#886cff,#27bfdc);box-shadow:0 8px 24px rgba(111,95,255,.28);font-size:19px;font-weight:700;color:white}
+.brand-name{font:700 17px 'Space Grotesk',sans-serif;letter-spacing:-.4px}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:.2px}
+.top-right{display:flex;align-items:center;gap:10px}
+.local-badge{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(57,214,160,.22);border-radius:999px;color:#a6efd7;background:rgba(57,214,160,.07);font-size:12px;font-weight:600;white-space:nowrap}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(57,214,160,.8)}
+main{width:min(1480px,100%);margin:0 auto;padding:38px clamp(16px,4vw,54px) 42px;flex:1}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.8px;color:#a79aff;font-weight:700;margin-bottom:10px}
+h1{font:700 clamp(28px,3.4vw,42px)/1.08 'Space Grotesk',sans-serif;letter-spacing:-1.6px;margin:0}
+.intro p{color:var(--muted);font-size:14px;margin:10px 0 0;line-height:1.6;max-width:620px}
+.intro-chip{font-size:12px;color:#c7d2e9;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:10px;padding:10px 13px;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
+.panel{border:1px solid var(--line);background:linear-gradient(160deg,rgba(20,31,53,.96),rgba(13,21,38,.96));border-radius:18px;box-shadow:var(--shadow)}
+.control-panel{padding:20px;display:flex;flex-direction:column;gap:20px}
+.section-title{font:600 14px 'Space Grotesk',sans-serif;display:flex;align-items:center;gap:9px;margin:0 0 13px}
+.step{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(139,112,255,.15);color:#b9abff;font:700 11px 'DM Sans',sans-serif}
+.dropzone{border:1.5px dashed rgba(153,167,206,.34);border-radius:14px;min-height:166px;padding:20px 14px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:9px;background:linear-gradient(145deg,rgba(118,94,255,.07),rgba(41,187,218,.035));transition:.2s ease;cursor:pointer}
+.dropzone:hover,.dropzone.drag{border-color:#9d8aff;background:rgba(139,112,255,.12);transform:translateY(-1px)}
+.upload-icon{height:42px;width:42px;border-radius:13px;background:rgba(139,112,255,.16);display:grid;place-items:center;color:#c0b5ff;font-size:20px}
+.drop-title{font-weight:700;font-size:13px;color:#eef1ff}.drop-sub{font-size:11px;color:var(--muted);line-height:1.5}.browse-link{color:#b9aaff;font-weight:700}
+.file-meta{display:none;margin-top:10px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
+.file-name{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-detail{font-size:11px;color:var(--muted);margin-top:4px}
+.field{display:flex;flex-direction:column;gap:8px}.field label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#9daac4;font-weight:700}
+select{width:100%;appearance:none;border:1px solid var(--line2);border-radius:10px;padding:12px 38px 12px 12px;color:#eef2ff;background:#0c1426 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a2bd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center;font-size:12px;outline:none}
+select:focus{border-color:#8b70ff;box-shadow:0 0 0 3px rgba(139,112,255,.13)}
+select:disabled{opacity:.62;cursor:not-allowed}
+.hint{font-size:11px;line-height:1.5;color:var(--muted2)}
+.divider{height:1px;background:var(--line);margin:-3px 0}
+.actions{display:flex;flex-direction:column;gap:9px}
+.btn{border:0;border-radius:11px;padding:13px 15px;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .18s,filter .18s,opacity .18s}
+.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn-primary{color:white;background:linear-gradient(105deg,#795cf4,#4488f3 58%,#20b9d6);box-shadow:0 10px 26px rgba(92,95,244,.24)}
+.btn-secondary{color:#d8e1f5;background:rgba(255,255,255,.045);border:1px solid var(--line2)}
+.btn-quiet{background:transparent;color:#a9b5ce;padding:9px 10px;font-size:11px;border:1px solid var(--line)}
+.progress-area{display:none;gap:9px}.progress-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.progress-track{height:6px;border-radius:99px;background:#202a40;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#876cff,#35c9e8);border-radius:99px;transition:width .2s}
+.status{min-height:34px;font-size:11px;line-height:1.5;color:var(--muted);padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);overflow-wrap:anywhere}.status.error{color:#ffacb7;border-color:rgba(255,113,133,.28);background:rgba(255,113,133,.07)}
+.privacy-note{font-size:10px;line-height:1.55;color:var(--muted2);display:flex;gap:8px;align-items:flex-start}.privacy-note span{color:#63dcb2;font-size:13px}
+.preview-panel{padding:18px;min-width:0}.preview-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:15px}.preview-head h2{font:600 15px 'Space Grotesk',sans-serif;margin:0}.preview-head p{font-size:11px;color:var(--muted);margin:4px 0 0}.preview-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.tool-btn{border:1px solid var(--line);background:rgba(255,255,255,.035);color:#bdc9df;border-radius:8px;font-size:10px;font-weight:700;padding:8px 10px}.tool-btn.active{border-color:rgba(139,112,255,.55);background:rgba(139,112,255,.13);color:#d6cdff}
+.zoom-control{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035)}.zoom-btn{width:28px;height:26px;border:0;border-radius:7px;background:transparent;color:#e2e9fb;font-size:17px;line-height:1}.zoom-btn:hover{background:rgba(139,112,255,.17)}.zoom-readout{min-width:48px;text-align:center;font-size:10px;font-weight:800;color:#e6eaff;font-variant-numeric:tabular-nums}.nav-hint{font-size:9px;color:var(--muted2);margin-right:4px;white-space:nowrap}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.preview-card{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0a1020;min-width:0}.preview-card-head{padding:12px 13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:rgba(255,255,255,.018)}.preview-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}.label-dot{width:7px;height:7px;border-radius:50%;background:#77849d}.preview-card.after .label-dot{background:#42d6a5;box-shadow:0 0 10px rgba(66,214,165,.55)}.preview-resolution{font-size:10px;color:var(--muted2);font-variant-numeric:tabular-nums}
+.canvas-wrap{height:clamp(300px,48vw,590px);min-height:300px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:grab;background-color:#10192b;background-image:linear-gradient(45deg,rgba(139,157,190,.12) 25%,transparent 25%),linear-gradient(-45deg,rgba(139,157,190,.12) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,rgba(139,157,190,.12) 75%),linear-gradient(-45deg,transparent 75%,rgba(139,157,190,.12) 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0}
+.canvas-wrap img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center;will-change:transform}
+.canvas-wrap.is-panning{cursor:grabbing}.canvas-wrap.space-pan-ready{cursor:grab}
+.canvas-wrap.actual-size{align-items:flex-start;justify-content:flex-start}.canvas-wrap.actual-size img{max-width:none;max-height:none}
+.placeholder{padding:26px;color:#71809d;font-size:12px;text-align:center;line-height:1.6;max-width:260px}.placeholder-icon{font-size:28px;opacity:.55;display:block;margin-bottom:10px}
 
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: 'Inter', system-ui, sans-serif;
-    min-height: 100vh;
-  }
-  h1, h2, .display {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-  }
+.matte-panel-head.compact{align-items:center;margin-bottom:10px}
+.matte-panel-head.compact p{max-width:none}
+.matte-toolbar.compact{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.matte-icon-row{display:flex;align-items:center;gap:7px}
+.matte-icon-btn{width:36px;height:36px;display:inline-grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.04);color:#c9d5ed;transition:.16s ease}
+.matte-icon-btn svg{width:17px;height:17px;display:block}
+.matte-icon-btn:hover:not(:disabled){border-color:rgba(139,112,255,.55);background:rgba(139,112,255,.12);color:#f2efff}
+.matte-icon-btn.active,.matte-icon-btn.selected{border-color:rgba(139,112,255,.72);background:rgba(139,112,255,.19);color:#e3dcff;box-shadow:0 0 0 2px rgba(139,112,255,.07)}
+.matte-icon-btn:disabled{opacity:.38;cursor:not-allowed}
+.matte-history-btn{color:#c6d5f0;background:rgba(255,255,255,.025)}
+.matte-history-btn:not(:disabled):hover{border-color:rgba(53,201,232,.45);background:rgba(53,201,232,.09);color:#e8fbff}
+.matte-icon-btn.matte-apply-icon{margin-left:auto;color:#071a17;background:linear-gradient(120deg,#43d6a0,#35c9e8);border-color:transparent}
+.matte-icon-btn.restore-tool-btn{color:#8fe7ba}.matte-icon-btn.restore-tool-btn.active{color:#071a17;background:linear-gradient(120deg,#65e6a8,#39c98d);border-color:transparent}
+.matte-icon-btn.bg-remove-tool-btn{color:#ff9aa9}.matte-icon-btn.bg-remove-tool-btn.active{color:#2a0710;background:linear-gradient(120deg,#ff9aaa,#ff6c86);border-color:transparent}
+.matte-icon-btn.matte-apply-icon:disabled{opacity:.35;color:#c1ccda;background:#304057}
+.matte-tool-separator{height:22px;width:1px;background:var(--line2);margin:0 2px}
+.matte-slider-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.matte-range-control{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025)}
+.matte-range-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}
+.matte-range-label svg{width:14px;height:14px;color:#b3a6ff;flex:none}
+.matte-range-label strong{margin-left:auto;color:#e4eaff;font-size:10px;font-variant-numeric:tabular-nums}
+.matte-range-control.strength .matte-range-label svg{color:#77d8ee}
+.matte-range-control input{width:100%;margin:0;accent-color:#9a83ff}
+.matte-range-control.strength input{accent-color:#43c7e5}
+.matte-help{font-size:10px;line-height:1.4;color:var(--muted2);margin-top:8px;min-height:1.3em}
+.solid-protect-row{display:grid;grid-template-columns:minmax(170px,1.25fr) minmax(170px,1fr) auto;gap:10px;align-items:center;padding:10px 11px;border:1px solid rgba(57,214,160,.22);border-radius:10px;background:rgba(57,214,160,.045)}
+.solid-protect-copy strong{display:block;color:#d9ffef;font-size:11px;font-weight:700}
+.solid-protect-copy span{display:block;color:var(--muted2);font-size:9px;line-height:1.4;margin-top:3px}
+.solid-protect-range{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;white-space:nowrap}
+.solid-protect-range input{width:100%;min-width:60px;accent-color:#43d6a0}
+.solid-protect-range strong{color:#d9ffef;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.solid-protect-btn{border:1px solid rgba(57,214,160,.3);border-radius:9px;padding:9px 11px;color:#071a17;font-size:10px;font-weight:800;white-space:nowrap;background:linear-gradient(110deg,#65e6a8,#39c98d)}
+.solid-protect-btn:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:760px){.solid-protect-row{grid-template-columns:1fr}.solid-protect-range{width:100%}.solid-protect-btn{width:100%}}
+@media(max-width:760px){.matte-slider-row{grid-template-columns:1fr}}
 
-  .app {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-  header {
-    padding: 1.25rem max(16px, env(safe-area-inset-left, 0px));
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-  }
-  header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; }
-  header .tag { color: var(--muted); font-size: 0.85rem; }
+.matte-panel{margin-top:16px;padding:16px;border:1px solid rgba(139,112,255,.30);border-radius:14px;background:linear-gradient(145deg,rgba(139,112,255,.085),rgba(53,201,232,.035))}
+.matte-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:13px}
+.matte-panel-head h3{font:600 14px 'Space Grotesk',sans-serif;margin:0 0 5px}
+.matte-panel-head p{font-size:11px;line-height:1.5;color:var(--muted);margin:0;max-width:640px}
+.matte-ready{font-size:10px;color:#c4b8ff;border:1px solid rgba(139,112,255,.28);background:rgba(139,112,255,.09);padding:7px 9px;border-radius:999px;white-space:nowrap}
+.matte-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tool-btn:disabled,.btn-matte:disabled{opacity:.42;cursor:not-allowed}
+.tool-btn.selected{border-color:rgba(139,112,255,.7);background:rgba(139,112,255,.18);color:#e1dbff}
+.brush-size-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025)}
+.brush-size-control strong{color:#e5eaff;font-variant-numeric:tabular-nums;min-width:45px}
+.brush-size-control input{width:100px;accent-color:#9a83ff}
+.matte-strength-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;padding:6px 9px;border:1px solid rgba(53,201,232,.22);border-radius:8px;background:rgba(53,201,232,.035)}
+.matte-strength-control strong{color:#b9f0ff;font-variant-numeric:tabular-nums;min-width:35px}
+.matte-strength-control input{width:112px;accent-color:#43c7e5}
+.matte-strength-control input:disabled{opacity:.45}
+.btn-matte{color:white;background:linear-gradient(105deg,#775cf0,#a05ce8);padding:9px 12px;font-size:11px}
+.matte-help{font-size:10px;line-height:1.55;color:var(--muted);margin-top:11px}
+.matte-stage{position:relative;display:block;flex:0 0 auto;width:auto;height:auto;max-width:none;max-height:none;line-height:0;touch-action:none;transform-origin:center center;will-change:transform}
+.matte-stage img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill}
+.matte-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.82}
+.matte-stage.editing canvas{pointer-events:auto;cursor:crosshair;touch-action:none}
+.canvas-wrap.actual-size .matte-stage{max-width:none;max-height:none}
+.canvas-wrap.actual-size .matte-stage img{max-width:none;max-height:none}
+.canvas-wrap.actual-size .matte-stage canvas{width:100%;height:100%}
+.preview-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px 0;color:var(--muted2);font-size:10px}.quality-note{display:flex;align-items:center;gap:7px}.quality-note i{width:6px;height:6px;background:var(--green);border-radius:50%}
+.sharpen-panel{margin-top:12px;padding:16px;border:1px solid rgba(53,201,232,.24);border-radius:14px;background:linear-gradient(145deg,rgba(53,201,232,.055),rgba(139,112,255,.045))}
+.sharpen-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
+.sharpen-head h3{font:600 14px 'Space Grotesk',sans-serif;margin:0 0 5px}
+.sharpen-head p{font-size:11px;line-height:1.5;color:var(--muted);margin:0;max-width:640px}
+.sharpen-toggle{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#d8e6ff;font-size:11px;font-weight:700}
+.sharpen-toggle input{accent-color:#49c6e6;width:15px;height:15px}
+.sharpen-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.sharpen-range{display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025);color:var(--muted);font-size:10px}
+.sharpen-range input{width:150px;accent-color:#45c8e5}
+.sharpen-range strong{min-width:34px;color:#e5f5ff;font-variant-numeric:tabular-nums}
+.sharpen-hint{font-size:10px;line-height:1.5;color:var(--muted2);margin-top:10px}
+.btn-sharpen{color:white;background:linear-gradient(105deg,#287eaa,#436ce0);padding:9px 12px;font-size:11px}
+.edge-sharpen-panel{margin-top:12px;padding:16px;border:1px solid rgba(57,214,160,.22);border-radius:14px;background:linear-gradient(145deg,rgba(57,214,160,.055),rgba(53,201,232,.035))}
+.edge-sharpen-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
+.edge-sharpen-head h3{font:600 14px 'Space Grotesk',sans-serif;margin:0 0 5px}
+.edge-sharpen-head p{font-size:11px;line-height:1.5;color:var(--muted);margin:0;max-width:640px}
+.edge-sharpen-toggle{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:#c8f6e7;font-size:11px;font-weight:700}
+.edge-sharpen-toggle input{accent-color:#39d6a0;width:15px;height:15px}
+.edge-sharpen-range{display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid rgba(57,214,160,.2);border-radius:9px;background:rgba(255,255,255,.025);color:var(--muted);font-size:10px}
+.edge-sharpen-range input{width:150px;accent-color:#39d6a0}
+.edge-sharpen-range strong{min-width:34px;color:#d7ffef;font-variant-numeric:tabular-nums}
+.btn-edge-sharpen{color:#071a17;background:linear-gradient(105deg,#43d6a0,#35c9e8);padding:9px 12px;font-size:11px}
+.edge-sharpen-hint{font-size:10px;line-height:1.5;color:var(--muted2);margin-top:10px}
 
-  main {
-    flex: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    padding: 1.5rem max(16px, env(safe-area-inset-left, 0px)) 2rem max(16px, env(safe-area-inset-left, 0px));
-  }
+.fringe-cleanup{margin-top:10px;border:1px solid rgba(255,190,110,.18);border-radius:12px;background:rgba(255,190,110,.035);overflow:hidden}
+.fringe-cleanup summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 13px;cursor:pointer}
+.fringe-cleanup summary::-webkit-details-marker{display:none}
+.fringe-summary-icon{width:29px;height:29px;border-radius:8px;background:rgba(255,190,110,.12);color:#ffd49c;display:grid;place-items:center;flex:none}
+.fringe-summary-icon svg{width:16px;height:16px}
+.fringe-cleanup summary strong{display:block;color:#e8edf8;font-size:11px}
+.fringe-cleanup summary small{display:block;color:var(--muted2);font-size:10px;margin-top:2px}
+.fringe-summary-chevron{margin-left:auto;color:var(--muted);font-size:15px;transition:transform .15s}
+.fringe-cleanup[open] .fringe-summary-chevron{transform:rotate(180deg)}
+.fringe-cleanup-controls{display:flex;align-items:center;gap:9px;padding:0 13px 10px;flex-wrap:wrap}
+.fringe-range{display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025);color:var(--muted);font-size:10px;flex:1;min-width:220px}
+.fringe-range strong{color:#ffe0b7;min-width:34px;font-variant-numeric:tabular-nums}
+.fringe-range input{flex:1;min-width:90px;accent-color:#ffbf70}
+.btn-fringe-cleanup{color:#2a1906;background:linear-gradient(105deg,#ffd08a,#f2a958);padding:9px 12px;font-size:11px}
+.fringe-cleanup-hint{font-size:10px;line-height:1.5;color:var(--muted2);margin:0;padding:0 13px 12px}
+.fringe-cleanup-controls button:disabled,.fringe-cleanup input:disabled{opacity:.4;cursor:not-allowed}
 
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 1.25rem;
-  }
-  .controls {
-    flex: 1 1 280px;
-    max-width: 340px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    height: fit-content;
-  }
-  .controls label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    display: block;
-    margin-bottom: 0.35rem;
-  }
-  select, button.file-btn {
-    width: 100%;
-    padding: 0.6rem 0.75rem;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--fg);
-    font-family: inherit;
-    font-size: 0.9rem;
-  }
-  .hint {
-    font-size: 0.78rem;
-    color: var(--muted);
-    margin-top: 0.4rem;
-    line-height: 1.4;
-  }
-  .btn {
-    padding: 0.7rem 1rem;
-    border-radius: 9px;
-    border: none;
-    font-family: inherit;
-    font-weight: 600;
-    font-size: 0.92rem;
-    cursor: pointer;
-  }
-  .btn-primary { background: var(--accent); color: var(--accent-fg); }
-  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-secondary { background: var(--bg); color: var(--fg); border: 1px solid var(--border); }
-
-  .dropzone {
-    border: 2px dashed var(--border);
-    border-radius: 10px;
-    padding: 1.5rem 1rem;
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.88rem;
-    cursor: pointer;
-  }
-  .dropzone.drag { border-color: var(--accent); color: var(--accent); }
-
-  .status-box {
-    font-size: 0.82rem;
-    color: var(--muted);
-    line-height: 1.5;
-    min-height: 1.2em;
-  }
-  .status-box.error { color: var(--danger); background: var(--danger-bg); padding: 0.6rem 0.75rem; border-radius: 8px; }
-
-  .progress-track {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--border);
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--accent);
-    transition: width 0.2s ease;
-  }
-
-  .preview-area {
-    flex: 2 1 480px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .preview-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-  }
-  @media (max-width: 640px) {
-    .preview-grid { grid-template-columns: 1fr; }
-  }
-  .preview-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .preview-card h2 {
-    font-size: 0.85rem;
-    margin: 0;
-    color: var(--muted);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  .canvas-wrap {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    min-height: 220px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background:
-      linear-gradient(45deg, var(--border) 25%, transparent 25%) 0 0 / 16px 16px,
-      linear-gradient(-45deg, var(--border) 25%, transparent 25%) 0 0 / 16px 16px,
-      linear-gradient(45deg, transparent 75%, var(--border) 75%) 0 0 / 16px 16px,
-      linear-gradient(-45deg, transparent 75%, var(--border) 75%) 0 0 / 16px 16px;
-    background-color: var(--panel);
-    overflow: hidden;
-  }
-  .canvas-wrap img { max-width: 100%; max-height: 420px; display: block; }
-  .canvas-wrap .placeholder { color: var(--muted); font-size: 0.85rem; padding: 2rem; text-align: center; }
-
-  footer {
-    padding: 1rem max(16px, env(safe-area-inset-left, 0px)) max(1.5rem, env(safe-area-inset-bottom, 0px));
-    color: var(--muted);
-    font-size: 0.78rem;
-  }
+.output-info{margin-top:13px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.022);display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.info-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);margin-bottom:5px}.info-value{font-size:12px;font-weight:700;color:#dce5f6;font-variant-numeric:tabular-nums}
+.footer{padding:19px clamp(18px,4vw,54px);border-top:1px solid var(--line);color:#72809b;font-size:10px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.hidden{display:none!important}
+@media(max-width:980px){.workspace{grid-template-columns:280px minmax(0,1fr)}.canvas-wrap{height:420px}}
+@media(max-width:760px){.topbar{height:66px}.brand-sub,.intro-chip{display:none}main{padding-top:26px}.intro{margin-bottom:20px}.workspace{grid-template-columns:1fr}.control-panel{order:1}.preview-panel{order:2}.canvas-wrap{height:390px}}
+@media(max-width:560px){.preview-grid{grid-template-columns:1fr}.canvas-wrap{height:330px}.preview-head{align-items:flex-start;flex-direction:column}.preview-tools{justify-content:flex-start}.nav-hint{width:100%;order:2}.output-info{grid-template-columns:1fr 1fr}.local-badge{font-size:0;padding:9px}.local-badge .badge-text{display:none}.intro p{font-size:12px}.topbar{padding:0 16px}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
-    <h1>BG Remover Web</h1>
-    <span class="tag">AI 100% di browser Anda — tidak ada upload ke server</span>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <div><div class="brand-name">BG Remover</div><div class="brand-sub">LOCAL AI IMAGE STUDIO</div></div>
+    </div>
+    <div class="top-right"><div class="local-badge"><span class="status-dot"></span><span class="badge-text">Pemrosesan lokal · gambar tidak diunggah</span></div></div>
   </header>
 
   <main>
-    <section class="panel controls">
+    <section class="intro">
       <div>
-        <label for="fileInput">Gambar</label>
-        <div class="dropzone" id="dropzone">
-          Klik atau seret gambar ke sini<br>(JPG, PNG, WEBP)
-        </div>
-        <input type="file" id="fileInput" accept="image/*" style="display:none">
+        <div class="eyebrow">AI Background Removal</div>
+        <h1>Hapus background.<br><span style="background:linear-gradient(95deg,#a997ff,#50cfe7);background-clip:text;-webkit-background-clip:text;color:transparent">Pertahankan detailnya.</span></h1>
+        <p>Potong background langsung di browser. Mesin AI original tetap digunakan agar karakter hasil yang kamu sukai tidak berubah.</p>
       </div>
-
-      <div>
-        <label for="modelSelect">Kualitas Model</label>
-        <select id="modelSelect">
-          <option value="isnet_fp16">Standar (±80MB, direkomendasikan)</option>
-          <option value="isnet_quint8">Ringan/Cepat (±40MB, sedikit kurang presisi)</option>
-        </select>
-        <div class="hint">Diunduh sekali oleh browser, lalu tersimpan di cache untuk pemakaian berikutnya.</div>
-      </div>
-
-      <div>
-        <label for="deviceSelect">Akselerasi</label>
-        <select id="deviceSelect">
-          <option value="gpu">GPU (WebGPU, lebih cepat jika didukung browser)</option>
-          <option value="cpu">CPU (paling kompatibel)</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="edgeModeSelect">Mode Tepi</label>
-        <select id="edgeModeSelect">
-          <option value="standard">Standar (cepat)</option>
-          <option value="sharp">Tegas - Presisi (GrabCut)</option>
-          <option value="hybrid">Gabungan Otomatis (Rambut + Tegas)</option>
-        </select>
-        <div class="hint" id="edgeModeHint">Langsung pakai hasil AI. Paling cepat.</div>
-      </div>
-
-      <button class="btn btn-primary" id="runBtn" disabled>Hapus Background</button>
-      <button class="btn btn-secondary" id="downloadBtn" style="display:none">Simpan Hasil (PNG)</button>
-
-      <div class="progress-track" id="progressTrack" style="display:none">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-      <div class="status-box" id="statusBox">Pilih gambar untuk mulai.</div>
+      <div class="intro-chip">✧ &nbsp; Original ISNet Engine</div>
     </section>
 
-    <section class="preview-area">
-      <div class="preview-grid">
-        <div class="preview-card panel">
-          <h2>Sebelum</h2>
-          <div class="canvas-wrap" id="beforeWrap"><div class="placeholder">Belum ada gambar</div></div>
+    <div class="workspace">
+      <aside class="panel control-panel">
+        <section>
+          <h2 class="section-title"><span class="step">01</span> Upload gambar</h2>
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan gambar">
+            <div class="upload-icon">↑</div>
+            <div class="drop-title">Drag & drop gambar di sini</div>
+            <div class="drop-sub">atau <span class="browse-link">jelajahi file</span><br>JPG · PNG · WEBP</div>
+          </div>
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+          <div class="file-meta" id="fileMeta"><div class="file-name" id="fileName"></div><div class="file-detail" id="fileDetail"></div></div>
+        </section>
+
+        <div class="divider"></div>
+        <section>
+          <h2 class="section-title"><span class="step">02</span> Pengaturan AI</h2>
+          <div class="field">
+            <label for="modelSelect">Kualitas model</label>
+            <select id="modelSelect">
+              <optgroup label="Engine original · semua jenis objek">
+                <option value="isnet_fp16">ISNet FP16 · Direkomendasikan</option>
+                <option value="isnet_quint8">ISNet QUINT8 · Lebih ringan</option>
+              </optgroup>
+            </select>
+            <div class="hint" id="modelHint">ISNet menjadi engine utama untuk semua jenis objek. Alpha matting selektif tersedia setelah background dihapus.</div>
+          </div>
+          <div class="field" style="margin-top:15px">
+            <label for="deviceSelect">Akselerasi perangkat</label>
+            <select id="deviceSelect">
+              <option value="gpu">GPU · WebGPU</option>
+              <option value="cpu">CPU · Kompatibilitas luas</option>
+            </select>
+            <div class="hint" id="deviceHint">GPU dapat mempercepat proses jika browser dan perangkat mendukung WebGPU.</div>
+          </div>
+        </section>
+
+        <div class="divider"></div>
+        <section class="actions">
+          <button class="btn btn-primary" id="runBtn" disabled><span>✦</span> Hapus Background</button>
+          <button class="btn btn-secondary hidden" id="downloadBtn"><span>↓</span> Download PNG</button>
+          <button class="btn btn-quiet hidden" id="resetBtn">↺ &nbsp; Ganti gambar</button>
+        </section>
+
+        <div class="progress-area" id="progressArea">
+          <div class="progress-top"><span id="progressLabel">Menyiapkan AI…</span><strong id="progressPercent">0%</strong></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
         </div>
-        <div class="preview-card panel">
-          <h2>Sesudah</h2>
-          <div class="canvas-wrap" id="afterWrap"><div class="placeholder">Hasil akan muncul di sini</div></div>
+        <div class="status" id="statusBox" role="status" aria-live="polite">Pilih gambar untuk memulai.</div>
+        <div class="privacy-note"><span>✓</span><div>Gambar diproses lokal. ISNet berjalan di Dedicated Worker terpisah agar antarmuka tetap responsif; file tidak dikirim ke server.</div></div>
+      </aside>
+
+      <section class="panel preview-panel">
+        <div class="preview-head">
+          <div><h2>Preview hasil</h2><p>Periksa detail sebelum mengunduh hasil PNG.</p></div>
+          <div class="preview-tools">
+            <span class="nav-hint">Scroll = zoom · Drag = geser · Space + drag saat kuas aktif</span>
+            <div class="zoom-control" aria-label="Kontrol zoom">
+              <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+              <span class="zoom-readout" id="zoomReadout">Fit</span>
+              <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+            </div>
+            <button class="tool-btn active" id="fitBtn" type="button">Fit</button>
+            <button class="tool-btn" id="actualBtn" type="button" title="Tampilkan pada ukuran piksel asli">1:1</button>
+          </div>
         </div>
-      </div>
-    </section>
+        <div class="preview-grid">
+          <article class="preview-card">
+            <div class="preview-card-head"><div class="preview-label"><span class="label-dot"></span>Sebelum</div><span class="preview-resolution" id="beforeResolution">—</span></div>
+            <div class="canvas-wrap" id="beforeWrap"><div class="placeholder"><span class="placeholder-icon">▧</span>Gambar original akan tampil di sini.</div></div>
+          </article>
+          <article class="preview-card after">
+            <div class="preview-card-head"><div class="preview-label"><span class="label-dot"></span>Sesudah</div><span class="preview-resolution" id="afterResolution">—</span></div>
+            <div class="canvas-wrap" id="afterWrap"><div class="placeholder"><span class="placeholder-icon">✧</span>Hasil transparan akan tampil di sini.</div></div>
+          </article>
+        </div>
+        <section class="matte-panel" id="mattePanel">
+          <div class="matte-panel-head compact">
+            <div>
+              <h3>Selective Alpha Matting</h3>
+              <p>Perbaiki bagian subjek yang tembus, lindungi area solid, atau haluskan detail rambut.</p>
+            </div>
+            <span class="matte-ready" id="matteSelectionCount">Belum ada area dipilih</span>
+          </div>
+          <div class="matte-toolbar compact">
+            <div class="matte-icon-row" role="toolbar" aria-label="Selective alpha matting tools">
+              <button class="matte-icon-btn" id="mattePaintBtn" type="button" title="Kuas matting (B)" aria-label="Kuas matting">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.2 6.2 3.6 3.6M4 20l4.8-1.1 10.9-10.8a2.55 2.55 0 0 0-3.6-3.6L5.3 15.3 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 21h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <button class="matte-icon-btn" id="matteEraseBtn" type="button" title="Penghapus seleksi (E)" aria-label="Penghapus seleksi">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.2 4.8 12 12a2 2 0 0 1 0 2.8l-.6.6H9.2l-6-6a2 2 0 0 1 0-2.8l4-6a2 2 0 0 1 0-.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.2 17.8 5.5-5.5M9.3 20h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <button class="matte-icon-btn restore-tool-btn" id="matteRestoreBtn" type="button" title="Pulihkan objek terhapus · ambil kembali piksel dari foto original (R)" aria-label="Pulihkan objek terhapus">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.1 11.1M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="matte-icon-btn bg-remove-tool-btn" id="matteBgRemoveBtn" type="button" title="Background Brush · hapus area yang salah dianggap objek" aria-label="Background Brush">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.8-1 9.8-9.8a2.1 2.1 0 0 0-3-3L5.8 16 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 20h7M16.5 16.5v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <span class="matte-tool-separator"></span>
+              <button class="matte-icon-btn matte-history-btn" id="matteUndoBtn" type="button" title="Undo · Ctrl+Z" aria-label="Undo" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4.5 9H14a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="matte-icon-btn matte-history-btn" id="matteRedoBtn" type="button" title="Redo · Ctrl+Y" aria-label="Redo" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5m4.5 5H10a6 6 0 0 0 0 12h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="matte-icon-btn hidden" id="matteEditBtn" type="button" title="Mode edit kuas" aria-label="Mode edit kuas" aria-pressed="false" tabindex="-1">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8 15.8 1-3.3 6.9-6.9a1.65 1.65 0 0 1 2.3 2.3l-6.9 6.9-3.3 1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="matte-icon-btn" id="matteClearBtn" type="button" title="Hapus seluruh seleksi" aria-label="Hapus seluruh seleksi">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m3.5 3v6m5-6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="matte-icon-btn matte-apply-icon" id="matteApplyBtn" type="button" title="Terapkan alpha matting" aria-label="Terapkan alpha matting" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19.5 6.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="matte-slider-row">
+              <label class="matte-range-control" for="matteBrushSize" title="Ukuran kuas">
+                <span class="matte-range-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>Ukuran kuas</span><strong id="matteBrushValue">72 px</strong></span>
+                <input id="matteBrushSize" type="range" min="12" max="220" step="2" value="72">
+              </label>
+              <label class="matte-range-control strength" for="matteStrength" title="Intensitas alpha matting">
+                <span class="matte-range-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="matteStrengthLabel">Intensitas matting</span><strong id="matteStrengthValue">70%</strong></span>
+                <input id="matteStrength" type="range" min="0" max="100" step="5" value="70" disabled>
+              </label>
+            </div>
+          </div>
+          <div class="solid-protect-row">
+            <div class="solid-protect-copy">
+              <strong>Solid Subject Protection</strong>
+              <span>Naikkan opacity area inti dari komponen foreground terbesar. Tepi dan rambut tetap mengikuti mask AI.</span>
+            </div>
+            <label class="solid-protect-range" for="solidProtectStrength">
+              Intensitas
+              <input id="solidProtectStrength" type="range" min="10" max="100" step="5" value="100" disabled>
+              <strong id="solidProtectValue">100%</strong>
+            </label>
+            <button class="solid-protect-btn" id="solidProtectBtn" type="button" disabled>✦ Lindungi area solid</button>
+          </div>
+          <div class="matte-help" id="matteHelp">Klik ikon alat untuk langsung mengaktifkan brush. Hijau: pulihkan objek terhapus · ungu: alpha matting · merah: hapus background. Klik ikon aktif lagi untuk kembali ke mode normal.</div>
+        </section>
+        <section class="sharpen-panel" id="sharpenPanel">
+          <div class="sharpen-head">
+            <div>
+              <h3>Detail sharpening (opsional)</h3>
+              <p>Menambah ketajaman detail RGB secara halus. Alpha/transparansi dan bentuk tepi hasil AI tetap dipertahankan.</p>
+            </div>
+            <label class="sharpen-toggle"><input type="checkbox" id="sharpenEnabled" disabled> Aktifkan</label>
+          </div>
+          <div class="sharpen-controls">
+            <label class="sharpen-range" for="sharpenStrength">Intensitas <input id="sharpenStrength" type="range" min="0" max="100" step="5" value="35" disabled><strong id="sharpenValue">35%</strong></label>
+            <button class="btn btn-sharpen" id="applySharpenBtn" type="button" disabled>✧ Terapkan sharpening</button>
+            <button class="tool-btn" id="resetSharpenBtn" type="button" disabled>Kembalikan hasil dasar</button>
+          </div>
+          <div class="sharpen-hint" id="sharpenHint">Nonaktif secara default agar hasil AI tetap persis seperti aslinya. Aktifkan dan terapkan hanya jika detail foto terasa kurang tajam. Disarankan mulai dari 25–40%.</div>
+        </section>
+        <section class="edge-sharpen-panel" id="edgeSharpenPanel">
+          <div class="edge-sharpen-head">
+            <div>
+              <h3>Edge sharpening · Ketajaman tepi</h3>
+              <p>Mempertegas transisi alpha di batas objek agar cutout tidak terlihat memiliki garis blur tipis. Efek ini mengubah alpha di area tepi saja, bukan menajamkan seluruh foto.</p>
+            </div>
+            <label class="edge-sharpen-toggle"><input type="checkbox" id="edgeSharpenEnabled" disabled> Aktifkan</label>
+          </div>
+          <div class="sharpen-controls">
+            <label class="edge-sharpen-range" for="edgeSharpenStrength">Intensitas tepi <input id="edgeSharpenStrength" type="range" min="0" max="100" step="5" value="30" disabled><strong id="edgeSharpenValue">30%</strong></label>
+            <button class="btn btn-edge-sharpen" id="applyEdgeSharpenBtn" type="button" disabled>✧ Pertajam tepi</button>
+            <button class="tool-btn" id="resetEdgeSharpenBtn" type="button" disabled>Reset tepi</button>
+          </div>
+          <div class="edge-sharpen-hint" id="edgeSharpenHint">Nonaktif secara default. Mulai dari 20–35% untuk mengurangi tepi yang terlihat terlalu lembut. Intensitas terlalu tinggi bisa membuat helai rambut tipis menghilang atau tepi tampak bergerigi.</div>
+        </section>
+        <details class="fringe-cleanup" id="fringeCleanupPanel">
+          <summary>
+            <span class="fringe-summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 16.5 9.5 11l3.2 3.2L20 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 7H20v4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span><strong>Bersihkan halo warna</strong><small>Kurangi sisa warna background di pinggiran rambut/objek</small></span>
+            <span class="fringe-summary-chevron">⌄</span>
+          </summary>
+          <div class="fringe-cleanup-controls">
+            <label class="fringe-range" for="fringeCleanupStrength">
+              Intensitas <strong id="fringeCleanupValue">35%</strong>
+              <input id="fringeCleanupStrength" type="range" min="0" max="100" step="5" value="35" disabled>
+            </label>
+            <button class="btn btn-fringe-cleanup" id="applyFringeCleanupBtn" type="button" disabled>Terapkan</button>
+            <button class="tool-btn" id="resetFringeCleanupBtn" type="button" disabled>Reset</button>
+          </div>
+          <p class="fringe-cleanup-hint" id="fringeCleanupHint">Opsional. Memperbaiki kontaminasi warna pada piksel tepi semi-transparan; alpha tidak diubah. Mulai dari 25–40%.</p>
+        </details>
+        <div class="preview-footer"><div class="quality-note"><i></i><span id="qualityNoteText">Output AI original · sharpening RGB dan ketajaman tepi opsional</span></div><span>PNG · Transparansi dipertahankan</span></div>
+        <div class="output-info">
+          <div><div class="info-label">Resolusi sumber</div><div class="info-value" id="sourceInfo">—</div></div>
+          <div><div class="info-label">Resolusi hasil</div><div class="info-value" id="resultInfo">—</div></div>
+          <div><div class="info-label">Ukuran file hasil</div><div class="info-value" id="sizeInfo">—</div></div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <footer>
-    Pemrosesan berjalan lokal di browser Anda. Model AI dan library dimuat dari CDN; gambar yang diproses tidak diunggah ke server aplikasi.
-  </footer>
+  <footer class="footer"><span>BG Remover Studio · ISNet + selective portrait matting + RGB & alpha-edge sharpening</span><span>Privasi terjaga · Pemrosesan lokal di perangkat</span></footer>
 </div>
 
 <script type="module">
@@ -297,31 +408,117 @@
   const dropzone = document.getElementById('dropzone');
   const runBtn = document.getElementById('runBtn');
   const downloadBtn = document.getElementById('downloadBtn');
+  const resetBtn = document.getElementById('resetBtn');
   const statusBox = document.getElementById('statusBox');
-  const progressTrack = document.getElementById('progressTrack');
+  const progressArea = document.getElementById('progressArea');
   const progressFill = document.getElementById('progressFill');
+  const progressLabel = document.getElementById('progressLabel');
+  const progressPercent = document.getElementById('progressPercent');
   const beforeWrap = document.getElementById('beforeWrap');
   const afterWrap = document.getElementById('afterWrap');
   const modelSelect = document.getElementById('modelSelect');
   const deviceSelect = document.getElementById('deviceSelect');
-  const edgeModeSelect = document.getElementById('edgeModeSelect');
-  const edgeModeHint = document.getElementById('edgeModeHint');
-
-  const EDGE_MODE_HINTS = {
-    standard: 'Langsung pakai hasil AI. Paling cepat.',
-    sharp: 'Untuk produk dan objek dengan batas tegas. Refinement bekerja pada resolusi lebih tinggi; kurang cocok untuk rambut atau bulu halus. Butuh OpenCV saat pertama dipakai.',
-    hybrid: 'Menggabungkan alpha AI yang lembut dengan koreksi batas objek. Hasil bergantung pada kualitas mask AI; butuh OpenCV saat pertama dipakai.',
-  };
-  edgeModeSelect.addEventListener('change', () => {
-    edgeModeHint.textContent = EDGE_MODE_HINTS[edgeModeSelect.value] || '';
-  });
+  const modelHint = document.getElementById('modelHint');
+  const deviceHint = document.getElementById('deviceHint');
+  const fileMeta = document.getElementById('fileMeta');
+  const fileName = document.getElementById('fileName');
+  const fileDetail = document.getElementById('fileDetail');
+  const beforeResolution = document.getElementById('beforeResolution');
+  const afterResolution = document.getElementById('afterResolution');
+  const sourceInfo = document.getElementById('sourceInfo');
+  const resultInfo = document.getElementById('resultInfo');
+  const sizeInfo = document.getElementById('sizeInfo');
+  const fitBtn = document.getElementById('fitBtn');
+  const actualBtn = document.getElementById('actualBtn');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const zoomReadout = document.getElementById('zoomReadout');
+  const mattePanel = document.getElementById('mattePanel');
+  const mattePaintBtn = document.getElementById('mattePaintBtn');
+  const matteEraseBtn = document.getElementById('matteEraseBtn');
+  const matteRestoreBtn = document.getElementById('matteRestoreBtn');
+  const matteBgRemoveBtn = document.getElementById('matteBgRemoveBtn');
+  const solidProtectBtn = document.getElementById('solidProtectBtn');
+  const solidProtectStrength = document.getElementById('solidProtectStrength');
+  const solidProtectValue = document.getElementById('solidProtectValue');
+  const matteBrushSize = document.getElementById('matteBrushSize');
+  const matteBrushValue = document.getElementById('matteBrushValue');
+  const matteStrength = document.getElementById('matteStrength');
+  const matteStrengthValue = document.getElementById('matteStrengthValue');
+  const matteEditBtn = document.getElementById('matteEditBtn');
+  const matteClearBtn = document.getElementById('matteClearBtn');
+  const matteUndoBtn = document.getElementById('matteUndoBtn');
+  const matteRedoBtn = document.getElementById('matteRedoBtn');
+  const matteApplyBtn = document.getElementById('matteApplyBtn');
+  const matteHelp = document.getElementById('matteHelp');
+  const matteSelectionCount = document.getElementById('matteSelectionCount');
+  const sharpenEnabled = document.getElementById('sharpenEnabled');
+  const sharpenStrength = document.getElementById('sharpenStrength');
+  const sharpenValue = document.getElementById('sharpenValue');
+  const applySharpenBtn = document.getElementById('applySharpenBtn');
+  const resetSharpenBtn = document.getElementById('resetSharpenBtn');
+  const sharpenHint = document.getElementById('sharpenHint');
+  const qualityNoteText = document.getElementById('qualityNoteText');
+  const edgeSharpenEnabled = document.getElementById('edgeSharpenEnabled');
+  const edgeSharpenStrength = document.getElementById('edgeSharpenStrength');
+  const edgeSharpenValue = document.getElementById('edgeSharpenValue');
+  const applyEdgeSharpenBtn = document.getElementById('applyEdgeSharpenBtn');
+  const resetEdgeSharpenBtn = document.getElementById('resetEdgeSharpenBtn');
+  const edgeSharpenHint = document.getElementById('edgeSharpenHint');
+  const fringeCleanupStrength = document.getElementById('fringeCleanupStrength');
+  const fringeCleanupValue = document.getElementById('fringeCleanupValue');
+  const applyFringeCleanupBtn = document.getElementById('applyFringeCleanupBtn');
+  const resetFringeCleanupBtn = document.getElementById('resetFringeCleanupBtn');
+  const fringeCleanupHint = document.getElementById('fringeCleanupHint');
 
   let currentFile = null;
   let resultBlob = null;
-  let removeBackgroundFn = null;
-  let libLoadError = null;
-  let cvInstance = null;
-  let cvLoadError = null;
+  let transformersModulePromise = null;
+  const modnetPipelines = new Map();
+  let lastIsnetDevice = deviceSelect.value;
+  let beforeObjectUrl = null;
+  let afterObjectUrl = null;
+  let sourceDimensions = null;
+  let isProcessing = false;
+  let baseIsnetBlob = null;
+  let mattingResultBlob = null;
+  let isSharpenApplied = false;
+  let appliedSharpenStrength = null;
+  let isEdgeSharpenApplied = false;
+  let appliedEdgeSharpenStrength = null;
+  let isFringeCleanupApplied = false;
+  let appliedFringeCleanupStrength = null;
+  let matteSelectionCanvas = null;
+  let restoreSelectionCanvas = null;
+  let backgroundSelectionCanvas = null;
+  let backgroundStrengthApplied = 0;
+  let matteOverlayCanvas = null;
+  let activeSelectionType = 'matte';
+  let restoreStrengthApplied = 0;
+  let matteStage = null;
+  let matteEditing = false;
+  let matteTool = 'paint';
+  let activeMatteToolKey = null;
+  let lastBrushSelectionType = 'matte';
+  let mattePointerDown = false;
+  let matteLastPoint = null;
+  let matteSelectedPixels = 0;
+  // Compact undo/redo history: PNG snapshots of selection masks plus references
+  // to previously generated result Blobs. This avoids full-resolution ImageData copies.
+  const MAX_MATTE_HISTORY = 40;
+  let matteHistory = [];
+  let matteHistoryIndex = 0; // number of applied history entries
+  let matteHistoryBusy = false;
+  let currentBrushHistory = null;
+  let modnetAlphaCache = null;
+  let modnetAlphaCacheSize = null;
+
+  // One shared viewport keeps before/after aligned while the user inspects edges.
+  let previewZoom = 1; // 1 = Fit-to-view
+  let previewPanX = 0;
+  let previewPanY = 0;
+  let navDrag = null;
+  let spacePanHeld = false;
 
   function setStatus(text, isError = false) {
     statusBox.textContent = text;
@@ -334,397 +531,2169 @@
     setStatus(`⚠️ ${label}: ${detail}`.slice(0, 600), true);
   }
 
-  // ---- Load library (lazy, biar halaman tetap kebuka walau gagal load) ----
-  async function ensureLibLoaded() {
-    if (removeBackgroundFn) return removeBackgroundFn;
-    if (libLoadError) throw libLoadError;
-    setStatus('Memuat library AI...');
-    try {
-      const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
-      removeBackgroundFn = mod.removeBackground || mod.default;
-      if (typeof removeBackgroundFn !== 'function') {
-        throw new Error('Modul termuat tapi fungsi removeBackground tidak ditemukan. mod=' + JSON.stringify(Object.keys(mod)));
-      }
-      setStatus('Library AI siap. Pilih gambar untuk mulai.');
-      return removeBackgroundFn;
-    } catch (e) {
-      libLoadError = e;
-      logError('Gagal memuat library AI (cek koneksi internet)', e);
-      throw e;
+  function formatBytes(bytes) {
+    if (!Number.isFinite(bytes)) return '—';
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function setProgress(percent, label) {
+    const pct = Math.max(0, Math.min(100, Math.round(percent || 0)));
+    progressFill.style.width = pct + '%';
+    progressPercent.textContent = pct + '%';
+    if (label) progressLabel.textContent = label;
+  }
+
+  function setBusy(busy) {
+    isProcessing = busy;
+    runBtn.disabled = busy || !currentFile;
+    downloadBtn.disabled = busy || !resultBlob;
+    resetBtn.disabled = busy;
+    fileInput.disabled = busy;
+    const matteReady = !!baseIsnetBlob && !!matteSelectionCanvas;
+    matteEditBtn.disabled = busy || !matteReady;
+    mattePaintBtn.disabled = busy || !matteReady;
+    matteEraseBtn.disabled = busy || !matteReady;
+    matteRestoreBtn.disabled = busy || !matteReady;
+    matteBgRemoveBtn.disabled = busy || !matteReady;
+    solidProtectBtn.disabled = busy || !matteReady;
+    solidProtectStrength.disabled = busy || !matteReady;
+    matteBrushSize.disabled = busy || !matteReady;
+    matteStrength.disabled = busy || !matteReady || !matteSelectedPixels;
+    matteClearBtn.disabled = busy || !matteSelectedPixels;
+    matteApplyBtn.disabled = busy || !matteSelectedPixels || !baseIsnetBlob || Number(matteStrength.value) <= 0;
+    updateMatteHistoryButtons();
+    sharpenEnabled.disabled = busy || !baseIsnetBlob;
+    sharpenStrength.disabled = busy || !baseIsnetBlob || !sharpenEnabled.checked;
+    applySharpenBtn.disabled = busy || !baseIsnetBlob || !sharpenEnabled.checked || Number(sharpenStrength.value) <= 0;
+    resetSharpenBtn.disabled = busy || !isSharpenApplied;
+    edgeSharpenEnabled.disabled = busy || !baseIsnetBlob;
+    edgeSharpenStrength.disabled = busy || !baseIsnetBlob || !edgeSharpenEnabled.checked;
+    applyEdgeSharpenBtn.disabled = busy || !baseIsnetBlob || !edgeSharpenEnabled.checked || Number(edgeSharpenStrength.value) <= 0;
+    resetEdgeSharpenBtn.disabled = busy || !isEdgeSharpenApplied;
+    fringeCleanupStrength.disabled = busy || !baseIsnetBlob;
+    applyFringeCleanupBtn.disabled = busy || !baseIsnetBlob || Number(fringeCleanupStrength.value) <= 0;
+    resetFringeCleanupBtn.disabled = busy || !isFringeCleanupApplied;
+    progressArea.style.display = busy ? 'grid' : 'none';
+  }
+
+  function makePlaceholder(container, icon, message) {
+    const div = document.createElement('div');
+    div.className = 'placeholder';
+    const symbol = document.createElement('span');
+    symbol.className = 'placeholder-icon';
+    symbol.textContent = icon;
+    const text = document.createElement('span');
+    text.textContent = message;
+    div.append(symbol, text);
+    container.replaceChildren(div);
+  }
+
+  // ---- Dedicated same-origin Worker for ISNet ----
+  // The worker is a real .js file next to this HTML (not a Blob URL). This avoids
+  // CSP rules that commonly block blob: workers. There is intentionally NO
+  // main-thread fallback: failed worker startup must never freeze the UI.
+  let bgRemovalWorker = null;
+  let bgRemovalWorkerReadyPromise = null;
+  let activeBgRemovalTask = null;
+  let bgRemovalTaskId = 0;
+
+  function resetBgRemovalWorker() {
+    if (bgRemovalWorker) {
+      try { bgRemovalWorker.terminate(); } catch (_) {}
     }
-  }
-  ensureLibLoaded().catch(() => {}); // mulai preload di background, abaikan error di titik ini
-
-  // ---- Load OpenCV.js (lazy, cuma kalau mode Tegas/Gabungan dipilih) ----
-  async function ensureCvLoaded() {
-    if (cvInstance) return cvInstance;
-    if (cvLoadError) throw cvLoadError;
-    setStatus('Memuat OpenCV (untuk mode Tegas/Gabungan)...');
-    try {
-      const mod = await import('https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.11.0-release.1/+esm');
-      const cvReady = mod.default;
-      cvInstance = await cvReady;
-      return cvInstance;
-    } catch (e) {
-      cvLoadError = e;
-      logError('Gagal memuat OpenCV', e);
-      throw e;
-    }
+    bgRemovalWorker = null;
+    bgRemovalWorkerReadyPromise = null;
   }
 
-  // ---- Helper: ambil ImageData ukuran asli dari File atau Blob gambar ----
-  async function imageDataFromImageSource(fileOrBlob) {
-    const bitmap = await createImageBitmap(fileOrBlob);
-    const canvas = document.createElement('canvas');
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(bitmap, 0, 0);
-    return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
-  }
+  function getBgRemovalWorker() {
+    if (bgRemovalWorkerReadyPromise) return bgRemovalWorkerReadyPromise;
 
-  // ---- Helper: resize Mat supaya sisi terpanjang <= maxSide (untuk kerja cepat) ----
-  const CV_WORK_MAX_SIDE = 1600; // resolusi kerja lebih tinggi untuk menjaga detail tepi
-
-  function resizeMatMaxSide(cv, mat, maxSide) {
-    const longSide = Math.max(mat.rows, mat.cols);
-    if (longSide <= maxSide) {
-      return { mat: mat.clone(), scale: 1 };
-    }
-    const scale = maxSide / longSide;
-    const newCols = Math.max(1, Math.round(mat.cols * scale));
-    const newRows = Math.max(1, Math.round(mat.rows * scale));
-    let dst = new cv.Mat();
-    cv.resize(mat, dst, new cv.Size(newCols, newRows), 0, 0, cv.INTER_AREA);
-    return { mat: dst, scale };
-  }
-
-  function resizeMatToSize(cv, mat, cols, rows, interpolation) {
-    let dst = new cv.Mat();
-    cv.resize(mat, dst, new cv.Size(cols, rows), 0, 0, interpolation);
-    return dst;
-  }
-
-  function yieldToUI() {
-    return new Promise((resolve) => setTimeout(resolve, 0));
-  }
-
-  // ---- Refine tepi pakai GrabCut: mengunci ulang tepi ke batas warna asli ----
-  // Diproses di resolusi lebih kecil (GrabCut berat di WASM), lalu hasilnya
-  // di-upscale kembali ke resolusi ASLI penuh sebelum dikembalikan.
-  function refineEdgesGrabCut(cv, origMatRGBA, alphaMat) {
-    const fullCols = alphaMat.cols, fullRows = alphaMat.rows;
-    const { mat: origSmall, scale } = resizeMatMaxSide(cv, origMatRGBA, CV_WORK_MAX_SIDE);
-    const alphaSmall = (scale === 1)
-      ? alphaMat.clone()
-      : resizeMatToSize(cv, alphaMat, origSmall.cols, origSmall.rows, cv.INTER_LINEAR);
-
-    let bgr = new cv.Mat();
-    cv.cvtColor(origSmall, bgr, cv.COLOR_RGBA2BGR);
-
-    let gcMask = new cv.Mat(alphaSmall.rows, alphaSmall.cols, cv.CV_8UC1);
-    const alphaData = alphaSmall.data;
-    const gcData = gcMask.data;
-    let hasSeed = false;
-    for (let i = 0; i < alphaData.length; i++) {
-      const a = alphaData[i];
-      if (a > 200) { gcData[i] = cv.GC_FGD; hasSeed = true; }
-      else if (a > 50) { gcData[i] = cv.GC_PR_FGD; hasSeed = true; }
-      else if (a <= 5) { gcData[i] = cv.GC_BGD; }
-      else { gcData[i] = cv.GC_PR_BGD; }
+    if (typeof Worker === 'undefined') {
+      const error = new Error('Browser tidak mendukung Dedicated Worker.');
+      error.workerUnavailable = true;
+      return Promise.reject(error);
     }
 
-    let refinedSmall;
-    if (!hasSeed) {
-      refinedSmall = alphaSmall.clone();
-    } else {
-      const bgdModel = new cv.Mat();
-      const fgdModel = new cv.Mat();
-      const rect = new cv.Rect(0, 0, alphaSmall.cols, alphaSmall.rows);
+    if (window.location.protocol === 'file:') {
+      const error = new Error('Halaman masih dibuka melalui file://. Worker eksternal harus dijalankan melalui localhost atau HTTPS. Ekstrak paket, lalu jalankan: python -m http.server 8000');
+      error.workerUnavailable = true;
+      return Promise.reject(error);
+    }
+
+    const workerUrl = new URL('./bg-remover-isnet-worker.js', window.location.href);
+    bgRemovalWorkerReadyPromise = new Promise((resolve, reject) => {
+      let settled = false;
+      let startupTimer = null;
+      const failStartup = (error) => {
+        if (settled) return;
+        settled = true;
+        if (startupTimer !== null) clearTimeout(startupTimer);
+        resetBgRemovalWorker();
+        error.workerUnavailable = true;
+        reject(error);
+      };
+
       try {
-        cv.grabCut(bgr, gcMask, rect, bgdModel, fgdModel, 5, cv.GC_INIT_WITH_MASK);
-        const refined = new cv.Mat(alphaSmall.rows, alphaSmall.cols, cv.CV_8UC1);
-        const refData = refined.data;
-        const gcData2 = gcMask.data;
-        for (let i = 0; i < gcData2.length; i++) {
-          const v = gcData2[i];
-          refData[i] = (v === cv.GC_FGD || v === cv.GC_PR_FGD) ? 255 : 0;
+        // External same-origin module worker; no Blob URL and no inline worker code.
+        bgRemovalWorker = new Worker(workerUrl.href, {
+          type: 'module',
+          name: 'bg-remover-isnet-worker'
+        });
+      } catch (error) {
+        failStartup(new Error(`Browser menolak membuat Worker (${error.message || error}). Pastikan file bg-remover-isnet-worker.js berada satu folder dengan HTML dan jalankan lewat localhost/HTTPS.`));
+        return;
+      }
+
+      startupTimer = setTimeout(() => {
+        failStartup(new Error('Worker tidak memberi respons awal dalam 12 detik. Periksa apakah bg-remover-isnet-worker.js dapat diakses dari folder yang sama dan tidak diblokir CSP/ekstensi.'));
+      }, 12000);
+
+      bgRemovalWorker.addEventListener('message', (event) => {
+        const message = event.data || {};
+        if (message.type === 'worker-ready') {
+          if (!settled) {
+            settled = true;
+            clearTimeout(startupTimer);
+            resolve(bgRemovalWorker);
+          }
+          return;
         }
-        refinedSmall = new cv.Mat();
-        // Anti-alias tipis supaya tepi tidak bergerigi
-        cv.GaussianBlur(refined, refinedSmall, new cv.Size(3, 3), 0.6, 0.6, cv.BORDER_DEFAULT);
-        refined.delete();
-      } catch (e) {
-        console.error('GrabCut gagal, pakai alpha asli sebagai fallback:', e);
-        refinedSmall = alphaSmall.clone();
-      } finally {
-        bgdModel.delete();
-        fgdModel.delete();
+
+        const task = activeBgRemovalTask;
+        if (!task || message.id !== task.id) return;
+        if (message.type === 'stage') {
+          task.onStage?.(message.label || 'ISNet berjalan di background worker…');
+          return;
+        }
+        if (message.type === 'progress') {
+          task.onProgress?.(message.key, message.current, message.total, message.device);
+          return;
+        }
+        if (message.type === 'done') {
+          activeBgRemovalTask = null;
+          task.resolve(message.blob);
+          return;
+        }
+        if (message.type === 'error') {
+          activeBgRemovalTask = null;
+          const error = new Error(message.message || 'ISNet gagal dijalankan di Worker.');
+          error.workerStage = message.stage || 'engine';
+          task.reject(error);
+        }
+      });
+
+      bgRemovalWorker.addEventListener('error', (event) => {
+        const detail = [event.message, event.filename, event.lineno ? `baris ${event.lineno}` : '']
+          .filter(Boolean).join(' · ');
+        const error = new Error(detail || 'Worker gagal dimuat. Periksa path file, MIME type JavaScript, CSP, dan koneksi CDN.');
+        if (!settled) {
+          failStartup(error);
+          return;
+        }
+        const task = activeBgRemovalTask;
+        activeBgRemovalTask = null;
+        resetBgRemovalWorker();
+        if (task) {
+          error.workerUnavailable = true;
+          task.reject(error);
+        }
+      });
+
+      bgRemovalWorker.addEventListener('messageerror', () => {
+        const error = new Error('Pesan dari Worker tidak dapat dibaca browser. Proses dihentikan tanpa fallback ke main thread.');
+        const task = activeBgRemovalTask;
+        activeBgRemovalTask = null;
+        resetBgRemovalWorker();
+        if (!settled) failStartup(error);
+        else if (task) { error.workerUnavailable = true; task.reject(error); }
+      });
+    });
+
+    return bgRemovalWorkerReadyPromise;
+  }
+
+  async function removeBackgroundInWorker(file, options, onProgress, onStage) {
+    const worker = await getBgRemovalWorker();
+    if (activeBgRemovalTask) throw new Error('Worker sedang menjalankan pekerjaan lain.');
+    const id = ++bgRemovalTaskId;
+    return new Promise((resolve, reject) => {
+      activeBgRemovalTask = { id, resolve, reject, onProgress, onStage };
+      try {
+        worker.postMessage({ type: 'remove', id, file, options });
+      } catch (error) {
+        activeBgRemovalTask = null;
+        error.workerUnavailable = true;
+        reject(error);
       }
-    }
-
-    bgr.delete();
-    gcMask.delete();
-
-    let refinedFull;
-    if (scale === 1) {
-      refinedFull = refinedSmall;
-    } else {
-      refinedFull = resizeMatToSize(cv, refinedSmall, fullCols, fullRows, cv.INTER_LINEAR);
-      refinedSmall.delete();
-    }
-
-    origSmall.delete();
-    alphaSmall.delete();
-    return refinedFull;
+    });
   }
 
-  // ---- Peta 'koherensi arah tepi': 1 = garis tegas/lurus, 0 = tekstur kacau (rambut/bulu) ----
-  // Juga diproses di resolusi kerja yang lebih kecil, lalu di-upscale ke resolusi penuh.
-  function edgeCoherenceMap(cv, origMatRGBA, width, height) {
-    const { mat: origSmall, scale } = resizeMatMaxSide(cv, origMatRGBA, CV_WORK_MAX_SIDE);
-    const workW = origSmall.cols, workH = origSmall.rows;
-
-    let gray = new cv.Mat();
-    cv.cvtColor(origSmall, gray, cv.COLOR_RGBA2GRAY);
-
-    const sigma = Math.min(12, Math.max(3, Math.max(workW, workH) * 0.005));
-
-    let gx = new cv.Mat(), gy = new cv.Mat();
-    cv.Sobel(gray, gx, cv.CV_32F, 1, 0, 3);
-    cv.Sobel(gray, gy, cv.CV_32F, 0, 1, 3);
-
-    let gxx = new cv.Mat(), gyy = new cv.Mat(), gxy = new cv.Mat();
-    cv.multiply(gx, gx, gxx);
-    cv.multiply(gy, gy, gyy);
-    cv.multiply(gx, gy, gxy);
-
-    let jxx = new cv.Mat(), jyy = new cv.Mat(), jxy = new cv.Mat();
-    const ksize = new cv.Size(0, 0);
-    cv.GaussianBlur(gxx, jxx, ksize, sigma, sigma, cv.BORDER_DEFAULT);
-    cv.GaussianBlur(gyy, jyy, ksize, sigma, sigma, cv.BORDER_DEFAULT);
-    cv.GaussianBlur(gxy, jxy, ksize, sigma, sigma, cv.BORDER_DEFAULT);
-
-    const jxxData = jxx.data32F, jyyData = jyy.data32F, jxyData = jxy.data32F;
-    const n = jxxData.length;
-    let coherenceSmall = new cv.Mat(workH, workW, cv.CV_32FC1);
-    const cohData = coherenceSmall.data32F;
-    for (let i = 0; i < n; i++) {
-      const diff = jxxData[i] - jyyData[i];
-      const num = Math.sqrt(diff * diff + 4 * jxyData[i] * jxyData[i]);
-      const den = jxxData[i] + jyyData[i] + 1e-6;
-      let c = num / den;
-      cohData[i] = c < 0 ? 0 : (c > 1 ? 1 : c);
-    }
-
-    gray.delete(); gx.delete(); gy.delete();
-    gxx.delete(); gyy.delete(); gxy.delete();
-    jxx.delete(); jyy.delete(); jxy.delete();
-
-    let coherenceFull;
-    if (scale === 1) {
-      coherenceFull = coherenceSmall;
-    } else {
-      coherenceFull = resizeMatToSize(cv, coherenceSmall, width, height, cv.INTER_LINEAR);
-      coherenceSmall.delete();
-    }
-    origSmall.delete();
-
-    const result = coherenceFull.data32F.slice(); // salin keluar sebelum Mat-nya dihapus
-    coherenceFull.delete();
-    return result;
+  function nextPaint() {
+    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
   }
 
-  // ---- Gabungkan alpha_soft (AI biasa) + alpha_sharp (GrabCut) pakai peta koherensi ----
-  function blendEdgesHybrid(cv, alphaSoftMat, alphaSharpMat, coherence) {
-    const soft = alphaSoftMat.data;
-    const sharp = alphaSharpMat.data;
-    const n = soft.length;
-    const blended = new cv.Mat(alphaSoftMat.rows, alphaSoftMat.cols, cv.CV_8UC1);
-    const out = blended.data;
-    for (let i = 0; i < n; i++) {
-      const s = soft[i], h = sharp[i];
-      const inBand = (s > 3 && s < 252) || (h > 3 && h < 252);
-      if (inBand) {
-        const w = coherence[i]; // bobot menuju 'tegas'
-        let v = Math.round(w * h + (1 - w) * s);
-        out[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
+  // ---- MODNet: optional, lazy-loaded portrait matting engine ----
+  // q8 uses the 6.63 MB model_quantized.onnx on WASM; fp16 uses model_fp16.onnx on WebGPU.
+  // Browser Cache API and ONNX WASM cache are enabled so the model is not fetched every visit.
+  const TRANSFORMERS_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+  const MODNET_MODEL_ID = 'Xenova/modnet';
+
+  async function ensureTransformersModule() {
+    if (!transformersModulePromise) {
+      transformersModulePromise = import(TRANSFORMERS_CDN).then((mod) => {
+        if (mod.env) {
+          mod.env.useBrowserCache = true;
+          mod.env.useWasmCache = true;
+          mod.env.cacheKey = 'bg-remover-modnet-cache-v1';
+        }
+        if (typeof mod.pipeline !== 'function') {
+          throw new Error('Transformers.js termuat, tetapi fungsi pipeline tidak ditemukan.');
+        }
+        return mod;
+      }).catch((error) => {
+        transformersModulePromise = null;
+        throw error;
+      });
+    }
+    return transformersModulePromise;
+  }
+
+  function getModnetConfig(mode) {
+    if (mode === 'modnet_q8') return { dtype: 'q8', device: 'wasm', label: 'MODNet INT8 · WASM/CPU' };
+    if (mode === 'modnet_fp16') return { dtype: 'fp16', device: 'webgpu', label: 'MODNet FP16 · WebGPU' };
+    throw new Error('Mode MODNet tidak dikenali.');
+  }
+
+  async function getModnetPipeline(mode) {
+    const config = getModnetConfig(mode);
+    const key = `${config.dtype}:${config.device}`;
+    if (modnetPipelines.has(key)) return modnetPipelines.get(key);
+
+    const { pipeline } = await ensureTransformersModule();
+    setProgress(3, 'Memuat Transformers.js…');
+    setStatus(`Menyiapkan ${config.label}. Unduhan model hanya terjadi saat pertama kali digunakan.`);
+
+    const pipePromise = pipeline('background-removal', MODNET_MODEL_ID, {
+      dtype: config.dtype,
+      device: config.device,
+      progress_callback: (event) => {
+        const progress = Number(event?.progress);
+        const file = event?.file || event?.name || 'model';
+        if (Number.isFinite(progress)) {
+          setProgress(progress, `Mengunduh ${file}…`);
+          setStatus(`Memuat ${config.label}: ${file} (${Math.round(progress)}%).`);
+        } else if (event?.status) {
+          setStatus(`Memuat ${config.label}: ${event.status}.`);
+        }
+      },
+    });
+
+    modnetPipelines.set(key, pipePromise);
+    try {
+      const pipe = await pipePromise;
+      modnetPipelines.set(key, pipe);
+      return pipe;
+    } catch (error) {
+      modnetPipelines.delete(key);
+      throw error;
+    }
+  }
+
+  async function modnetOutputToPngBlob(rawImage) {
+    if (!rawImage || !rawImage.data || !rawImage.width || !rawImage.height) {
+      throw new Error('MODNet tidak mengembalikan gambar hasil yang valid.');
+    }
+    if (rawImage.channels !== 4) {
+      throw new Error(`Output MODNet memiliki ${rawImage.channels} channel, bukan RGBA. Proses dihentikan agar alpha tidak salah diterapkan.`);
+    }
+    const expectedLength = rawImage.width * rawImage.height * 4;
+    if (rawImage.data.length !== expectedLength) {
+      throw new Error('Ukuran buffer hasil MODNet tidak sesuai dengan dimensinya.');
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = rawImage.width;
+    canvas.height = rawImage.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: false });
+    if (!ctx) throw new Error('Browser tidak dapat membuat canvas untuk ekspor PNG.');
+    const pixels = new Uint8ClampedArray(rawImage.data);
+    ctx.putImageData(new ImageData(pixels, rawImage.width, rawImage.height), 0, 0);
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Gagal mengekspor hasil MODNet ke PNG.')), 'image/png');
+    });
+    return blob;
+  }
+
+  function updateModelControls() {
+    const mode = modelSelect.value;
+    deviceSelect.disabled = false;
+    deviceHint.textContent = deviceSelect.value === 'gpu'
+      ? 'GPU dapat mempercepat proses jika browser dan perangkat mendukung WebGPU.'
+      : 'CPU lebih kompatibel pada perangkat tanpa dukungan WebGPU, tetapi biasanya lebih lambat.';
+    modelHint.textContent = mode === 'isnet_fp16'
+      ? 'ISNet FP16 adalah engine utama. Alpha hasil AI dipertahankan apa adanya.'
+      : 'ISNet QUINT8 lebih ringan; hasil segmentasi dapat sedikit berbeda dari FP16.';
+  }
+
+  modelSelect.addEventListener('change', updateModelControls);
+  deviceSelect.addEventListener('change', () => {
+    if (!deviceSelect.disabled) lastIsnetDevice = deviceSelect.value;
+    updateModelControls();
+  });
+  updateModelControls();
+
+  function resetPreviewState() {
+    if (beforeObjectUrl) URL.revokeObjectURL(beforeObjectUrl);
+    if (afterObjectUrl) URL.revokeObjectURL(afterObjectUrl);
+    beforeObjectUrl = null;
+    afterObjectUrl = null;
+    beforeWrap.classList.remove('actual-size', 'is-panning', 'space-pan-ready');
+    afterWrap.classList.remove('actual-size', 'is-panning', 'space-pan-ready');
+    resetPreviewView();
+  }
+
+  // Fit each image stage to the available preview viewport using its real
+  // aspect ratio. Explicit pixel dimensions avoid percentage max-height
+  // resolving against an auto-sized inline-block and clipping tall portraits.
+  function fitStageToViewport(stage, img) {
+    if (!stage || !img || !img.naturalWidth || !img.naturalHeight) return;
+    const wrap = stage.parentElement;
+    if (!wrap) return;
+    const availableWidth = Math.max(1, wrap.clientWidth - 12);
+    const availableHeight = Math.max(1, wrap.clientHeight - 12);
+    const scale = Math.min(availableWidth / img.naturalWidth, availableHeight / img.naturalHeight);
+    const fittedWidth = Math.max(1, img.naturalWidth * scale);
+    const fittedHeight = Math.max(1, img.naturalHeight * scale);
+    stage.style.width = `${fittedWidth}px`;
+    stage.style.height = `${fittedHeight}px`;
+    stage.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+    stage.dataset.fitWidth = String(fittedWidth);
+    stage.dataset.fitHeight = String(fittedHeight);
+  }
+
+  function fitAllPreviewStages() {
+    for (const wrap of [beforeWrap, afterWrap]) {
+      const stage = wrap.querySelector('.matte-stage');
+      const img = stage?.querySelector('img');
+      if (stage && img?.complete && img.naturalWidth) fitStageToViewport(stage, img);
+    }
+    applyPreviewTransform();
+  }
+
+  function showImage(container, blob, alt, which) {
+    const img = document.createElement('img');
+    img.alt = alt;
+    img.decoding = 'async';
+    img.loading = 'eager';
+    const url = URL.createObjectURL(blob);
+    const stage = document.createElement('div');
+    stage.className = 'matte-stage';
+    stage.appendChild(img);
+    container.replaceChildren(stage);
+
+    if (which === 'before') {
+      beforeObjectUrl = url;
+    } else {
+      afterObjectUrl = url;
+      matteStage = stage;
+    }
+
+    img.addEventListener('load', () => {
+      fitStageToViewport(stage, img);
+      applyPreviewTransform();
+    }, { once: true });
+    img.src = url;
+    // Handle cached/instant decodes where the load event may already have fired.
+    if (img.complete && img.naturalWidth) {
+      requestAnimationFrame(() => {
+        fitStageToViewport(stage, img);
+        applyPreviewTransform();
+      });
+    }
+    return img;
+  }
+
+  function resetMatteTools() {
+    resetMatteHistory();
+    matteEditing = false;
+    mattePointerDown = false;
+    matteLastPoint = null;
+    matteSelectedPixels = 0;
+    if (matteOverlayCanvas?.parentNode) matteOverlayCanvas.remove();
+    matteSelectionCanvas = null;
+    restoreSelectionCanvas = null;
+    backgroundSelectionCanvas = null;
+    backgroundStrengthApplied = 0;
+    matteOverlayCanvas = null;
+    activeSelectionType = 'matte';
+    activeMatteToolKey = null;
+    lastBrushSelectionType = 'matte';
+    matteTool = 'paint';
+    restoreStrengthApplied = 0;
+    matteStage?.classList.remove('editing');
+    matteStage = null;
+    mattePanel.classList.remove('hidden');
+    matteEditBtn.title = 'Mulai memilih area';
+    matteEditBtn.setAttribute('aria-label', 'Mulai memilih area');
+    matteEditBtn.setAttribute('aria-pressed', 'false');
+    matteEditBtn.classList.remove('selected');
+    matteEditBtn.disabled = true;
+    matteApplyBtn.disabled = true;
+    matteClearBtn.disabled = true;
+    mattePaintBtn.disabled = true;
+    matteEraseBtn.disabled = true;
+    matteRestoreBtn.disabled = true;
+    matteBgRemoveBtn.disabled = true;
+    solidProtectBtn.disabled = true;
+    solidProtectStrength.disabled = true;
+    solidProtectStrength.value = '100';
+    solidProtectValue.textContent = '100%';
+    matteBrushSize.disabled = true;
+    matteStrength.disabled = true;
+    matteStrength.value = '70';
+    matteStrengthValue.textContent = '70%';
+    modnetAlphaCache = null;
+    modnetAlphaCacheSize = null;
+    mattePaintBtn.classList.remove('active');
+    matteEraseBtn.classList.remove('active');
+    matteRestoreBtn.classList.remove('active');
+    matteBgRemoveBtn.classList.remove('active');
+    matteSelectionCount.textContent = 'Belum ada area dipilih';
+    matteHelp.textContent = 'Setelah background dihapus, klik ikon kuas untuk langsung mengaktifkannya. Klik ikon yang sama lagi untuk kembali ke mode normal.';
+  }
+
+  function getActiveSelectionCanvas() {
+    if (activeSelectionType === 'restore') return restoreSelectionCanvas;
+    if (activeSelectionType === 'background') return backgroundSelectionCanvas;
+    return matteSelectionCanvas;
+  }
+
+  function countSelectedPixels() {
+    const activeCanvas = getActiveSelectionCanvas();
+    if (!activeCanvas) return 0;
+    const ctx = activeCanvas.getContext('2d', { willReadFrequently: true });
+    const data = ctx.getImageData(0, 0, activeCanvas.width, activeCanvas.height).data;
+    let count = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 12) count++;
+    return count;
+  }
+
+  function updateMatteSelectionUI(recount = false) {
+    // Read the full-resolution mask only when a stroke ends, not on every pointer move.
+    if (recount) matteSelectedPixels = countSelectedPixels();
+    const activeCanvas = getActiveSelectionCanvas();
+    const total = activeCanvas ? activeCanvas.width * activeCanvas.height : 0;
+    const pct = total ? (100 * matteSelectedPixels / total) : 0;
+    matteSelectionCount.textContent = matteSelectedPixels
+      ? `${pct.toFixed(1)}% area dipilih`
+      : (baseIsnetBlob ? 'Belum ada area dipilih' : 'Menunggu hasil BG removal');
+    matteApplyBtn.disabled = !matteSelectedPixels || !baseIsnetBlob || isProcessing || Number(matteStrength.value) <= 0;
+    matteApplyBtn.title = activeSelectionType === 'restore'
+      ? 'Pulihkan objek terhapus dari foto original pada area pilihan'
+      : (activeSelectionType === 'background' ? 'Hapus area yang salah dianggap foreground' : 'Terapkan alpha matting');
+    matteApplyBtn.setAttribute('aria-label', matteApplyBtn.title);
+    matteClearBtn.disabled = !matteSelectedPixels || isProcessing || matteHistoryBusy;
+    matteStrength.disabled = !matteSelectedPixels || !baseIsnetBlob || isProcessing;
+    updateMatteHistoryButtons();
+  }
+
+  function getSelectionCanvasForType(type) {
+    if (type === 'restore') return restoreSelectionCanvas;
+    if (type === 'background') return backgroundSelectionCanvas;
+    return matteSelectionCanvas;
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      if (!canvas) return resolve(null);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal menyimpan snapshot Undo/Redo.')), 'image/png');
+    });
+  }
+
+  async function captureSelectionSnapshots(types = ['matte', 'restore', 'background']) {
+    const snapshots = {};
+    for (const type of types) {
+      const canvas = getSelectionCanvasForType(type);
+      if (canvas) snapshots[type] = await canvasToPngBlob(canvas);
+    }
+    return snapshots;
+  }
+
+  async function restoreSelectionSnapshot(type, blob) {
+    const canvas = getSelectionCanvasForType(type);
+    if (!canvas || !blob) return;
+    const bitmap = await createImageBitmap(blob);
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+  }
+
+  function captureResultHistoryState() {
+    return {
+      resultBlob,
+      mattingResultBlob,
+      isSharpenApplied,
+      appliedSharpenStrength,
+      isEdgeSharpenApplied,
+      appliedEdgeSharpenStrength,
+      isFringeCleanupApplied,
+      appliedFringeCleanupStrength,
+    };
+  }
+
+  async function restoreResultHistoryState(state) {
+    if (!state) return;
+    resultBlob = state.resultBlob;
+    mattingResultBlob = state.mattingResultBlob;
+    isSharpenApplied = state.isSharpenApplied;
+    appliedSharpenStrength = state.appliedSharpenStrength;
+    isEdgeSharpenApplied = state.isEdgeSharpenApplied;
+    appliedEdgeSharpenStrength = state.appliedEdgeSharpenStrength;
+    isFringeCleanupApplied = state.isFringeCleanupApplied;
+    appliedFringeCleanupStrength = state.appliedFringeCleanupStrength;
+
+    const displayBlob = resultBlob || baseIsnetBlob;
+    if (displayBlob) {
+      updateAfterPreview(displayBlob, 'Hasil background removal · riwayat edit');
+      downloadBtn.classList.remove('hidden');
+      downloadBtn.disabled = false;
+      const bitmap = await createImageBitmap(displayBlob);
+      const dims = `${bitmap.width.toLocaleString('id-ID')} × ${bitmap.height.toLocaleString('id-ID')} px`;
+      afterResolution.textContent = dims;
+      resultInfo.textContent = dims;
+      sizeInfo.textContent = formatBytes(displayBlob.size);
+      bitmap.close?.();
+    }
+    updateSharpenControls();
+  }
+
+  function updateMatteHistoryButtons() {
+    if (!matteUndoBtn || !matteRedoBtn) return;
+    const ready = !!matteSelectionCanvas && !!baseIsnetBlob;
+    matteUndoBtn.disabled = !ready || isProcessing || matteHistoryBusy || matteHistoryIndex <= 0;
+    matteRedoBtn.disabled = !ready || isProcessing || matteHistoryBusy || matteHistoryIndex >= matteHistory.length;
+    matteUndoBtn.title = matteHistoryIndex > 0
+      ? `Undo · ${matteHistory[matteHistoryIndex - 1]?.label || 'Edit terakhir'} (Ctrl+Z)`
+      : 'Tidak ada edit untuk di-Undo (Ctrl+Z)';
+    matteRedoBtn.title = matteHistoryIndex < matteHistory.length
+      ? `Redo · ${matteHistory[matteHistoryIndex]?.label || 'Edit berikutnya'} (Ctrl+Y)`
+      : 'Tidak ada edit untuk di-Redo (Ctrl+Y)';
+    matteUndoBtn.setAttribute('aria-label', matteUndoBtn.title);
+    matteRedoBtn.setAttribute('aria-label', matteRedoBtn.title);
+  }
+
+  function resetMatteHistory() {
+    matteHistory = [];
+    matteHistoryIndex = 0;
+    matteHistoryBusy = false;
+    currentBrushHistory = null;
+    updateMatteHistoryButtons();
+  }
+
+  async function pushMatteHistory(entry) {
+    if (!entry) return;
+    // A new edit after Undo discards the old Redo branch.
+    matteHistory.splice(matteHistoryIndex);
+    matteHistory.push(entry);
+    if (matteHistory.length > MAX_MATTE_HISTORY) {
+      matteHistory.shift();
+    }
+    matteHistoryIndex = matteHistory.length;
+    updateMatteHistoryButtons();
+  }
+
+  async function applyMatteHistory(direction) {
+    if (matteHistoryBusy || isProcessing || !matteSelectionCanvas) return;
+    const isUndo = direction === 'undo';
+    if (isUndo ? matteHistoryIndex <= 0 : matteHistoryIndex >= matteHistory.length) return;
+
+    const entry = isUndo ? matteHistory[matteHistoryIndex - 1] : matteHistory[matteHistoryIndex];
+    const phase = isUndo ? 'before' : 'after';
+    matteHistoryBusy = true;
+    updateMatteHistoryButtons();
+    try {
+      if (entry.snapshots) {
+        for (const [type, pair] of Object.entries(entry.snapshots)) {
+          await restoreSelectionSnapshot(type, pair[phase]);
+        }
+      }
+      if (entry.beforeResult || entry.afterResult) {
+        await restoreResultHistoryState(isUndo ? entry.beforeResult : entry.afterResult);
+      }
+      if (entry.activeType) activeSelectionType = entry.activeType;
+      if (matteEditing) redrawMatteOverlayFromSelection();
+      else clearMatteOverlayMarks();
+      if (isUndo) matteHistoryIndex--;
+      else matteHistoryIndex++;
+      updateMatteSelectionUI(true);
+      setStatus(`${isUndo ? 'Undo' : 'Redo'}: ${entry.label || 'perubahan editor'} ${isUndo ? 'dibatalkan' : 'dipulihkan'}.`);
+    } catch (error) {
+      logError(`Gagal ${isUndo ? 'Undo' : 'Redo'}`, error);
+    } finally {
+      matteHistoryBusy = false;
+      updateMatteHistoryButtons();
+      updateMatteSelectionUI();
+    }
+  }
+
+  async function finishBrushHistory() {
+    const stroke = currentBrushHistory;
+    currentBrushHistory = null;
+    if (!stroke) return;
+    try {
+      const before = await stroke.beforePromise;
+      const canvas = getSelectionCanvasForType(stroke.type);
+      const after = await canvasToPngBlob(canvas);
+      if (before && after) {
+        await pushMatteHistory({
+          snapshots: { [stroke.type]: { before, after } },
+          activeType: stroke.type,
+          label: stroke.label,
+        });
+      }
+    } catch (error) {
+      console.warn('Undo snapshot untuk sapuan kuas gagal dibuat:', error);
+      setStatus('Sapuan berhasil dibuat, tetapi snapshot Undo gagal disimpan.', true);
+    }
+  }
+
+  async function captureBrushHistoryStart() {
+    const type = activeSelectionType;
+    const canvas = getSelectionCanvasForType(type);
+    if (!canvas) return;
+    const labels = { matte: 'Sapuan matting', restore: 'Pulihkan objek', background: 'Hapus background' };
+    currentBrushHistory = {
+      type,
+      label: labels[type] || 'Sapuan kuas',
+      beforePromise: canvasToPngBlob(canvas),
+    };
+  }
+
+  function drawMatteBrush(ctx, x, y, radius, erase, isOverlay, selectionType = 'matte') {
+    ctx.save();
+    ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
+    const gradient = ctx.createRadialGradient(x, y, Math.max(1, radius * 0.25), x, y, radius);
+    if (isOverlay && selectionType === 'restore') {
+      gradient.addColorStop(0, 'rgba(63,220,145,0.62)');
+      gradient.addColorStop(0.72, 'rgba(63,220,145,0.42)');
+      gradient.addColorStop(1, 'rgba(63,220,145,0)');
+    } else if (isOverlay && selectionType === 'background') {
+      gradient.addColorStop(0, 'rgba(255,105,130,0.62)');
+      gradient.addColorStop(0.72, 'rgba(255,105,130,0.42)');
+      gradient.addColorStop(1, 'rgba(255,105,130,0)');
+    } else if (isOverlay) {
+      gradient.addColorStop(0, 'rgba(151,112,255,0.62)');
+      gradient.addColorStop(0.72, 'rgba(151,112,255,0.42)');
+      gradient.addColorStop(1, 'rgba(151,112,255,0)');
+    } else {
+      gradient.addColorStop(0, 'rgba(255,255,255,1)');
+      gradient.addColorStop(0.72, 'rgba(255,255,255,0.9)');
+      gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    }
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMatteStroke(point) {
+    const activeMask = getActiveSelectionCanvas();
+    if (!activeMask || !matteOverlayCanvas) return;
+    const radius = Number(matteBrushSize.value) / 2;
+    const targets = [
+      { canvas: activeMask, overlay: false },
+      { canvas: matteOverlayCanvas, overlay: true },
+    ];
+    for (const target of targets) {
+      const ctx = target.canvas.getContext('2d');
+      if (matteLastPoint) {
+        const dx = point.x - matteLastPoint.x;
+        const dy = point.y - matteLastPoint.y;
+        const distance = Math.hypot(dx, dy);
+        const steps = Math.max(1, Math.ceil(distance / Math.max(2, radius * 0.22)));
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          drawMatteBrush(ctx, matteLastPoint.x + dx * t, matteLastPoint.y + dy * t, radius, matteTool === 'erase', target.overlay, activeSelectionType);
+        }
       } else {
-        out[i] = s;
+        drawMatteBrush(ctx, point.x, point.y, radius, matteTool === 'erase', target.overlay, activeSelectionType);
       }
     }
-    return blended;
+    matteLastPoint = point;
   }
 
-  // ---- Samakan alpha AI ke resolusi asli, lalu gunakan RGB dari foto original ----
-  // Ini mencegah ukuran output mengikuti ukuran preview/mask AI dan menghindari
-  // warna foreground hasil model yang bisa membawa kontaminasi background.
-  async function makeOriginalResolutionAlpha(originalFile, aiResultBlob) {
-    const originalData = await imageDataFromImageSource(originalFile);
-    const aiBitmap = await createImageBitmap(aiResultBlob);
-    const alphaCanvas = document.createElement('canvas');
-    alphaCanvas.width = originalData.width;
-    alphaCanvas.height = originalData.height;
-    const alphaCtx = alphaCanvas.getContext('2d', { willReadFrequently: true });
-    alphaCtx.drawImage(aiBitmap, 0, 0, originalData.width, originalData.height);
-    const scaledAI = alphaCtx.getImageData(0, 0, originalData.width, originalData.height);
-    const output = new ImageData(originalData.width, originalData.height);
-    for (let i = 0; i < output.data.length; i += 4) {
-      output.data[i] = originalData.data[i];
-      output.data[i + 1] = originalData.data[i + 1];
-      output.data[i + 2] = originalData.data[i + 2];
-      output.data[i + 3] = scaledAI.data[i + 3];
+  function initializeMatteEditor(imageWidth, imageHeight) {
+    if (!matteStage) return;
+    resetMatteHistory();
+    // Each new background-removal result gets a fresh selection canvas on the
+    // AFTER preview. Never attach the brush to the original BEFORE image.
+    matteEditing = false;
+    activeMatteToolKey = null;
+    mattePointerDown = false;
+    matteLastPoint = null;
+    matteSelectedPixels = 0;
+    matteStage.classList.remove('editing');
+    matteEditBtn.title = 'Mulai memilih area';
+    matteEditBtn.setAttribute('aria-label', 'Mulai memilih area');
+    matteEditBtn.setAttribute('aria-pressed', 'false');
+    matteEditBtn.classList.remove('selected');
+    if (matteOverlayCanvas?.parentNode) matteOverlayCanvas.remove();
+    matteSelectionCanvas = document.createElement('canvas');
+    restoreSelectionCanvas = document.createElement('canvas');
+    backgroundSelectionCanvas = document.createElement('canvas');
+    backgroundStrengthApplied = 0;
+    matteOverlayCanvas = document.createElement('canvas');
+    for (const canvas of [matteSelectionCanvas, restoreSelectionCanvas, backgroundSelectionCanvas, matteOverlayCanvas]) {
+      canvas.width = imageWidth;
+      canvas.height = imageHeight;
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = originalData.width;
-    canvas.height = originalData.height;
-    canvas.getContext('2d').putImageData(output, 0, 0);
-    return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    matteOverlayCanvas.setAttribute('aria-label', 'Sapuan seleksi alpha matting');
+    matteStage.appendChild(matteOverlayCanvas);
+    matteEditBtn.disabled = false;
+    mattePaintBtn.disabled = false;
+    matteEraseBtn.disabled = false;
+    matteRestoreBtn.disabled = false;
+    matteBgRemoveBtn.disabled = false;
+    solidProtectBtn.disabled = false;
+    solidProtectStrength.disabled = false;
+    matteBrushSize.disabled = false;
+    matteStrengthValue.textContent = `${matteStrength.value}%`;
+    mattePaintBtn.classList.remove('active');
+    matteEraseBtn.classList.remove('active');
+    matteRestoreBtn.classList.remove('active');
+    matteBgRemoveBtn.classList.remove('active');
+    matteHelp.textContent = 'Klik ikon kuas untuk langsung mulai melukis. Klik ikon yang sama lagi untuk kembali ke mode normal/geser. Ungu: matting · hijau: pulihkan objek · merah: hapus background.';
+    updateMatteSelectionUI(true);
+    matteOverlayCanvas.addEventListener('pointerdown', (event) => {
+      if (!matteEditing || isProcessing) return;
+      event.preventDefault();
+      matteOverlayCanvas.setPointerCapture(event.pointerId);
+      mattePointerDown = true;
+      matteLastPoint = null;
+      captureBrushHistoryStart();
+      const rect = matteOverlayCanvas.getBoundingClientRect();
+      drawMatteStroke({
+        x: (event.clientX - rect.left) * matteOverlayCanvas.width / rect.width,
+        y: (event.clientY - rect.top) * matteOverlayCanvas.height / rect.height,
+      });
+      updateMatteSelectionUI(false);
+    });
+    matteOverlayCanvas.addEventListener('pointermove', (event) => {
+      if (!matteEditing || !mattePointerDown || isProcessing) return;
+      event.preventDefault();
+      const rect = matteOverlayCanvas.getBoundingClientRect();
+      drawMatteStroke({
+        x: (event.clientX - rect.left) * matteOverlayCanvas.width / rect.width,
+        y: (event.clientY - rect.top) * matteOverlayCanvas.height / rect.height,
+      });
+      updateMatteSelectionUI(false);
+    });
+    const stopStroke = async () => {
+      const hadStroke = mattePointerDown;
+      mattePointerDown = false;
+      matteLastPoint = null;
+      if (hadStroke) await finishBrushHistory();
+      updateMatteSelectionUI(true);
+    };
+    matteOverlayCanvas.addEventListener('pointerup', () => { stopStroke(); });
+    matteOverlayCanvas.addEventListener('pointercancel', () => { stopStroke(); });
+    matteOverlayCanvas.addEventListener('lostpointercapture', () => { stopStroke(); });
   }
 
-  // ---- Terapkan mode Tegas/Gabungan ke hasil AI mentah ----
-  async function applyEdgeMode(edgeMode, originalFile, aiResultBlob, width, height) {
-    const cv = await ensureCvLoaded();
+  function clearMatteOverlayMarks() {
+    if (!matteOverlayCanvas) return;
+    const ctx = matteOverlayCanvas.getContext('2d');
+    ctx.clearRect(0, 0, matteOverlayCanvas.width, matteOverlayCanvas.height);
+  }
 
-    const origImageData = await imageDataFromImageSource(originalFile);
-    const aiBitmap = await createImageBitmap(aiResultBlob);
-    const alphaCanvas = document.createElement('canvas');
-    alphaCanvas.width = width;
-    alphaCanvas.height = height;
-    const alphaCtx = alphaCanvas.getContext('2d', { willReadFrequently: true });
-    alphaCtx.drawImage(aiBitmap, 0, 0, width, height);
-    const aiImageData = alphaCtx.getImageData(0, 0, width, height);
+  // Rebuild the purple selection visualization from the retained mask when the
+  // user re-enters edit mode. The mask itself stays available after Apply.
+  function redrawMatteOverlayFromSelection() {
+    const activeMask = getActiveSelectionCanvas();
+    if (!activeMask || !matteOverlayCanvas) return;
+    const source = activeMask.getContext('2d', { willReadFrequently: true })
+      .getImageData(0, 0, activeMask.width, activeMask.height);
+    const visual = new ImageData(source.width, source.height);
+    const restoreMode = activeSelectionType === 'restore';
+    const backgroundMode = activeSelectionType === 'background';
+    for (let i = 0; i < source.data.length; i += 4) {
+      const a = source.data[i + 3];
+      visual.data[i] = restoreMode ? 63 : (backgroundMode ? 255 : 151);
+      visual.data[i + 1] = restoreMode ? 220 : (backgroundMode ? 105 : 112);
+      visual.data[i + 2] = restoreMode ? 145 : (backgroundMode ? 130 : 255);
+      visual.data[i + 3] = Math.round(a * 0.55);
+    }
+    matteOverlayCanvas.getContext('2d').clearRect(0, 0, matteOverlayCanvas.width, matteOverlayCanvas.height);
+    matteOverlayCanvas.getContext('2d').putImageData(visual, 0, 0);
+  }
 
-    let origMat = cv.matFromImageData(origImageData);
-    let alphaMat = new cv.Mat(height, width, cv.CV_8UC1);
-    const rgbaData = aiImageData.data;
-    const alphaArr = alphaMat.data;
-    for (let i = 0, p = 3; i < alphaArr.length; i++, p += 4) {
-      alphaArr[i] = rgbaData[p];
+  function updateMatteToolButtons(activeKey = null) {
+    mattePaintBtn.classList.toggle('active', activeKey === 'paint');
+    matteEraseBtn.classList.toggle('active', activeKey === 'erase');
+    matteRestoreBtn.classList.toggle('active', activeKey === 'restore');
+    matteBgRemoveBtn.classList.toggle('active', activeKey === 'background');
+  }
+
+  function setMatteEditing(enabled) {
+    matteEditing = enabled;
+    if (enabled) redrawMatteOverlayFromSelection();
+    if (matteStage) matteStage.classList.toggle('editing', enabled);
+    matteEditBtn.title = enabled ? 'Mode kuas aktif' : 'Mode normal';
+    matteEditBtn.setAttribute('aria-label', matteEditBtn.title);
+    matteEditBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    matteEditBtn.classList.toggle('selected', enabled);
+    if (!enabled) {
+      mattePointerDown = false;
+      matteLastPoint = null;
+    }
+    matteHelp.textContent = enabled
+      ? (activeSelectionType === 'restore'
+        ? 'Mode pulihkan objek aktif: sapukan pada bagian subjek yang terhapus/tembus untuk mengambil kembali piksel dari foto original. Klik ikon hijau lagi untuk mode normal.'
+        : (activeSelectionType === 'background'
+          ? 'Mode hapus background aktif: sapukan pada benda latar yang masih ikut terambil. Klik ikon merah lagi untuk mode normal.'
+          : (matteTool === 'erase'
+            ? 'Mode penghapus aktif: sapukan untuk menghapus tanda seleksi pada alat yang sedang dipilih. Klik ikon penghapus lagi untuk mode normal.'
+            : 'Mode alpha matting aktif: sapukan pada rambut/bulu yang ingin diperhalus. Klik ikon kuas ungu lagi untuk mode normal.')))
+      : `Mode normal aktif. Drag untuk menggeser gambar. Seleksi tersimpan; klik ikon alat untuk melanjutkan. Intensitas ${matteStrength.value}%.`;
+  }
+
+  function toggleMatteTool(toolKey) {
+    if (!matteSelectionCanvas || !baseIsnetBlob || isProcessing) return;
+
+    // Clicking the currently active tool again returns to normal pan/preview mode.
+    if (matteEditing && activeMatteToolKey === toolKey) {
+      activeMatteToolKey = null;
+      deactivateMatteTool();
+      updateMatteToolButtons(null);
+      updateMatteSelectionUI(true);
+      return;
     }
 
-    await yieldToUI(); // kasih browser kesempatan repaint sebelum komputasi berat
+    if (toolKey === 'paint') {
+      activeSelectionType = 'matte';
+      lastBrushSelectionType = 'matte';
+      matteTool = 'paint';
+      document.getElementById('matteStrengthLabel').textContent = 'Intensitas matting';
+    } else if (toolKey === 'erase') {
+      // Eraser acts on the most recently selected mask category.
+      activeSelectionType = lastBrushSelectionType || 'matte';
+      matteTool = 'erase';
+      const labels = { matte: 'Intensitas matting', restore: 'Intensitas pulihkan', background: 'Intensitas hapus background' };
+      document.getElementById('matteStrengthLabel').textContent = labels[activeSelectionType] || 'Intensitas';
+    } else if (toolKey === 'restore') {
+      activeSelectionType = 'restore';
+      lastBrushSelectionType = 'restore';
+      matteTool = 'restore';
+      document.getElementById('matteStrengthLabel').textContent = 'Intensitas pulihkan';
+    } else if (toolKey === 'background') {
+      activeSelectionType = 'background';
+      lastBrushSelectionType = 'background';
+      matteTool = 'paint';
+      document.getElementById('matteStrengthLabel').textContent = 'Intensitas hapus background';
+    }
 
-    let finalAlphaMat;
-    if (edgeMode === 'sharp') {
-      finalAlphaMat = refineEdgesGrabCut(cv, origMat, alphaMat);
-      await yieldToUI();
+    activeMatteToolKey = toolKey;
+    updateMatteToolButtons(toolKey);
+    setMatteEditing(true);
+    updateMatteSelectionUI(true);
+  }
+
+  function deactivateMatteTool() {
+    activeMatteToolKey = null;
+    setMatteEditing(false);
+    updateMatteToolButtons(null);
+  }
+
+  function blobToImageData(blob) {
+    return createImageBitmap(blob).then(bitmap => {
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      return imageData;
+    });
+  }
+
+  function getCurrentMattingBase() {
+    return mattingResultBlob || baseIsnetBlob || null;
+  }
+
+  function updateSharpenControls() {
+    const hasResult = !!baseIsnetBlob;
+    sharpenEnabled.disabled = !hasResult || isProcessing;
+    sharpenStrength.disabled = !hasResult || isProcessing || !sharpenEnabled.checked;
+    applySharpenBtn.disabled = !hasResult || isProcessing || !sharpenEnabled.checked || Number(sharpenStrength.value) <= 0;
+    resetSharpenBtn.disabled = !isSharpenApplied || isProcessing;
+    sharpenValue.textContent = `${sharpenStrength.value}%`;
+    sharpenHint.textContent = isSharpenApplied
+      ? `Detail RGB ${appliedSharpenStrength}% diterapkan. Efek tepi alpha tetap dapat diatur terpisah.`
+      : (sharpenEnabled.checked
+        ? 'Pilih intensitas lalu terapkan untuk mempertajam detail warna/tekstur objek. Alpha tidak diubah oleh efek ini.'
+        : 'Opsional untuk detail warna dan tekstur objek. Tidak mengubah bentuk alpha cutout.');
+
+    edgeSharpenEnabled.disabled = !hasResult || isProcessing;
+    edgeSharpenStrength.disabled = !hasResult || isProcessing || !edgeSharpenEnabled.checked;
+    applyEdgeSharpenBtn.disabled = !hasResult || isProcessing || !edgeSharpenEnabled.checked || Number(edgeSharpenStrength.value) <= 0;
+    resetEdgeSharpenBtn.disabled = !isEdgeSharpenApplied || isProcessing;
+    edgeSharpenValue.textContent = `${edgeSharpenStrength.value}%`;
+    edgeSharpenHint.textContent = isEdgeSharpenApplied
+      ? `Ketajaman tepi alpha ${appliedEdgeSharpenStrength}% diterapkan. Gunakan Reset tepi untuk mengembalikan tepi ke hasil AI/matting.`
+      : (edgeSharpenEnabled.checked
+        ? 'Klik Pertajam tepi untuk mempertegas batas alpha yang lembut. Mulai dari 20–35%; terlalu tinggi dapat mengurangi detail rambut.'
+        : 'Mempertegas batas transparansi/cutout, bukan menajamkan seluruh foto. Nonaktif secara default.');
+
+    fringeCleanupStrength.disabled = !hasResult || isProcessing;
+    applyFringeCleanupBtn.disabled = !hasResult || isProcessing || Number(fringeCleanupStrength.value) <= 0;
+    resetFringeCleanupBtn.disabled = !isFringeCleanupApplied || isProcessing;
+    fringeCleanupValue.textContent = `${fringeCleanupStrength.value}%`;
+    fringeCleanupHint.textContent = isFringeCleanupApplied
+      ? `Pembersihan halo warna ${appliedFringeCleanupStrength}% diterapkan. Reset untuk mengembalikan warna tepi asli.`
+      : 'Mengurangi warna background yang tertinggal pada piksel semi-transparan. Alpha tetap dipertahankan; gunakan 25–40% terlebih dahulu.';
+
+    const notes = [];
+    if (isSharpenApplied) notes.push(`detail RGB ${appliedSharpenStrength}%`);
+    if (isEdgeSharpenApplied) notes.push(`tepi alpha ${appliedEdgeSharpenStrength}%`);
+    if (isFringeCleanupApplied) notes.push(`bersihkan halo ${appliedFringeCleanupStrength}%`);
+    qualityNoteText.textContent = notes.length
+      ? `Efek diterapkan: ${notes.join(' + ')}`
+      : 'Output AI original · enhancement opsional';
+  }
+
+  function updateAfterPreview(blob, altText = 'Hasil background transparan') {
+    if (afterObjectUrl) URL.revokeObjectURL(afterObjectUrl);
+    afterObjectUrl = URL.createObjectURL(blob);
+    let previewImg = afterWrap.querySelector('.matte-stage img');
+    if (!previewImg) {
+      showImage(afterWrap, blob, altText, 'after');
+      previewImg = afterWrap.querySelector('.matte-stage img');
     } else {
-      const sharpMat = refineEdgesGrabCut(cv, origMat, alphaMat);
-      await yieldToUI();
-      const coherence = edgeCoherenceMap(cv, origMat, width, height);
-      await yieldToUI();
-      finalAlphaMat = blendEdgesHybrid(cv, alphaMat, sharpMat, coherence);
-      sharpMat.delete();
-      await yieldToUI();
+      previewImg.src = afterObjectUrl;
+      previewImg.alt = altText;
     }
-
-    const outAlpha = finalAlphaMat.data;
-    const outImageData = new ImageData(width, height);
-    const outData = outImageData.data;
-    for (let i = 0, p = 0; i < outAlpha.length; i++, p += 4) {
-      outData[p] = origImageData.data[p];
-      outData[p + 1] = origImageData.data[p + 1];
-      outData[p + 2] = origImageData.data[p + 2];
-      outData[p + 3] = outAlpha[i];
+    afterWrap.classList.remove('actual-size');
+    if (previewImg) {
+      const stage = previewImg.closest('.matte-stage');
+      previewImg.addEventListener('load', () => {
+        fitStageToViewport(stage, previewImg);
+        applyPreviewTransform();
+      }, { once: true });
+      if (previewImg.complete && previewImg.naturalWidth) {
+        requestAnimationFrame(() => {
+          fitStageToViewport(stage, previewImg);
+          applyPreviewTransform();
+        });
+      }
     }
-
-    origMat.delete(); alphaMat.delete(); finalAlphaMat.delete();
-
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    canvas.getContext('2d').putImageData(outImageData, 0, 0);
-    return await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    applyPreviewTransform();
   }
 
-  // ---- Pemilihan file ----
+  // Compose optional enhancements from the untouched AI/matting base each time.
+  // RGB detail sharpening and alpha-edge sharpening are independent operations.
+  async function createEnhancedPng(baseBlob, sourceFile, rgbStrengthPercent, edgeStrengthPercent, fringeStrengthPercent = 0) {
+    const baseBitmap = await createImageBitmap(baseBlob);
+    const width = baseBitmap.width;
+    const height = baseBitmap.height;
+    const resultCanvas = document.createElement('canvas');
+    const baseCanvas = document.createElement('canvas');
+    const edgeBlurCanvas = document.createElement('canvas');
+    const sourceCanvas = document.createElement('canvas');
+    const sourceBlurCanvas = document.createElement('canvas');
+    const bgSeedCanvas = document.createElement('canvas');
+    const bgBlurCanvas = document.createElement('canvas');
+    for (const canvas of [resultCanvas, baseCanvas, edgeBlurCanvas, sourceCanvas, sourceBlurCanvas, bgSeedCanvas, bgBlurCanvas]) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+
+    const resultCtx = resultCanvas.getContext('2d', { willReadFrequently: true });
+    const baseCtx = baseCanvas.getContext('2d', { willReadFrequently: true });
+    const edgeBlurCtx = edgeBlurCanvas.getContext('2d', { willReadFrequently: true });
+    const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+    const sourceBlurCtx = sourceBlurCanvas.getContext('2d', { willReadFrequently: true });
+    const bgSeedCtx = bgSeedCanvas.getContext('2d', { willReadFrequently: true });
+    const bgBlurCtx = bgBlurCanvas.getContext('2d', { willReadFrequently: true });
+    if (![resultCtx, baseCtx, edgeBlurCtx, sourceCtx, sourceBlurCtx, bgSeedCtx, bgBlurCtx].every(Boolean)) {
+      baseBitmap.close?.();
+      throw new Error('Browser tidak dapat membuat canvas enhancement.');
+    }
+
+    baseCtx.drawImage(baseBitmap, 0, 0, width, height);
+    if (edgeStrengthPercent > 0) {
+      const edgeRadius = 0.7 + (edgeStrengthPercent / 100) * 0.95;
+      edgeBlurCtx.save();
+      edgeBlurCtx.filter = `blur(${edgeRadius.toFixed(2)}px)`;
+      edgeBlurCtx.drawImage(baseBitmap, 0, 0, width, height);
+      edgeBlurCtx.restore();
+    }
+    baseBitmap.close?.();
+
+    let rgbAmount = 0;
+    let rgbRadius = 0;
+    if (rgbStrengthPercent > 0 || fringeStrengthPercent > 0) {
+      const sourceBitmap = await createImageBitmap(sourceFile);
+      sourceCtx.drawImage(sourceBitmap, 0, 0, width, height);
+      if (rgbStrengthPercent > 0) {
+        rgbAmount = (rgbStrengthPercent / 100) * 1.15;
+        rgbRadius = 0.65 + (rgbStrengthPercent / 100) * 0.85;
+        sourceBlurCtx.save();
+        sourceBlurCtx.filter = `blur(${rgbRadius.toFixed(2)}px)`;
+        sourceBlurCtx.drawImage(sourceBitmap, 0, 0, width, height);
+        sourceBlurCtx.restore();
+      }
+      sourceBitmap.close?.();
+    }
+
+    // Build a soft estimate of the removed background from pixels that are
+    // fully transparent in the AI mask. This is used only for optional RGB
+    // decontamination; it never changes the alpha channel.
+    if (fringeStrengthPercent > 0) {
+      const stripHeight = 128;
+      for (let y = 0; y < height; y += stripHeight) {
+        const rows = Math.min(stripHeight, height - y);
+        const baseData = baseCtx.getImageData(0, y, width, rows).data;
+        const srcData = sourceCtx.getImageData(0, y, width, rows).data;
+        const seed = new ImageData(width, rows);
+        const seedData = seed.data;
+        for (let i = 0; i < baseData.length; i += 4) {
+          if (baseData[i + 3] <= 8) {
+            seedData[i] = srcData[i];
+            seedData[i + 1] = srcData[i + 1];
+            seedData[i + 2] = srcData[i + 2];
+            seedData[i + 3] = 255;
+          }
+        }
+        bgSeedCtx.putImageData(seed, 0, y);
+      }
+      const radius = 7 + Math.round(fringeStrengthPercent * 0.07);
+      bgBlurCtx.save();
+      bgBlurCtx.filter = `blur(${radius}px)`;
+      bgBlurCtx.drawImage(bgSeedCanvas, 0, 0);
+      bgBlurCtx.restore();
+    }
+
+    // Process by strips to avoid holding several full-size ImageData copies.
+    const stripHeight = 128;
+    const edgeAmount = edgeStrengthPercent > 0 ? (edgeStrengthPercent / 100) * 1.15 : 0;
+    const fringeAmount = fringeStrengthPercent > 0 ? (fringeStrengthPercent / 100) : 0;
+    for (let y = 0; y < height; y += stripHeight) {
+      const rows = Math.min(stripHeight, height - y);
+      const baseData = baseCtx.getImageData(0, y, width, rows);
+      const out = baseData.data;
+      let edgeBlurData = null;
+      let srcData = null;
+      let srcBlurData = null;
+      let bgData = null;
+      if (edgeStrengthPercent > 0) edgeBlurData = edgeBlurCtx.getImageData(0, y, width, rows).data;
+      if (rgbStrengthPercent > 0 || fringeStrengthPercent > 0) srcData = sourceCtx.getImageData(0, y, width, rows).data;
+      if (rgbStrengthPercent > 0) srcBlurData = sourceBlurCtx.getImageData(0, y, width, rows).data;
+      if (fringeStrengthPercent > 0) bgData = bgBlurCtx.getImageData(0, y, width, rows).data;
+
+      for (let i = 0; i < out.length; i += 4) {
+        const alpha = out[i + 3];
+        if (rgbStrengthPercent > 0 && srcBlurData) {
+          const visibleWeight = Math.max(0, Math.min(1, alpha / 96));
+          const k = rgbAmount * visibleWeight;
+          out[i] = Math.max(0, Math.min(255, Math.round(srcData[i] + k * (srcData[i] - srcBlurData[i]))));
+          out[i + 1] = Math.max(0, Math.min(255, Math.round(srcData[i + 1] + k * (srcData[i + 1] - srcBlurData[i + 1]))));
+          out[i + 2] = Math.max(0, Math.min(255, Math.round(srcData[i + 2] + k * (srcData[i + 2] - srcBlurData[i + 2]))));
+        }
+
+        if (fringeStrengthPercent > 0 && bgData && alpha >= 40 && alpha <= 242) {
+          const a = alpha / 255;
+          const bgConfidence = Math.min(1, bgData[i + 3] / 96);
+          if (bgConfidence > 0.08) {
+            // Unmix an estimate of the foreground from the original composite.
+            // A conservative lower bound on alpha prevents noise amplification
+            // on extremely fine strands. Blend is intentionally partial.
+            const safeAlpha = Math.max(0.34, a);
+            const blend = fringeAmount * 0.58 * bgConfidence * Math.min(1, (1 - a) / 0.30);
+            if (blend > 0.002) {
+              for (let c = 0; c < 3; c++) {
+                const composite = srcData[i + c];
+                const background = bgData[i + c];
+                const foreground = (composite - background * (1 - a)) / safeAlpha;
+                const corrected = out[i + c] + (foreground - composite) * blend;
+                out[i + c] = Math.max(0, Math.min(255, Math.round(corrected)));
+              }
+            }
+          }
+        }
+
+        if (edgeStrengthPercent > 0 && alpha > 0 && alpha < 255) {
+          const blurredAlpha = edgeBlurData[i + 3];
+          const difference = alpha - blurredAlpha;
+          const refinedAlpha = Math.max(0, Math.min(255, Math.round(alpha + edgeAmount * difference)));
+          out[i + 3] = refinedAlpha;
+        }
+      }
+      resultCtx.putImageData(baseData, 0, y);
+      if (y % (stripHeight * 4) === 0) {
+        const progress = 5 + Math.round((y / height) * 85);
+        const label = fringeStrengthPercent > 0
+          ? 'Membersihkan halo warna tepi…'
+          : (edgeStrengthPercent > 0 ? 'Mempertegas batas alpha…' : 'Menajamkan detail RGB…');
+        setProgress(progress, label);
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+    }
+
+    const blob = await new Promise((resolve, reject) => {
+      resultCanvas.toBlob(value => value ? resolve(value) : reject(new Error('Gagal mengekspor PNG hasil enhancement.')), 'image/png');
+    });
+    return blob;
+  }
+
+  async function applyEnhancement(nextRgbStrength, nextEdgeStrength, nextFringeStrength, statusLabel) {
+    const base = getCurrentMattingBase();
+    if (!base || isProcessing) return;
+    const historyBefore = captureResultHistoryState();
+    setBusy(true);
+    setProgress(2, 'Menyiapkan enhancement…');
+    setStatus(statusLabel || 'Menerapkan peningkatan detail dan perbaikan tepi…');
+    try {
+      const enhanced = (nextRgbStrength > 0 || nextEdgeStrength > 0 || nextFringeStrength > 0)
+        ? await createEnhancedPng(base, currentFile, nextRgbStrength, nextEdgeStrength, nextFringeStrength)
+        : base;
+      resultBlob = enhanced;
+      isSharpenApplied = nextRgbStrength > 0;
+      appliedSharpenStrength = nextRgbStrength > 0 ? nextRgbStrength : null;
+      isEdgeSharpenApplied = nextEdgeStrength > 0;
+      appliedEdgeSharpenStrength = nextEdgeStrength > 0 ? nextEdgeStrength : null;
+      isFringeCleanupApplied = nextFringeStrength > 0;
+      appliedFringeCleanupStrength = nextFringeStrength > 0 ? nextFringeStrength : null;
+      updateAfterPreview(enhanced, 'Hasil background removal dengan enhancement');
+      const bitmap = await createImageBitmap(enhanced);
+      const dims = `${bitmap.width.toLocaleString('id-ID')} × ${bitmap.height.toLocaleString('id-ID')} px`;
+      afterResolution.textContent = dims;
+      resultInfo.textContent = dims;
+      sizeInfo.textContent = formatBytes(enhanced.size);
+      bitmap.close?.();
+      downloadBtn.disabled = false;
+      setProgress(100, 'Enhancement selesai');
+      const labels = [];
+      if (nextRgbStrength > 0) labels.push(`detail RGB ${nextRgbStrength}%`);
+      if (nextEdgeStrength > 0) labels.push(`tepi alpha ${nextEdgeStrength}%`);
+      if (nextFringeStrength > 0) labels.push(`bersihkan halo ${nextFringeStrength}%`);
+      setStatus(labels.length ? `Selesai: ${labels.join(' + ')}.` : 'Semua efek dikembalikan ke hasil dasar AI/matting.');
+      await pushMatteHistory({
+        beforeResult: historyBefore,
+        afterResult: captureResultHistoryState(),
+        label: statusLabel || 'Enhancement',
+      });
+    } catch (error) {
+      logError('Gagal menerapkan enhancement', error);
+    } finally {
+      setBusy(false);
+      updateSharpenControls();
+    }
+  }
+
+  async function applySharpening() {
+    if (!sharpenEnabled.checked) return;
+    const nextRgb = Number(sharpenStrength.value);
+    const nextEdge = isEdgeSharpenApplied ? appliedEdgeSharpenStrength : 0;
+    const nextFringe = isFringeCleanupApplied ? appliedFringeCleanupStrength : 0;
+    await applyEnhancement(nextRgb, nextEdge, nextFringe, 'Menajamkan detail objek…');
+  }
+
+  async function applyEdgeSharpening() {
+    if (!edgeSharpenEnabled.checked) return;
+    const nextEdge = Number(edgeSharpenStrength.value);
+    const nextRgb = isSharpenApplied ? appliedSharpenStrength : 0;
+    const nextFringe = isFringeCleanupApplied ? appliedFringeCleanupStrength : 0;
+    await applyEnhancement(nextRgb, nextEdge, nextFringe, 'Mempertegas garis tepi hasil cutout…');
+  }
+
+  async function applyFringeCleanup() {
+    const nextFringe = Number(fringeCleanupStrength.value);
+    if (nextFringe <= 0) return;
+    const nextRgb = isSharpenApplied ? appliedSharpenStrength : 0;
+    const nextEdge = isEdgeSharpenApplied ? appliedEdgeSharpenStrength : 0;
+    await applyEnhancement(nextRgb, nextEdge, nextFringe, 'Membersihkan halo warna pada pinggiran objek…');
+  }
+
+  async function resetSharpening() {
+    const nextEdge = isEdgeSharpenApplied ? appliedEdgeSharpenStrength : 0;
+    const nextFringe = isFringeCleanupApplied ? appliedFringeCleanupStrength : 0;
+    await applyEnhancement(0, nextEdge, nextFringe, 'Menghapus sharpening detail RGB…');
+  }
+
+  async function resetEdgeSharpening() {
+    const nextRgb = isSharpenApplied ? appliedSharpenStrength : 0;
+    const nextFringe = isFringeCleanupApplied ? appliedFringeCleanupStrength : 0;
+    await applyEnhancement(nextRgb, 0, nextFringe, 'Mengembalikan ketajaman tepi ke hasil dasar…');
+  }
+
+  async function resetFringeCleanup() {
+    const nextRgb = isSharpenApplied ? appliedSharpenStrength : 0;
+    const nextEdge = isEdgeSharpenApplied ? appliedEdgeSharpenStrength : 0;
+    await applyEnhancement(nextRgb, nextEdge, 0, 'Mengembalikan warna tepi ke hasil dasar…');
+  }
+
+  async function buildModnetAlphaCache(width, height) {
+    const pipe = await getModnetPipeline('modnet_q8');
+    setProgress(12, 'Menghitung alpha matte…');
+    const modnetOutput = await pipe(currentFile);
+    const rawImage = Array.isArray(modnetOutput) ? modnetOutput[0] : modnetOutput;
+    if (!rawImage || !rawImage.data || rawImage.channels !== 4) {
+      throw new Error('Output MODNet tidak memiliki channel RGBA yang valid. Hasil ISNet tidak diubah.');
+    }
+    const expectedLength = rawImage.width * rawImage.height * 4;
+    if (rawImage.data.length !== expectedLength) {
+      throw new Error('Ukuran buffer hasil MODNet tidak sesuai dengan dimensinya.');
+    }
+
+    const modnetCanvas = document.createElement('canvas');
+    modnetCanvas.width = rawImage.width;
+    modnetCanvas.height = rawImage.height;
+    const modnetCtx = modnetCanvas.getContext('2d', { willReadFrequently: true });
+    modnetCtx.putImageData(new ImageData(new Uint8ClampedArray(rawImage.data), rawImage.width, rawImage.height), 0, 0);
+
+    const scaledMatteCanvas = document.createElement('canvas');
+    scaledMatteCanvas.width = width;
+    scaledMatteCanvas.height = height;
+    const scaledCtx = scaledMatteCanvas.getContext('2d', { willReadFrequently: true });
+    scaledCtx.imageSmoothingEnabled = true;
+    scaledCtx.imageSmoothingQuality = 'high';
+    scaledCtx.drawImage(modnetCanvas, 0, 0, width, height);
+    const rgba = scaledCtx.getImageData(0, 0, width, height).data;
+    const alpha = new Uint8ClampedArray(width * height);
+    for (let p = 0, i = 3; p < alpha.length; p++, i += 4) alpha[p] = rgba[i];
+    modnetAlphaCache = alpha;
+    modnetAlphaCacheSize = { width, height };
+    return alpha;
+  }
+
+  // Build a conservative interior mask from the largest connected foreground component.
+  // This does not guess translucent materials or hair: it protects only the solid-ish
+  // interior, leaving a margin around the AI edge so fine strands keep their original alpha.
+  async function buildSolidSubjectCoreMask(sourceBlob, fullWidth, fullHeight) {
+    const bitmap = await createImageBitmap(sourceBlob);
+    const scale = Math.min(1, 900 / Math.max(fullWidth, fullHeight));
+    const workWidth = Math.max(1, Math.round(fullWidth * scale));
+    const workHeight = Math.max(1, Math.round(fullHeight * scale));
+    const workCanvas = document.createElement('canvas');
+    workCanvas.width = workWidth;
+    workCanvas.height = workHeight;
+    const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+    workCtx.imageSmoothingEnabled = true;
+    workCtx.imageSmoothingQuality = 'high';
+    workCtx.drawImage(bitmap, 0, 0, workWidth, workHeight);
+    bitmap.close?.();
+
+    const rgba = workCtx.getImageData(0, 0, workWidth, workHeight).data;
+    const count = workWidth * workHeight;
+    let binary = new Uint8Array(count);
+    for (let i = 0, p = 3; i < count; i++, p += 4) {
+      // Small non-zero threshold includes soft interior pixels but rejects most faint shadow noise.
+      binary[i] = rgba[p] >= 12 ? 1 : 0;
+    }
+
+    const dilate3 = (src) => {
+      const dst = new Uint8Array(count);
+      for (let y = 1; y < workHeight - 1; y++) {
+        const row = y * workWidth;
+        for (let x = 1; x < workWidth - 1; x++) {
+          let value = 0;
+          for (let dy = -1; dy <= 1 && !value; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (src[row + dy * workWidth + x + dx]) { value = 1; break; }
+            }
+          }
+          dst[row + x] = value;
+        }
+      }
+      return dst;
+    };
+    const erode3 = (src) => {
+      const dst = new Uint8Array(count);
+      for (let y = 1; y < workHeight - 1; y++) {
+        const row = y * workWidth;
+        for (let x = 1; x < workWidth - 1; x++) {
+          let value = 1;
+          for (let dy = -1; dy <= 1 && value; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!src[row + dy * workWidth + x + dx]) { value = 0; break; }
+            }
+          }
+          dst[row + x] = value;
+        }
+      }
+      return dst;
+    };
+
+    // A light closing fills tiny pinholes inside solid fabric without growing the outer contour.
+    binary = erode3(dilate3(binary));
+
+    // Keep only the largest connected foreground component to avoid strengthening
+    // small false-positive islands such as detached background objects.
+    const visited = new Uint8Array(count);
+    const queue = new Int32Array(count);
+    let queueEnd = 0;
+    let bestStart = -1;
+    let bestLength = 0;
+    for (let seed = 0; seed < count; seed++) {
+      if (!binary[seed] || visited[seed]) continue;
+      const start = queueEnd;
+      queue[queueEnd++] = seed;
+      visited[seed] = 1;
+      for (let head = start; head < queueEnd; head++) {
+        const index = queue[head];
+        const x = index % workWidth;
+        const y = (index / workWidth) | 0;
+        let next;
+        if (x > 0) {
+          next = index - 1;
+          if (binary[next] && !visited[next]) { visited[next] = 1; queue[queueEnd++] = next; }
+        }
+        if (x + 1 < workWidth) {
+          next = index + 1;
+          if (binary[next] && !visited[next]) { visited[next] = 1; queue[queueEnd++] = next; }
+        }
+        if (y > 0) {
+          next = index - workWidth;
+          if (binary[next] && !visited[next]) { visited[next] = 1; queue[queueEnd++] = next; }
+        }
+        if (y + 1 < workHeight) {
+          next = index + workWidth;
+          if (binary[next] && !visited[next]) { visited[next] = 1; queue[queueEnd++] = next; }
+        }
+      }
+      const length = queueEnd - start;
+      if (length > bestLength) { bestStart = start; bestLength = length; }
+    }
+
+    if (bestStart < 0 || bestLength < Math.max(30, count * 0.0005)) {
+      throw new Error('Area foreground utama tidak cukup jelas untuk Solid Subject Protection. Gunakan alat Pulihkan Objek Terhapus pada area yang hilang.');
+    }
+
+    let largestMask = new Uint8Array(count);
+    for (let i = bestStart; i < bestStart + bestLength; i++) largestMask[queue[i]] = 1;
+    // Erode twice in work resolution: stay away from uncertain boundary pixels and hair.
+    const onePixelInset = erode3(largestMask);
+    let core = erode3(onePixelInset);
+    let corePixels = 0;
+    for (let i = 0; i < core.length; i++) corePixels += core[i];
+    if (corePixels < bestLength * 0.025) {
+      // Thin subjects may not have a two-pixel interior; retain a smaller safe margin.
+      core = onePixelInset;
+      corePixels = 0;
+      for (let i = 0; i < core.length; i++) corePixels += core[i];
+    }
+    if (!corePixels) {
+      throw new Error('Tidak ditemukan area inti yang cukup solid. Gunakan alat Pulihkan Objek Terhapus pada bagian pakaian/tangan yang tembus.');
+    }
+
+    const coreCanvas = document.createElement('canvas');
+    coreCanvas.width = workWidth;
+    coreCanvas.height = workHeight;
+    const coreCtx = coreCanvas.getContext('2d');
+    const coreImage = new ImageData(workWidth, workHeight);
+    for (let i = 0, p = 0; i < count; i++, p += 4) {
+      coreImage.data[p] = 255;
+      coreImage.data[p + 1] = 255;
+      coreImage.data[p + 2] = 255;
+      coreImage.data[p + 3] = core[i] ? 255 : 0;
+    }
+    coreCtx.putImageData(coreImage, 0, 0);
+
+    const fullMask = document.createElement('canvas');
+    fullMask.width = fullWidth;
+    fullMask.height = fullHeight;
+    const fullCtx = fullMask.getContext('2d');
+    fullCtx.imageSmoothingEnabled = true;
+    fullCtx.imageSmoothingQuality = 'high';
+    fullCtx.drawImage(coreCanvas, 0, 0, fullWidth, fullHeight);
+    return fullMask;
+  }
+
+  async function applyAutomaticSolidProtection() {
+    if (!baseIsnetBlob || !restoreSelectionCanvas || isProcessing) return;
+    setStatus('Menganalisis area inti subjek utama…');
+    setProgress(8, 'Mencari area solid subjek…');
+    try {
+      const beforeRestoreMask = await canvasToPngBlob(restoreSelectionCanvas);
+      const baseData = await blobToImageData(baseIsnetBlob);
+      const coreMaskCanvas = await buildSolidSubjectCoreMask(baseIsnetBlob, baseData.width, baseData.height);
+      const restoreCtx = restoreSelectionCanvas.getContext('2d');
+      restoreCtx.save();
+      restoreCtx.globalCompositeOperation = 'source-over';
+      restoreCtx.globalAlpha = 1;
+      restoreCtx.drawImage(coreMaskCanvas, 0, 0);
+      restoreCtx.restore();
+      activeSelectionType = 'restore';
+      matteTool = 'restore';
+      mattePaintBtn.classList.remove('active');
+      matteEraseBtn.classList.remove('active');
+      matteRestoreBtn.classList.add('active');
+      const strengthLabel = document.getElementById('matteStrengthLabel');
+      if (strengthLabel) strengthLabel.textContent = 'Intensitas proteksi';
+      matteStrength.value = solidProtectStrength.value;
+      matteStrengthValue.textContent = `${matteStrength.value}%`;
+      const afterRestoreMask = await canvasToPngBlob(restoreSelectionCanvas);
+      await pushMatteHistory({
+        snapshots: { restore: { before: beforeRestoreMask, after: afterRestoreMask } },
+        activeType: 'restore',
+        label: 'Solid Subject Protection mask',
+      });
+      matteSelectedPixels = countSelectedPixels();
+      updateMatteSelectionUI(false);
+      await applyRestoreSubject();
+      setStatus(`Solid Subject Protection diterapkan ${solidProtectStrength.value}% pada area inti foreground terbesar. Periksa objek yang berdekatan; koreksi sisa area dengan alat Pulihkan Objek Terhapus.`);
+    } catch (error) {
+      logError('Solid Subject Protection gagal', error);
+    }
+  }
+
+  async function applyRestoreSubject() {
+    if (!currentFile || !baseIsnetBlob || !restoreSelectionCanvas || !matteSelectedPixels || isProcessing) return;
+    const strength = Math.max(0, Math.min(100, Number(matteStrength.value))) / 100;
+    if (strength <= 0) { setStatus('Naikkan intensitas pemulihan di atas 0%.', true); return; }
+    const historyBefore = captureResultHistoryState();
+    setBusy(true);
+    setProgress(15, 'Memulihkan area objek yang dipilih…');
+    setStatus('Mengembalikan area foreground dari foto original…');
+    try {
+      const currentBase = mattingResultBlob || baseIsnetBlob;
+      const baseData = await blobToImageData(currentBase);
+      const sourceBitmap = await createImageBitmap(currentFile);
+      const sourceCanvas = document.createElement('canvas');
+      sourceCanvas.width = baseData.width; sourceCanvas.height = baseData.height;
+      const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+      sourceCtx.drawImage(sourceBitmap, 0, 0, sourceCanvas.width, sourceCanvas.height);
+      sourceBitmap.close?.();
+      const sourceData = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height).data;
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = sourceCanvas.width; maskCanvas.height = sourceCanvas.height;
+      const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+      maskCtx.filter = 'blur(1.2px)';
+      maskCtx.drawImage(restoreSelectionCanvas, 0, 0);
+      maskCtx.filter = 'none';
+      const mask = maskCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height).data;
+      const out = new ImageData(baseData.width, baseData.height);
+      for (let i = 0; i < out.data.length; i += 4) {
+        const weight = (mask[i + 3] / 255) * strength;
+        out.data[i] = Math.round(baseData.data[i] * (1 - weight) + sourceData[i] * weight);
+        out.data[i + 1] = Math.round(baseData.data[i + 1] * (1 - weight) + sourceData[i + 1] * weight);
+        out.data[i + 2] = Math.round(baseData.data[i + 2] * (1 - weight) + sourceData[i + 2] * weight);
+        const restoredAlpha = Math.round(mask[i + 3] * strength);
+        out.data[i + 3] = Math.max(baseData.data[i + 3], restoredAlpha);
+      }
+      // Persist the hand/foreground correction as a separate mask so it survives later matting passes.
+      const restoreMaskCtx = restoreSelectionCanvas.getContext('2d');
+      restoreMaskCtx.globalCompositeOperation = 'source-over';
+      restoreMaskCtx.globalAlpha = 1;
+      restoreStrengthApplied = Math.max(restoreStrengthApplied, strength * 100);
+      const finalCanvas = document.createElement('canvas');
+      finalCanvas.width = out.width; finalCanvas.height = out.height;
+      finalCanvas.getContext('2d').putImageData(out, 0, 0);
+      const finalBlob = await new Promise((resolve, reject) => finalCanvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal membuat hasil pemulihan PNG.')), 'image/png'));
+      mattingResultBlob = finalBlob;
+      resultBlob = finalBlob;
+      isSharpenApplied = false; appliedSharpenStrength = null;
+      isEdgeSharpenApplied = false; appliedEdgeSharpenStrength = null;
+      isFringeCleanupApplied = false; appliedFringeCleanupStrength = null;
+      updateAfterPreview(finalBlob, 'Hasil dengan area objek dipulihkan');
+      clearMatteOverlayMarks();
+      deactivateMatteTool();
+      matteHelp.textContent = `Area objek dipulihkan ${Math.round(strength * 100)}%. Sapuan disembunyikan; koreksi tetap tersimpan.`;
+      updateSharpenControls();
+      downloadBtn.classList.remove('hidden'); downloadBtn.disabled = false;
+      afterResolution.textContent = `${out.width.toLocaleString('id-ID')} × ${out.height.toLocaleString('id-ID')} px`;
+      resultInfo.textContent = afterResolution.textContent;
+      sizeInfo.textContent = formatBytes(finalBlob.size);
+      setProgress(100, 'Area objek berhasil dipulihkan');
+      setStatus('Pulihkan objek terhapus diterapkan: area pilihan dikembalikan dari foto original dan dipertahankan saat matting berikutnya.');
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Pulihkan objek terhapus' });
+    } catch (error) {
+      logError('Gagal memulihkan area objek', error);
+    } finally {
+      setBusy(false);
+      updateMatteSelectionUI(true);
+      updateSharpenControls();
+    }
+  }
+
+  async function applyBackgroundBrush() {
+    if (!baseIsnetBlob || !backgroundSelectionCanvas || !matteSelectedPixels || isProcessing) return;
+    const strength = Math.max(0, Math.min(100, Number(matteStrength.value))) / 100;
+    if (strength <= 0) { setStatus('Naikkan intensitas Background Brush di atas 0%.', true); return; }
+    const historyBefore = captureResultHistoryState();
+    setBusy(true);
+    setProgress(12, 'Menghapus area background yang dipilih…');
+    setStatus('Mengurangi alpha pada area yang kamu tandai sebagai background…');
+    try {
+      const currentBase = mattingResultBlob || baseIsnetBlob;
+      const baseData = await blobToImageData(currentBase);
+      const width = baseData.width, height = baseData.height;
+      const featherCanvas = document.createElement('canvas');
+      featherCanvas.width = width; featherCanvas.height = height;
+      const featherCtx = featherCanvas.getContext('2d', { willReadFrequently: true });
+      featherCtx.filter = 'blur(1.2px)';
+      featherCtx.drawImage(backgroundSelectionCanvas, 0, 0, width, height);
+      featherCtx.filter = 'none';
+      const mask = featherCtx.getImageData(0, 0, width, height).data;
+      const output = new ImageData(width, height);
+      for (let i = 0; i < output.data.length; i += 4) {
+        output.data[i] = baseData.data[i];
+        output.data[i + 1] = baseData.data[i + 1];
+        output.data[i + 2] = baseData.data[i + 2];
+        const weight = (mask[i + 3] / 255) * strength;
+        output.data[i + 3] = Math.round(baseData.data[i + 3] * (1 - weight));
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').putImageData(output, 0, 0);
+      const finalBlob = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal membuat PNG hasil Background Brush.')), 'image/png'));
+      backgroundStrengthApplied = Math.max(backgroundStrengthApplied, strength * 100);
+      mattingResultBlob = finalBlob;
+      resultBlob = finalBlob;
+      isSharpenApplied = false; appliedSharpenStrength = null;
+      isEdgeSharpenApplied = false; appliedEdgeSharpenStrength = null;
+      isFringeCleanupApplied = false; appliedFringeCleanupStrength = null;
+      updateAfterPreview(finalBlob, 'Hasil dengan background brush');
+      clearMatteOverlayMarks();
+      deactivateMatteTool();
+      updateSharpenControls();
+      downloadBtn.classList.remove('hidden');
+      downloadBtn.disabled = false;
+      const dims = `${width.toLocaleString('id-ID')} × ${height.toLocaleString('id-ID')} px`;
+      afterResolution.textContent = dims; resultInfo.textContent = dims; sizeInfo.textContent = formatBytes(finalBlob.size);
+      setProgress(100, 'Area background dihapus');
+      setStatus(`Background Brush diterapkan ${Math.round(strength * 100)}% pada area yang dipilih.`);
+      matteHelp.textContent = 'Sapuan merah disembunyikan; seleksi background tetap tersimpan untuk dipakai ulang atau diedit.';
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Background Brush' });
+    } catch (error) {
+      logError('Gagal menerapkan Background Brush', error);
+    } finally {
+      setBusy(false);
+      updateMatteSelectionUI(true);
+      updateSharpenControls();
+    }
+  }
+
+  async function applySelectiveMatting() {
+    if (!currentFile || !baseIsnetBlob || !matteSelectionCanvas || !matteSelectedPixels || isProcessing) return;
+    const intensity = Math.max(0, Math.min(100, Number(matteStrength.value))) / 100;
+    if (intensity <= 0) {
+      setStatus('Naikkan intensitas matting di atas 0% untuk menerapkan perubahan.', true);
+      return;
+    }
+    const historyBefore = captureResultHistoryState();
+    setBusy(true);
+    setProgress(2, modnetAlphaCache ? 'Menggunakan matte tersimpan…' : 'Memuat model matting ringan…');
+    setStatus(modnetAlphaCache
+      ? `Menerapkan alpha matting ${Math.round(intensity * 100)}% pada area pilihan…`
+      : 'Menyiapkan MODNet INT8. Model menganalisis foto sumber, tetapi hasilnya hanya diterapkan pada seleksi di gambar transparan…');
+    try {
+      const baseData = await blobToImageData(baseIsnetBlob);
+      const width = baseData.width, height = baseData.height;
+      let matteAlpha = modnetAlphaCache;
+      if (!matteAlpha || !modnetAlphaCacheSize || modnetAlphaCacheSize.width !== width || modnetAlphaCacheSize.height !== height) {
+        matteAlpha = await buildModnetAlphaCache(width, height);
+      }
+
+      // Feather only the user's painted region. This is an edit mask over the
+      // already-removed result, not over the original preview.
+      const featherCanvas = document.createElement('canvas');
+      featherCanvas.width = width;
+      featherCanvas.height = height;
+      const featherCtx = featherCanvas.getContext('2d', { willReadFrequently: true });
+      featherCtx.filter = 'blur(2px)';
+      featherCtx.drawImage(matteSelectionCanvas, 0, 0, width, height);
+      featherCtx.filter = 'none';
+      const selectionData = featherCtx.getImageData(0, 0, width, height).data;
+      const output = new ImageData(width, height);
+      const out = output.data;
+      const base = baseData.data;
+      const restoreMaskData = restoreSelectionCanvas ? restoreSelectionCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data : null;
+      const backgroundMaskData = backgroundSelectionCanvas ? backgroundSelectionCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data : null;
+      for (let pixel = 0, i = 0; pixel < matteAlpha.length; pixel++, i += 4) {
+        const selectionWeight = (selectionData[i + 3] / 255) * intensity;
+        out[i] = base[i];
+        out[i + 1] = base[i + 1];
+        out[i + 2] = base[i + 2];
+        const baseAlpha = base[i + 3];
+        const matteValue = matteAlpha[pixel];
+        let nextAlpha = Math.round(baseAlpha * (1 - selectionWeight) + matteValue * selectionWeight);
+        if (restoreMaskData && restoreStrengthApplied > 0) {
+          const restoreAlpha = Math.round(restoreMaskData[i + 3] * restoreStrengthApplied / 100);
+          nextAlpha = Math.max(nextAlpha, restoreAlpha);
+        }
+        if (backgroundMaskData && backgroundStrengthApplied > 0) {
+          const removeWeight = (backgroundMaskData[i + 3] / 255) * (backgroundStrengthApplied / 100);
+          nextAlpha = Math.round(nextAlpha * (1 - removeWeight));
+        }
+        out[i + 3] = nextAlpha;
+      }
+
+      const finalCanvas = document.createElement('canvas');
+      finalCanvas.width = width;
+      finalCanvas.height = height;
+      finalCanvas.getContext('2d').putImageData(output, 0, 0);
+      const finalBlob = await new Promise((resolve, reject) => finalCanvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal membuat PNG akhir.')), 'image/png'));
+
+      mattingResultBlob = finalBlob;
+      resultBlob = finalBlob;
+      isSharpenApplied = false;
+      appliedSharpenStrength = null;
+      isEdgeSharpenApplied = false;
+      appliedEdgeSharpenStrength = null;
+      isFringeCleanupApplied = false;
+      appliedFringeCleanupStrength = null;
+      fringeCleanupStrength.value = '35';
+      sharpenEnabled.checked = false;
+      edgeSharpenEnabled.checked = false;
+      updateAfterPreview(finalBlob, 'Hasil selective alpha matting');
+      // Keep the internal selection mask so the user can adjust intensity or
+      // re-apply, but immediately remove the visible purple brush strokes.
+      clearMatteOverlayMarks();
+      deactivateMatteTool();
+      matteHelp.textContent = `Alpha matting selesai pada ${Math.round(intensity * 100)}%. Tanda kuas disembunyikan; seleksi tetap tersimpan. Klik ikon alat yang sesuai untuk mengedit seleksi lagi.`;
+      updateSharpenControls();
+      downloadBtn.classList.remove('hidden');
+      downloadBtn.disabled = false;
+      const dims = `${width.toLocaleString('id-ID')} × ${height.toLocaleString('id-ID')} px`;
+      afterResolution.textContent = dims;
+      resultInfo.textContent = dims;
+      sizeInfo.textContent = formatBytes(finalBlob.size);
+      setProgress(100, 'Matting area terpilih selesai');
+      setStatus(`Alpha matting ${Math.round(intensity * 100)}% diterapkan hanya pada area pilihan. Ubah intensitas lalu terapkan lagi tanpa mengunduh model ulang.`);
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Selective Alpha Matting' });
+    } catch (error) {
+      logError('Gagal menerapkan alpha matting selektif', error);
+    } finally {
+      setBusy(false);
+      updateMatteSelectionUI();
+      updateSharpenControls();
+    }
+  }
+
+
+  // ---- File selection ----
   dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+  });
   dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
   dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
   dropzone.addEventListener('drop', (e) => {
     e.preventDefault();
     dropzone.classList.remove('drag');
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0]);
-    }
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
   });
   fileInput.addEventListener('change', (e) => {
     if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
   });
 
-  function handleFile(file) {
+  async function handleFile(file) {
+    if (isProcessing) return;
+    if (!file || !file.type.startsWith('image/')) {
+      setStatus('File tidak dikenali sebagai gambar. Gunakan JPG, PNG, atau WEBP.', true);
+      return;
+    }
     currentFile = file;
     resultBlob = null;
-    downloadBtn.style.display = 'none';
-    const url = URL.createObjectURL(file);
-    beforeWrap.innerHTML = `<img src="${url}" alt="before">`;
-    afterWrap.innerHTML = '<div class="placeholder">Hasil akan muncul di sini</div>';
+    baseIsnetBlob = null;
+    mattingResultBlob = null;
+    modnetAlphaCache = null;
+    modnetAlphaCacheSize = null;
+    isSharpenApplied = false;
+    appliedSharpenStrength = null;
+    isEdgeSharpenApplied = false;
+    appliedEdgeSharpenStrength = null;
+    isFringeCleanupApplied = false;
+    appliedFringeCleanupStrength = null;
+    fringeCleanupStrength.value = '35';
+    sharpenEnabled.checked = false;
+    sharpenStrength.value = '35';
+    edgeSharpenEnabled.checked = false;
+    edgeSharpenStrength.value = '30';
+    updateSharpenControls();
+    resetMatteTools();
+    resetPreviewState();
+    showImage(beforeWrap, file, 'Gambar original', 'before');
+    makePlaceholder(afterWrap, '✧', 'Hasil transparan akan tampil di sini.');
+    downloadBtn.classList.add('hidden');
+    resetBtn.classList.remove('hidden');
     runBtn.disabled = false;
-    setStatus(`Gambar dimuat: ${file.name}`);
+    fileMeta.style.display = 'block';
+    fileName.textContent = file.name;
+    fileDetail.textContent = `${formatBytes(file.size)} · ${file.type || 'image'}`;
+    beforeResolution.textContent = 'Membaca…';
+    afterResolution.textContent = '—';
+    sourceInfo.textContent = 'Membaca…';
+    resultInfo.textContent = '—';
+    sizeInfo.textContent = '—';
+    try {
+      const bitmap = await createImageBitmap(file);
+      sourceDimensions = { width: bitmap.width, height: bitmap.height };
+      const dims = `${bitmap.width.toLocaleString('id-ID')} × ${bitmap.height.toLocaleString('id-ID')} px`;
+      beforeResolution.textContent = dims;
+      sourceInfo.textContent = dims;
+      bitmap.close?.();
+      setStatus(`Gambar siap: ${file.name}`);
+    } catch (e) {
+      sourceDimensions = null;
+      beforeResolution.textContent = '—';
+      sourceInfo.textContent = '—';
+      setStatus(`Gambar dimuat: ${file.name}. Dimensi belum dapat dibaca.`, true);
+    }
   }
 
-  // ---- Proses hapus background ----
+  // ---- Background removal: original IMG.LY call; no OpenCV, GrabCut, sharpening, or alpha rewrite ----
   runBtn.addEventListener('click', async () => {
-    if (!currentFile) return;
-    runBtn.disabled = true;
-    progressTrack.style.display = 'block';
-    progressFill.style.width = '0%';
-    setStatus('Memproses...');
+    if (!currentFile || isProcessing) return;
+    setBusy(true);
+    progressArea.style.display = 'grid';
+    setProgress(0, 'Menyiapkan AI…');
+    setStatus('Memulai proses penghapusan background…');
+    downloadBtn.classList.add('hidden');
 
     try {
-      const fn = await ensureLibLoaded();
+      let result;
+      const selectedModel = modelSelect.value;
+      const selectedDevice = deviceSelect.value;
+      const outputOptions = { format: 'image/png', quality: 1.0, type: 'foreground' };
+      const reportProgress = (key, current, total, actualDevice) => {
+        if (total > 0) {
+          const pct = Math.round((current / total) * 100);
+          setProgress(pct, key || 'Memproses gambar…');
+          const deviceLabel = actualDevice === 'cpu' ? 'CPU/WASM Worker' : 'GPU Worker';
+          setStatus(`Worker aktif · ${deviceLabel} · ${key} (${pct}%)`);
+        }
+      };
 
-      let result = await fn(currentFile, {
-        model: modelSelect.value,
-        device: deviceSelect.value,
-        output: { format: 'image/png', quality: 1.0, type: 'foreground' },
-        progress: (key, current, total) => {
-          if (total > 0) {
-            const pct = Math.round((current / total) * 100);
-            progressFill.style.width = pct + '%';
-            setStatus(`Memproses: ${key} (${pct}%)`);
-          }
-        },
-      });
+      await nextPaint();
+      setStatus('Menyiapkan Dedicated Worker eksternal. UI tetap berjalan selama ISNet memproses gambar.');
+      // Worker is mandatory. No processing is ever sent back to the main thread.
+      result = await removeBackgroundInWorker(
+        currentFile,
+        { model: selectedModel, device: selectedDevice, output: outputOptions },
+        reportProgress,
+        (label) => setStatus(label)
+      );
 
-      const originalBitmap = await createImageBitmap(currentFile);
-      const edgeMode = edgeModeSelect.value;
-
-      if (edgeMode === 'standard') {
-        setStatus('Menyusun hasil pada resolusi original...');
-        result = await makeOriginalResolutionAlpha(currentFile, result);
-      } else {
-        setStatus(edgeMode === 'sharp' ? 'Mempertajam tepi (GrabCut resolusi tinggi)...' : 'Menggabungkan tepi halus & tegas...');
-        result = await applyEdgeMode(edgeMode, currentFile, result, originalBitmap.width, originalBitmap.height);
-      }
-
+      // Keep the selected engine's RGBA output intact. No sharpening or alpha rewrite is applied.
       resultBlob = result;
-      const url = URL.createObjectURL(result);
-      afterWrap.innerHTML = `<img src="${url}" alt="after">`;
-      downloadBtn.style.display = 'block';
+      baseIsnetBlob = result;
+      mattingResultBlob = null;
+      isSharpenApplied = false;
+      appliedSharpenStrength = null;
+      isEdgeSharpenApplied = false;
+      appliedEdgeSharpenStrength = null;
+      isFringeCleanupApplied = false;
+      appliedFringeCleanupStrength = null;
+      fringeCleanupStrength.value = '35';
+      sharpenEnabled.checked = false;
+      edgeSharpenEnabled.checked = false;
+      updateSharpenControls();
+      if (afterObjectUrl) URL.revokeObjectURL(afterObjectUrl);
+      const resultImage = showImage(afterWrap, result, 'Hasil background transparan', 'after');
+      resultImage.addEventListener('load', () => {
+        afterWrap.classList.remove('actual-size');
+        applyPreviewTransform();
+      }, { once: true });
+      downloadBtn.classList.remove('hidden');
+      downloadBtn.disabled = false;
 
       const bitmap = await createImageBitmap(result);
-      setStatus(`Selesai! Resolusi hasil: ${bitmap.width}×${bitmap.height}px.`);
-      progressTrack.style.display = 'none';
+      const dims = `${bitmap.width.toLocaleString('id-ID')} × ${bitmap.height.toLocaleString('id-ID')} px`;
+      // The brush editor is initialized on the transparent AFTER image only.
+      initializeMatteEditor(bitmap.width, bitmap.height);
+      resetMatteHistory();
+      afterResolution.textContent = dims;
+      resultInfo.textContent = dims;
+      sizeInfo.textContent = formatBytes(result.size);
+      setProgress(100, 'Selesai');
+      const engineLabel = selectedModel === 'isnet_fp16' ? 'ISNet FP16' : 'ISNet QUINT8';
+      updateMatteSelectionUI();
+      setStatus(matteSelectedPixels
+        ? `Selesai dengan ${engineLabel}. Seleksi yang dibuat sejak awal siap diproses dengan Alpha Matting.`
+        : `Selesai dengan ${engineLabel}. Kamu bisa menandai rambut/bulu sejak awal atau sekarang, lalu terapkan Alpha Matting.`);
+      bitmap.close?.();
     } catch (e) {
-      logError('Gagal memproses gambar', e);
-      progressTrack.style.display = 'none';
+      resultBlob = null;
+      if (e?.workerUnavailable || e?.workerStage === 'module') {
+        console.error('BG Remover Worker error:', e);
+        setStatus(`Worker gagal: ${e.message}. Tidak ada fallback ke main thread agar halaman tidak freeze.`, true);
+      } else {
+        logError('Gagal memproses gambar di Worker', e);
+      }
+      downloadBtn.classList.add('hidden');
+      afterResolution.textContent = '—';
+      resultInfo.textContent = '—';
+      sizeInfo.textContent = '—';
     } finally {
-      runBtn.disabled = false;
+      setBusy(false);
+      updateMatteSelectionUI();
+      updateSharpenControls();
     }
   });
 
+  solidProtectStrength.addEventListener('input', () => {
+    solidProtectValue.textContent = `${solidProtectStrength.value}%`;
+  });
+  solidProtectBtn.addEventListener('click', applyAutomaticSolidProtection);
+
+  matteBrushSize.addEventListener('input', () => {
+    matteBrushValue.textContent = `${matteBrushSize.value} px`;
+  });
+  matteStrength.addEventListener('input', () => {
+    matteStrengthValue.textContent = `${matteStrength.value}%`;
+    updateMatteSelectionUI();
+    if (activeSelectionType === 'restore') {
+      matteHelp.textContent = `Intensitas proteksi ${matteStrength.value}%. Area hijau akan dikembalikan dari foto original.`;
+    } else {
+      matteHelp.textContent = modnetAlphaCache
+        ? `Intensitas matting ${matteStrength.value}%. Klik ikon centang untuk menerapkan; matte MODNet yang sudah dihitung akan digunakan kembali.`
+        : `Intensitas matting ${matteStrength.value}%. 0% mempertahankan alpha ISNet; 100% memakai alpha MODNet penuh hanya pada area pilihan.`;
+    }
+  });
+  mattePaintBtn.addEventListener('click', () => toggleMatteTool('paint'));
+  matteEraseBtn.addEventListener('click', () => toggleMatteTool('erase'));
+  matteUndoBtn.addEventListener('click', () => applyMatteHistory('undo'));
+  matteRedoBtn.addEventListener('click', () => applyMatteHistory('redo'));
+  matteRestoreBtn.addEventListener('click', () => toggleMatteTool('restore'));
+  matteBgRemoveBtn.addEventListener('click', () => toggleMatteTool('background'));
+
+  matteEditBtn.addEventListener('click', () => {
+    if (!matteSelectionCanvas || isProcessing) return;
+    setMatteEditing(!matteEditing);
+  });
+  matteClearBtn.addEventListener('click', async () => {
+    if (!matteSelectionCanvas || isProcessing || matteHistoryBusy) return;
+    const beforeMasks = await captureSelectionSnapshots();
+    const beforeResult = captureResultHistoryState();
+    matteSelectionCanvas.getContext('2d').clearRect(0, 0, matteSelectionCanvas.width, matteSelectionCanvas.height);
+    restoreSelectionCanvas?.getContext('2d').clearRect(0, 0, restoreSelectionCanvas.width, restoreSelectionCanvas.height);
+    backgroundSelectionCanvas?.getContext('2d').clearRect(0, 0, backgroundSelectionCanvas.width, backgroundSelectionCanvas.height);
+    matteOverlayCanvas?.getContext('2d').clearRect(0, 0, matteOverlayCanvas.width, matteOverlayCanvas.height);
+    restoreStrengthApplied = 0;
+    backgroundStrengthApplied = 0;
+    matteSelectedPixels = 0;
+    updateMatteSelectionUI(true);
+    if (baseIsnetBlob) {
+      mattingResultBlob = null;
+      resultBlob = baseIsnetBlob;
+      isSharpenApplied = false;
+      appliedSharpenStrength = null;
+      isEdgeSharpenApplied = false;
+      appliedEdgeSharpenStrength = null;
+      isFringeCleanupApplied = false;
+      appliedFringeCleanupStrength = null;
+      fringeCleanupStrength.value = '35';
+      sharpenEnabled.checked = false;
+      edgeSharpenEnabled.checked = false;
+      updateAfterPreview(baseIsnetBlob, 'Hasil background transparan');
+      updateSharpenControls();
+    }
+    matteHelp.textContent = 'Semua seleksi dan koreksi manual dibersihkan. Hasil kembali ke output AI original.';
+    const afterMasks = await captureSelectionSnapshots();
+    const snapshots = {};
+    for (const type of Object.keys(beforeMasks)) snapshots[type] = { before: beforeMasks[type], after: afterMasks[type] };
+    await pushMatteHistory({
+      snapshots,
+      beforeResult,
+      afterResult: captureResultHistoryState(),
+      activeType: activeSelectionType,
+      label: 'Hapus semua seleksi',
+    });
+  });
+  matteApplyBtn.addEventListener('click', () => {
+    if (activeSelectionType === 'restore') return applyRestoreSubject();
+    if (activeSelectionType === 'background') return applyBackgroundBrush();
+    return applySelectiveMatting();
+  });
+
+  sharpenEnabled.addEventListener('change', () => {
+    if (!sharpenEnabled.checked && isSharpenApplied) {
+      resetSharpening();
+      return;
+    }
+    updateSharpenControls();
+  });
+  sharpenStrength.addEventListener('input', updateSharpenControls);
+  applySharpenBtn.addEventListener('click', applySharpening);
+  resetSharpenBtn.addEventListener('click', resetSharpening);
+  edgeSharpenEnabled.addEventListener('change', () => {
+    if (!edgeSharpenEnabled.checked && isEdgeSharpenApplied) {
+      resetEdgeSharpening();
+      return;
+    }
+    updateSharpenControls();
+  });
+  edgeSharpenStrength.addEventListener('input', updateSharpenControls);
+  applyEdgeSharpenBtn.addEventListener('click', applyEdgeSharpening);
+  resetEdgeSharpenBtn.addEventListener('click', resetEdgeSharpening);
+  fringeCleanupStrength.addEventListener('input', updateSharpenControls);
+  applyFringeCleanupBtn.addEventListener('click', applyFringeCleanup);
+  resetFringeCleanupBtn.addEventListener('click', resetFringeCleanup);
+  updateSharpenControls();
+  matteStrengthValue.textContent = `${matteStrength.value}%`;
+
   downloadBtn.addEventListener('click', () => {
-    if (!resultBlob) return;
+    if (!resultBlob || !currentFile) return;
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(resultBlob);
-    const base = currentFile ? currentFile.name.replace(/\.[^.]+$/, '') : 'hasil';
+    const url = URL.createObjectURL(resultBlob);
+    a.href = url;
+    const base = currentFile.name.replace(/\.[^.]+$/, '') || 'hasil';
     a.download = `${base}_nobg.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   });
+
+  resetBtn.addEventListener('click', () => {
+    if (isProcessing) return;
+    currentFile = null;
+    resultBlob = null;
+    baseIsnetBlob = null;
+    mattingResultBlob = null;
+    modnetAlphaCache = null;
+    modnetAlphaCacheSize = null;
+    isSharpenApplied = false;
+    appliedSharpenStrength = null;
+    sharpenEnabled.checked = false;
+    sharpenStrength.value = '35';
+    updateSharpenControls();
+    resetMatteTools();
+    sourceDimensions = null;
+    fileInput.value = '';
+    resetPreviewState();
+    makePlaceholder(beforeWrap, '▧', 'Gambar original akan tampil di sini.');
+    makePlaceholder(afterWrap, '✧', 'Hasil transparan akan tampil di sini.');
+    fileMeta.style.display = 'none';
+    downloadBtn.classList.add('hidden');
+    resetBtn.classList.add('hidden');
+    runBtn.disabled = true;
+    beforeResolution.textContent = '—';
+    afterResolution.textContent = '—';
+    sourceInfo.textContent = '—';
+    resultInfo.textContent = '—';
+    sizeInfo.textContent = '—';
+    updateSharpenControls();
+    setStatus('Pilih gambar untuk memulai.');
+  });
+
+  // ---- Easy zoom + pan controls (display only; exported pixels are never changed) ----
+  const previewWraps = [beforeWrap, afterWrap];
+  const MIN_PREVIEW_ZOOM = 1;
+  const MAX_PREVIEW_ZOOM = 8;
+
+  function getZoomTarget(wrap) {
+    return wrap.querySelector('.matte-stage') || wrap.querySelector(':scope > img');
+  }
+
+  function getTargetBaseSize(wrap) {
+    const target = getZoomTarget(wrap);
+    if (!target) return null;
+    const width = target.offsetWidth;
+    const height = target.offsetHeight;
+    return width && height ? { target, width, height } : null;
+  }
+
+  function clampPreviewPan() {
+    if (previewZoom <= 1.001) {
+      previewPanX = 0;
+      previewPanY = 0;
+      return;
+    }
+    let maxX = Infinity;
+    let maxY = Infinity;
+    let hasTarget = false;
+    for (const wrap of previewWraps) {
+      const size = getTargetBaseSize(wrap);
+      if (!size) continue;
+      hasTarget = true;
+      maxX = Math.min(maxX, Math.max(0, (size.width * previewZoom - wrap.clientWidth) / 2));
+      maxY = Math.min(maxY, Math.max(0, (size.height * previewZoom - wrap.clientHeight) / 2));
+    }
+    if (!hasTarget) {
+      previewPanX = previewPanY = 0;
+      return;
+    }
+    previewPanX = Math.max(-maxX, Math.min(maxX, previewPanX));
+    previewPanY = Math.max(-maxY, Math.min(maxY, previewPanY));
+  }
+
+  function updateZoomReadout() {
+    zoomReadout.textContent = previewZoom <= 1.005 ? 'Fit' : `${Math.round(previewZoom * 100)}%`;
+    fitBtn.classList.toggle('active', previewZoom <= 1.005);
+    actualBtn.classList.toggle('active', false);
+    const hasImage = !!(getZoomTarget(beforeWrap) || getZoomTarget(afterWrap));
+    zoomOutBtn.disabled = !hasImage || previewZoom <= MIN_PREVIEW_ZOOM + 0.001;
+    zoomInBtn.disabled = !hasImage || previewZoom >= MAX_PREVIEW_ZOOM - 0.001;
+  }
+
+  function applyPreviewTransform() {
+    clampPreviewPan();
+    for (const wrap of previewWraps) {
+      const target = getZoomTarget(wrap);
+      if (!target) continue;
+      target.style.transform = `translate3d(${previewPanX}px, ${previewPanY}px, 0) scale(${previewZoom})`;
+    }
+    updateZoomReadout();
+  }
+
+  function resetPreviewView() {
+    previewZoom = 1;
+    previewPanX = 0;
+    previewPanY = 0;
+    navDrag = null;
+    applyPreviewTransform();
+  }
+
+  function zoomAround(newZoom, wrap = null, clientX = null, clientY = null) {
+    const oldZoom = previewZoom;
+    const nextZoom = Math.max(MIN_PREVIEW_ZOOM, Math.min(MAX_PREVIEW_ZOOM, newZoom));
+    if (Math.abs(nextZoom - oldZoom) < 0.001) return;
+    if (wrap && clientX !== null && clientY !== null) {
+      const rect = wrap.getBoundingClientRect();
+      const px = clientX - rect.left - rect.width / 2;
+      const py = clientY - rect.top - rect.height / 2;
+      const ratio = nextZoom / oldZoom;
+      previewPanX = px - (px - previewPanX) * ratio;
+      previewPanY = py - (py - previewPanY) * ratio;
+    }
+    previewZoom = nextZoom;
+    applyPreviewTransform();
+  }
+
+  function setActualPixelZoom() {
+    const target = getZoomTarget(beforeWrap) || getZoomTarget(afterWrap);
+    if (!target) return;
+    const image = target.matches('img') ? target : target.querySelector('img');
+    if (!image || !image.naturalWidth || !target.offsetWidth) return;
+    const factor = image.naturalWidth / target.offsetWidth;
+    previewZoom = Math.max(MIN_PREVIEW_ZOOM, Math.min(MAX_PREVIEW_ZOOM, factor));
+    previewPanX = 0;
+    previewPanY = 0;
+    applyPreviewTransform();
+  }
+
+  function startPreviewPan(event, wrap) {
+    const canNavigate = !matteEditing || spacePanHeld || event.button === 1;
+    if (!canNavigate || isProcessing) return;
+    if (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 1) return;
+    if (previewZoom <= 1.001) return;
+    event.preventDefault();
+    // When Space/middle-drag is used during matte editing, prevent the brush from painting.
+    if (event.target === matteOverlayCanvas || matteEditing) event.stopPropagation();
+    navDrag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, panX: previewPanX, panY: previewPanY, wrap };
+    wrap.classList.add('is-panning');
+    try { wrap.setPointerCapture(event.pointerId); } catch (_) {}
+  }
+
+  function movePreviewPan(event, wrap) {
+    if (!navDrag || navDrag.pointerId !== event.pointerId || navDrag.wrap !== wrap) return;
+    event.preventDefault();
+    previewPanX = navDrag.panX + (event.clientX - navDrag.startX);
+    previewPanY = navDrag.panY + (event.clientY - navDrag.startY);
+    applyPreviewTransform();
+  }
+
+  function endPreviewPan(event, wrap) {
+    if (!navDrag || (event && navDrag.pointerId !== event.pointerId)) return;
+    const targetWrap = navDrag.wrap || wrap;
+    navDrag = null;
+    targetWrap?.classList.remove('is-panning');
+    try { if (event && targetWrap?.hasPointerCapture(event.pointerId)) targetWrap.releasePointerCapture(event.pointerId); } catch (_) {}
+  }
+
+  previewWraps.forEach((wrap) => {
+    // Capture phase lets Space+drag take priority over the selective-matting brush.
+    wrap.addEventListener('pointerdown', (event) => startPreviewPan(event, wrap), true);
+    wrap.addEventListener('pointermove', (event) => movePreviewPan(event, wrap));
+    wrap.addEventListener('pointerup', (event) => endPreviewPan(event, wrap));
+    wrap.addEventListener('pointercancel', (event) => endPreviewPan(event, wrap));
+    wrap.addEventListener('lostpointercapture', (event) => endPreviewPan(event, wrap));
+    wrap.addEventListener('wheel', (event) => {
+      if (!getZoomTarget(wrap)) return;
+      event.preventDefault();
+      const factor = Math.exp(-event.deltaY * 0.0015);
+      zoomAround(previewZoom * factor, wrap, event.clientX, event.clientY);
+    }, { passive: false });
+    wrap.addEventListener('dblclick', (event) => {
+      if (matteEditing) return;
+      event.preventDefault();
+      resetPreviewView();
+    });
+  });
+
+  zoomInBtn.addEventListener('click', () => zoomAround(previewZoom * 1.25));
+  zoomOutBtn.addEventListener('click', () => zoomAround(previewZoom / 1.25));
+  fitBtn.addEventListener('click', resetPreviewView);
+  actualBtn.addEventListener('click', setActualPixelZoom);
+
+  window.addEventListener('keydown', (event) => {
+    const target = event.target;
+    const typing = target && (target.matches('input, textarea, select') || target.isContentEditable);
+    const commandKey = event.ctrlKey || event.metaKey;
+    if (!typing && commandKey && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      applyMatteHistory(event.shiftKey ? 'redo' : 'undo');
+      return;
+    }
+    if (!typing && commandKey && event.key.toLowerCase() === 'y') {
+      event.preventDefault();
+      applyMatteHistory('redo');
+      return;
+    }
+    if (event.code === 'Space' && !typing) {
+      spacePanHeld = true;
+      if (matteEditing) previewWraps.forEach(wrap => wrap.classList.add('space-pan-ready'));
+      event.preventDefault();
+    }
+    if (typing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === '+' || event.key === '=') zoomAround(previewZoom * 1.25);
+    if (event.key === '-') zoomAround(previewZoom / 1.25);
+    if (event.key === '0') resetPreviewView();
+    if (event.key.toLowerCase() === 'b' && !mattePaintBtn.disabled) mattePaintBtn.click();
+    if (event.key.toLowerCase() === 'e' && !matteEraseBtn.disabled) matteEraseBtn.click();
+    if (event.key.toLowerCase() === 'r' && !matteRestoreBtn.disabled) matteRestoreBtn.click();
+  });
+  window.addEventListener('keyup', (event) => {
+    if (event.code === 'Space') {
+      spacePanHeld = false;
+      previewWraps.forEach(wrap => wrap.classList.remove('space-pan-ready'));
+    }
+  });
+  window.addEventListener('blur', () => {
+    spacePanHeld = false;
+    navDrag = null;
+    previewWraps.forEach(wrap => wrap.classList.remove('is-panning', 'space-pan-ready'));
+  });
+
+  // Re-fit to the available panel size after viewport changes.
+  let previewResizeRaf = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(previewResizeRaf);
+    previewResizeRaf = requestAnimationFrame(() => {
+      fitAllPreviewStages();
+    });
+  });
+
+  // Also respond when the preview panel changes size without a window resize
+  // (responsive layout, sidebar changes, or browser zoom).
+  if ('ResizeObserver' in window) {
+    const previewObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(previewResizeRaf);
+      previewResizeRaf = requestAnimationFrame(() => fitAllPreviewStages());
+    });
+    previewObserver.observe(beforeWrap);
+    previewObserver.observe(afterWrap);
+  }
+  resetPreviewView();
+  updateMatteHistoryButtons();
+
 </script>
 </body>
 </html>
