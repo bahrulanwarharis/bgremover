@@ -288,7 +288,7 @@
   </main>
 
   <footer>
-    Semua pemrosesan AI berjalan lokal di perangkat Anda lewat WebAssembly — gambar tidak pernah dikirim ke server manapun.
+    Pemrosesan berjalan lokal di browser Anda. Model AI dan library dimuat dari CDN; gambar yang diproses tidak diunggah ke server aplikasi.
   </footer>
 </div>
 
@@ -309,8 +309,8 @@
 
   const EDGE_MODE_HINTS = {
     standard: 'Langsung pakai hasil AI. Paling cepat.',
-    sharp: 'Terbaik untuk objek garis tegas & kontras tinggi (produk, kotak, benda geometris). Tepi dikunci ke batas warna asli di foto. Butuh download tambahan (OpenCV, ±9MB) saat pertama dipakai.',
-    hybrid: 'Otomatis per-area dalam satu foto: rambut/bulu diseleksi halus, garis tegas diseleksi tajam. Butuh download tambahan (OpenCV, ±9MB) saat pertama dipakai.',
+    sharp: 'Untuk produk dan objek dengan batas tegas. Refinement bekerja pada resolusi lebih tinggi; kurang cocok untuk rambut atau bulu halus. Butuh OpenCV saat pertama dipakai.',
+    hybrid: 'Menggabungkan alpha AI yang lembut dengan koreksi batas objek. Hasil bergantung pada kualitas mask AI; butuh OpenCV saat pertama dipakai.',
   };
   edgeModeSelect.addEventListener('change', () => {
     edgeModeHint.textContent = EDGE_MODE_HINTS[edgeModeSelect.value] || '';
@@ -384,7 +384,7 @@
   }
 
   // ---- Helper: resize Mat supaya sisi terpanjang <= maxSide (untuk kerja cepat) ----
-  const CV_WORK_MAX_SIDE = 768;
+  const CV_WORK_MAX_SIDE = 1600; // resolusi kerja lebih tinggi untuk menjaga detail tepi
 
   function resizeMatMaxSide(cv, mat, maxSide) {
     const longSide = Math.max(mat.rows, mat.cols);
@@ -556,12 +556,44 @@
     return blended;
   }
 
+  // ---- Samakan alpha AI ke resolusi asli, lalu gunakan RGB dari foto original ----
+  // Ini mencegah ukuran output mengikuti ukuran preview/mask AI dan menghindari
+  // warna foreground hasil model yang bisa membawa kontaminasi background.
+  async function makeOriginalResolutionAlpha(originalFile, aiResultBlob) {
+    const originalData = await imageDataFromImageSource(originalFile);
+    const aiBitmap = await createImageBitmap(aiResultBlob);
+    const alphaCanvas = document.createElement('canvas');
+    alphaCanvas.width = originalData.width;
+    alphaCanvas.height = originalData.height;
+    const alphaCtx = alphaCanvas.getContext('2d', { willReadFrequently: true });
+    alphaCtx.drawImage(aiBitmap, 0, 0, originalData.width, originalData.height);
+    const scaledAI = alphaCtx.getImageData(0, 0, originalData.width, originalData.height);
+    const output = new ImageData(originalData.width, originalData.height);
+    for (let i = 0; i < output.data.length; i += 4) {
+      output.data[i] = originalData.data[i];
+      output.data[i + 1] = originalData.data[i + 1];
+      output.data[i + 2] = originalData.data[i + 2];
+      output.data[i + 3] = scaledAI.data[i + 3];
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = originalData.width;
+    canvas.height = originalData.height;
+    canvas.getContext('2d').putImageData(output, 0, 0);
+    return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  }
+
   // ---- Terapkan mode Tegas/Gabungan ke hasil AI mentah ----
   async function applyEdgeMode(edgeMode, originalFile, aiResultBlob, width, height) {
     const cv = await ensureCvLoaded();
 
     const origImageData = await imageDataFromImageSource(originalFile);
-    const aiImageData = await imageDataFromImageSource(aiResultBlob);
+    const aiBitmap = await createImageBitmap(aiResultBlob);
+    const alphaCanvas = document.createElement('canvas');
+    alphaCanvas.width = width;
+    alphaCanvas.height = height;
+    const alphaCtx = alphaCanvas.getContext('2d', { willReadFrequently: true });
+    alphaCtx.drawImage(aiBitmap, 0, 0, width, height);
+    const aiImageData = alphaCtx.getImageData(0, 0, width, height);
 
     let origMat = cv.matFromImageData(origImageData);
     let alphaMat = new cv.Mat(height, width, cv.CV_8UC1);
@@ -591,9 +623,9 @@
     const outImageData = new ImageData(width, height);
     const outData = outImageData.data;
     for (let i = 0, p = 0; i < outAlpha.length; i++, p += 4) {
-      outData[p] = rgbaData[p];
-      outData[p + 1] = rgbaData[p + 1];
-      outData[p + 2] = rgbaData[p + 2];
+      outData[p] = origImageData.data[p];
+      outData[p + 1] = origImageData.data[p + 1];
+      outData[p + 2] = origImageData.data[p + 2];
       outData[p + 3] = outAlpha[i];
     }
 
@@ -656,12 +688,15 @@
         },
       });
 
-      const bitmapCheck = await createImageBitmap(result);
+      const originalBitmap = await createImageBitmap(currentFile);
       const edgeMode = edgeModeSelect.value;
 
-      if (edgeMode !== 'standard') {
-        setStatus(edgeMode === 'sharp' ? 'Mempertajam tepi (GrabCut)...' : 'Menggabungkan tepi halus & tegas...');
-        result = await applyEdgeMode(edgeMode, currentFile, result, bitmapCheck.width, bitmapCheck.height);
+      if (edgeMode === 'standard') {
+        setStatus('Menyusun hasil pada resolusi original...');
+        result = await makeOriginalResolutionAlpha(currentFile, result);
+      } else {
+        setStatus(edgeMode === 'sharp' ? 'Mempertajam tepi (GrabCut resolusi tinggi)...' : 'Menggabungkan tepi halus & tegas...');
+        result = await applyEdgeMode(edgeMode, currentFile, result, originalBitmap.width, originalBitmap.height);
       }
 
       resultBlob = result;
