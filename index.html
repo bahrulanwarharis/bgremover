@@ -1349,7 +1349,9 @@ select:disabled{opacity:.62;cursor:not-allowed}
 
   function setMatteEditing(enabled) {
     matteEditing = enabled;
-    if (enabled) redrawMatteOverlayFromSelection();
+    // Brush visualization is transient: keep the selection masks internally,
+    // but never redraw old brush trails when entering or switching tools.
+    if (enabled) clearMatteOverlayMarks();
     if (matteStage) matteStage.classList.toggle('editing', enabled);
     matteEditBtn.title = enabled ? 'Mode kuas aktif' : 'Mode normal';
     matteEditBtn.setAttribute('aria-label', matteEditBtn.title);
@@ -2007,11 +2009,13 @@ select:disabled{opacity:.62;cursor:not-allowed}
       isEdgeSharpenApplied = false; appliedEdgeSharpenStrength = null;
       isFringeCleanupApplied = false; appliedFringeCleanupStrength = null;
       updateAfterPreview(finalBlob, 'Hasil dengan area objek dipulihkan');
-      if (keepToolActive) redrawMatteOverlayFromSelection();
-      else { clearMatteOverlayMarks(); deactivateMatteTool(); }
+      // The correction is committed to the result; the brush overlay is only
+      // a temporary gesture preview and must disappear after processing.
+      clearMatteOverlayMarks();
+      if (!keepToolActive) deactivateMatteTool();
       matteHelp.textContent = keepToolActive
         ? `Pulihkan objek otomatis diterapkan ${Math.round(strength * 100)}%. Brush tetap aktif untuk sapuan berikutnya.`
-        : `Area objek dipulihkan ${Math.round(strength * 100)}%. Sapuan disembunyikan; koreksi tetap tersimpan.`;
+        : `Area objek dipulihkan ${Math.round(strength * 100)}%. Bekas sapuan langsung hilang; hasil pemulihan tetap tersimpan.`;
       updateSharpenControls();
       downloadBtn.classList.remove('hidden'); downloadBtn.disabled = false;
       afterResolution.textContent = `${out.width.toLocaleString('id-ID')} × ${out.height.toLocaleString('id-ID')} px`;
@@ -2067,8 +2071,10 @@ select:disabled{opacity:.62;cursor:not-allowed}
       isEdgeSharpenApplied = false; appliedEdgeSharpenStrength = null;
       isFringeCleanupApplied = false; appliedFringeCleanupStrength = null;
       updateAfterPreview(finalBlob, 'Hasil dengan background brush');
-      if (keepToolActive) redrawMatteOverlayFromSelection();
-      else { clearMatteOverlayMarks(); deactivateMatteTool(); }
+      // The correction is committed to the result; the brush overlay is only
+      // a temporary gesture preview and must disappear after processing.
+      clearMatteOverlayMarks();
+      if (!keepToolActive) deactivateMatteTool();
       updateSharpenControls();
       downloadBtn.classList.remove('hidden');
       downloadBtn.disabled = false;
@@ -2076,7 +2082,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       afterResolution.textContent = dims; resultInfo.textContent = dims; sizeInfo.textContent = formatBytes(finalBlob.size);
       setProgress(100, 'Area background dihapus');
       setStatus(`Background Brush diterapkan ${Math.round(strength * 100)}% pada area yang dipilih.`);
-      matteHelp.textContent = keepToolActive ? 'Background Brush otomatis diterapkan. Brush tetap aktif untuk sapuan berikutnya.' : 'Sapuan merah disembunyikan; seleksi background tetap tersimpan untuk dipakai ulang atau diedit.';
+      matteHelp.textContent = keepToolActive ? 'Background Brush otomatis diterapkan. Brush tetap aktif untuk sapuan berikutnya.' : 'Bekas sapuan merah langsung hilang; hasil penghapusan tetap tersimpan.';
       await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Background Brush' });
     } catch (error) {
       logError('Gagal menerapkan Background Brush', error);
@@ -2101,7 +2107,8 @@ select:disabled{opacity:.62;cursor:not-allowed}
       ? `Menerapkan alpha matting ${Math.round(intensity * 100)}% pada area pilihan…`
       : 'Menyiapkan MODNet INT8. Model menganalisis foto sumber, tetapi hasilnya hanya diterapkan pada seleksi di gambar transparan…');
     try {
-      const baseData = await blobToImageData(baseIsnetBlob);
+      const currentBase = mattingResultBlob || baseIsnetBlob;
+      const baseData = await blobToImageData(currentBase);
       const width = baseData.width, height = baseData.height;
       let matteAlpha = modnetAlphaCache;
       if (!matteAlpha || !modnetAlphaCacheSize || modnetAlphaCacheSize.width !== width || modnetAlphaCacheSize.height !== height) {
@@ -2131,11 +2138,14 @@ select:disabled{opacity:.62;cursor:not-allowed}
         const baseAlpha = base[i + 3];
         const matteValue = matteAlpha[pixel];
         let nextAlpha = Math.round(baseAlpha * (1 - selectionWeight) + matteValue * selectionWeight);
-        if (restoreMaskData && restoreStrengthApplied > 0) {
+        // Apply cross-tool protections only where this Alpha Matting stroke
+        // actually edits pixels. Else the previous restore/background result
+        // would be applied a second time on every later tool switch.
+        if (selectionWeight > 0 && restoreMaskData && restoreStrengthApplied > 0) {
           const restoreAlpha = Math.round(restoreMaskData[i + 3] * restoreStrengthApplied / 100);
           nextAlpha = Math.max(nextAlpha, restoreAlpha);
         }
-        if (backgroundMaskData && backgroundStrengthApplied > 0) {
+        if (selectionWeight > 0 && backgroundMaskData && backgroundStrengthApplied > 0) {
           const removeWeight = (backgroundMaskData[i + 3] / 255) * (backgroundStrengthApplied / 100);
           nextAlpha = Math.round(nextAlpha * (1 - removeWeight));
         }
@@ -2160,13 +2170,13 @@ select:disabled{opacity:.62;cursor:not-allowed}
       sharpenEnabled.checked = false;
       edgeSharpenEnabled.checked = false;
       updateAfterPreview(finalBlob, 'Hasil selective alpha matting');
-      // Keep the internal selection mask so the user can adjust intensity or
-      // re-apply, but immediately remove the visible purple brush strokes.
-      if (keepToolActive) redrawMatteOverlayFromSelection();
-      else { clearMatteOverlayMarks(); deactivateMatteTool(); }
+      // Keep the internal selection mask and the processed result, but remove
+      // the visible brush trail immediately after every completed stroke.
+      clearMatteOverlayMarks();
+      if (!keepToolActive) deactivateMatteTool();
       matteHelp.textContent = keepToolActive
         ? `Alpha Matting otomatis diterapkan ${Math.round(intensity * 100)}%. Brush tetap aktif untuk sapuan berikutnya.`
-        : `Alpha matting selesai pada ${Math.round(intensity * 100)}%. Tanda kuas disembunyikan; seleksi tetap tersimpan. Klik ikon alat yang sesuai untuk mengedit seleksi lagi.`;
+        : `Alpha matting selesai pada ${Math.round(intensity * 100)}%. Bekas kuas langsung hilang; hasil edit tetap tersimpan. Klik ikon alat yang sesuai untuk mengedit seleksi lagi.`;
       updateSharpenControls();
       downloadBtn.classList.remove('hidden');
       downloadBtn.disabled = false;
