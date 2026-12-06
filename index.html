@@ -89,7 +89,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
 .matte-icon-btn.restore-tool-btn{color:#8fe7ba}.matte-icon-btn.restore-tool-btn.active{color:#071a17;background:linear-gradient(120deg,#65e6a8,#39c98d);border-color:transparent}
 .matte-icon-btn.bg-remove-tool-btn{color:#ff9aa9}.matte-icon-btn.bg-remove-tool-btn.active{color:#2a0710;background:linear-gradient(120deg,#ff9aaa,#ff6c86);border-color:transparent}
 .matte-icon-btn.matte-apply-icon:disabled{opacity:.35;color:#c1ccda;background:#304057}
-.matte-brush-mode button:disabled{opacity:.4;cursor:not-allowed}
 .matte-tool-separator{height:22px;width:1px;background:var(--line2);margin:0 2px}
 .matte-slider-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .matte-range-control{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025)}
@@ -100,17 +99,15 @@ select:disabled{opacity:.62;cursor:not-allowed}
 .matte-range-control input{width:100%;margin:0;accent-color:#9a83ff}
 .matte-range-control.strength input{accent-color:#43c7e5}
 .matte-help{font-size:10px;line-height:1.4;color:var(--muted2);margin-top:8px;min-height:1.3em}
-.solid-protect-panel{margin-top:14px;padding:15px;border:1px solid rgba(57,214,160,.24);border-radius:14px;background:linear-gradient(145deg,rgba(57,214,160,.07),rgba(53,201,232,.025))}.solid-protect-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.solid-protect-head h3{font:600 14px 'Space Grotesk',sans-serif;margin:0 0 5px;color:#d9ffef}.solid-protect-head p{font-size:11px;line-height:1.5;color:var(--muted);margin:0;max-width:650px}.solid-protect-tag{font-size:9px;color:#a6efd7;border:1px solid rgba(57,214,160,.24);background:rgba(57,214,160,.07);padding:7px 9px;border-radius:999px;white-space:nowrap}.solid-protect-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;padding:10px 11px;border:1px solid rgba(57,214,160,.22);border-radius:10px;background:rgba(57,214,160,.045);min-width:0}
-.solid-protect-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:10px;align-items:center;min-width:0;width:100%}
+.solid-protect-panel{margin-top:14px;padding:15px;border:1px solid rgba(57,214,160,.24);border-radius:14px;background:linear-gradient(145deg,rgba(57,214,160,.07),rgba(53,201,232,.025))}.solid-protect-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.solid-protect-head h3{font:600 14px 'Space Grotesk',sans-serif;margin:0 0 5px;color:#d9ffef}.solid-protect-head p{font-size:11px;line-height:1.5;color:var(--muted);margin:0;max-width:650px}.solid-protect-tag{font-size:9px;color:#a6efd7;border:1px solid rgba(57,214,160,.24);background:rgba(57,214,160,.07);padding:7px 9px;border-radius:999px;white-space:nowrap}.solid-protect-row{display:grid;grid-template-columns:minmax(170px,1.25fr) minmax(170px,1fr) auto;gap:10px;align-items:center;padding:10px 11px;border:1px solid rgba(57,214,160,.22);border-radius:10px;background:rgba(57,214,160,.045)}
 .solid-protect-copy strong{display:block;color:#d9ffef;font-size:11px;font-weight:700}
 .solid-protect-copy span{display:block;color:var(--muted2);font-size:9px;line-height:1.4;margin-top:3px}
-.solid-protect-range{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;white-space:normal;min-width:0}
-.solid-protect-range input{width:100%;min-width:40px;accent-color:#43d6a0}
+.solid-protect-range{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;white-space:nowrap}
+.solid-protect-range input{width:100%;min-width:60px;accent-color:#43d6a0}
 .solid-protect-range strong{color:#d9ffef;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
-.solid-protect-btn{border:1px solid rgba(57,214,160,.3);border-radius:9px;padding:9px 11px;color:#071a17;font-size:10px;font-weight:800;white-space:normal;line-height:1.3;text-align:center;max-width:100%;min-width:0;background:linear-gradient(110deg,#65e6a8,#39c98d)}
+.solid-protect-btn{border:1px solid rgba(57,214,160,.3);border-radius:9px;padding:9px 11px;color:#071a17;font-size:10px;font-weight:800;white-space:nowrap;background:linear-gradient(110deg,#65e6a8,#39c98d)}
 .solid-protect-btn:disabled{opacity:.4;cursor:not-allowed}
-@media(max-width:900px){.solid-protect-actions{grid-template-columns:minmax(0,1fr)}.solid-protect-btn{width:100%}}
-@media(max-width:760px){.solid-protect-head{flex-direction:column}.solid-protect-actions{grid-template-columns:1fr}.solid-protect-range{width:100%}.solid-protect-btn{width:100%}}
+@media(max-width:760px){.solid-protect-head{flex-direction:column}.solid-protect-row{grid-template-columns:1fr}.solid-protect-range{width:100%}.solid-protect-btn{width:100%}}
 @media(max-width:760px){.matte-slider-row{grid-template-columns:1fr}}
 
 .matte-panel{margin-top:16px;padding:16px;border:1px solid rgba(139,112,255,.30);border-radius:14px;background:linear-gradient(145deg,rgba(139,112,255,.085),rgba(53,201,232,.035))}
@@ -188,8 +185,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
 
 /* Compact two-column feature accordions */
 .feature-accordion-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;align-items:start}
-.feature-accordion-column{display:flex;flex-direction:column;gap:12px;min-width:0;align-items:stretch}
-.feature-accordion{min-width:0;width:100%;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.018);overflow:hidden;align-self:start}
+.feature-accordion{min-width:0;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.018);overflow:hidden}
 .feature-accordion>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;min-height:54px;background:linear-gradient(100deg,rgba(139,112,255,.10),rgba(53,201,232,.035));user-select:none}
 .feature-accordion>summary::-webkit-details-marker{display:none}
 .feature-accordion>summary strong{font-size:11px;color:#e8edff;font-weight:750}
@@ -200,22 +196,12 @@ select:disabled{opacity:.62;cursor:not-allowed}
 .feature-accordion .matte-panel-head,.feature-accordion .solid-protect-head,.feature-accordion .sharpen-head,.feature-accordion .edge-sharpen-head{display:none}
 .feature-accordion .matte-panel,.feature-accordion .solid-protect-panel,.feature-accordion .sharpen-panel,.feature-accordion .edge-sharpen-panel{padding:12px;background:transparent}
 .feature-accordion .fringe-cleanup-controls,.feature-accordion .fringe-cleanup-hint{margin-left:12px;margin-right:12px}
-.solid-brush-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:10px;padding:10px;border:1px solid rgba(57,214,160,.20);border-radius:10px;background:rgba(57,214,160,.035);min-width:0}
-.solid-brush-topline,.solid-brush-actions,.solid-brush-history{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
-.solid-brush-tools .matte-icon-btn{width:auto;min-height:34px;padding:0 10px;font-size:10px;font-weight:700}
-.solid-brush-mode,.solid-brush-actions{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025);max-width:100%}
-.solid-brush-mode button,.solid-brush-actions button{border:0;border-radius:6px;padding:7px 9px;color:#bdc9df;background:transparent;font-size:10px;font-weight:700;white-space:nowrap}
+.solid-brush-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px;border:1px solid rgba(57,214,160,.20);border-radius:10px;background:rgba(57,214,160,.035)}
+.solid-brush-tools .matte-icon-btn{width:auto;padding:0 10px;font-size:10px;font-weight:700}
+.solid-brush-mode{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025)}
+.solid-brush-mode button{border:0;border-radius:6px;padding:7px 10px;color:#bdc9df;background:transparent;font-size:10px;font-weight:700}
 .solid-brush-mode button.active{color:#071a17;background:linear-gradient(110deg,#65e6a8,#39c98d)}
-.solid-brush-actions button.active{color:#071a17;background:linear-gradient(110deg,#7be5eb,#55b9ee)}
-.solid-brush-actions button[data-action="delete"].active{background:linear-gradient(110deg,#ffb1bd,#ff7185)}
-.solid-brush-actions button[data-action="transparency"].active{background:linear-gradient(110deg,#b9aaff,#8c78ff)}
-.solid-transparency-control{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 9px;border:1px solid rgba(139,112,255,.24);border-radius:9px;background:rgba(139,112,255,.045);color:var(--muted);font-size:10px}
-.solid-transparency-control input{flex:1;min-width:65px;accent-color:#9b83ff}
-.solid-transparency-control strong{min-width:34px;text-align:right;color:#e1d9ff;font-variant-numeric:tabular-nums}
-.solid-brush-hint{font-size:9px;color:var(--muted2);line-height:1.4}
-.matte-brush-mode{display:inline-flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025)}
-.matte-brush-mode button{border:0;border-radius:6px;padding:7px 9px;color:#bdc9df;background:transparent;font-size:10px;font-weight:700}
-.matte-brush-mode button.active{color:#fff;background:linear-gradient(110deg,#8f79ff,#5b9be9)}
+.solid-brush-hint{font-size:9px;color:var(--muted2);line-height:1.4;flex-basis:100%}
 @media(max-width:760px){.feature-accordion-grid{grid-template-columns:1fr}}
 
 </style>
@@ -328,7 +314,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
               <button class="matte-icon-btn" id="mattePaintBtn" type="button" title="Kuas matting (B)" aria-label="Kuas matting">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.2 6.2 3.6 3.6M4 20l4.8-1.1 10.9-10.8a2.55 2.55 0 0 0-3.6-3.6L5.3 15.3 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 21h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </button>
-              <button class="matte-icon-btn" id="matteEraseBtn" type="button" title="Delete brush · hapus tanda seleksi pada alat aktif (E)" aria-label="Delete brush">
+              <button class="matte-icon-btn" id="matteEraseBtn" type="button" title="Penghapus seleksi (E)" aria-label="Penghapus seleksi">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.2 4.8 12 12a2 2 0 0 1 0 2.8l-.6.6H9.2l-6-6a2 2 0 0 1 0-2.8l4-6a2 2 0 0 1 0-.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.2 17.8 5.5-5.5M9.3 20h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </button>
               <button class="matte-icon-btn restore-tool-btn" id="matteRestoreBtn" type="button" title="Pulihkan objek terhapus · ambil kembali piksel dari foto original (R)" aria-label="Pulihkan objek terhapus">
@@ -337,10 +323,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
               <button class="matte-icon-btn bg-remove-tool-btn" id="matteBgRemoveBtn" type="button" title="Background Brush · hapus area yang salah dianggap objek" aria-label="Background Brush">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.8-1 9.8-9.8a2.1 2.1 0 0 0-3-3L5.8 16 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 20h7M16.5 16.5v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </button>
-              <span class="matte-brush-mode" role="group" aria-label="Bentuk brush alpha">
-                <button type="button" id="matteBrushHardBtn" class="active" aria-pressed="true">Solid</button>
-                <button type="button" id="matteBrushSoftBtn" aria-pressed="false">Soft</button>
-              </span>
               <span class="matte-tool-separator"></span>
               <button class="matte-icon-btn matte-history-btn" id="matteUndoBtn" type="button" title="Undo · Ctrl+Z" aria-label="Undo" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4.5 9H14a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -373,48 +355,30 @@ select:disabled{opacity:.62;cursor:not-allowed}
           <div class="solid-protect-head">
             <div>
               <h3>Solid Subject Protection</h3>
-              <p>Fitur terpisah untuk mengedit alpha: pulihkan opacity, hapus area, atau atur transparansi tanpa mengubah pengaturan Alpha Matting.</p>
+              <p>Fitur terpisah untuk mengembalikan opacity bagian inti subjek yang ikut transparan. Tidak mengubah pengaturan Alpha Matting.</p>
             </div>
             <span class="solid-protect-tag">Proteksi area solid</span>
           </div>
           <div class="solid-protect-row">
             <div class="solid-protect-copy">
-              <strong>Intensitas brush / perlindungan</strong>
+              <strong>Intensitas perlindungan</strong>
               <span>Bagian inti objek dipulihkan dari foto original, sementara tepi dan rambut tetap mengikuti hasil AI.</span>
             </div>
-            <div class="solid-protect-actions">
-              <label class="solid-protect-range" for="solidProtectStrength">
-                Intensitas
-                <input id="solidProtectStrength" type="range" min="10" max="100" step="5" value="100" disabled>
-                <strong id="solidProtectValue">100%</strong>
-              </label>
-              <button class="solid-protect-btn" id="solidProtectBtn" type="button" disabled>✦ Lindungi area solid otomatis</button>
-            </div>
+            <label class="solid-protect-range" for="solidProtectStrength">
+              Intensitas
+              <input id="solidProtectStrength" type="range" min="10" max="100" step="5" value="100" disabled>
+              <strong id="solidProtectValue">100%</strong>
+            </label>
+            <button class="solid-protect-btn" id="solidProtectBtn" type="button" disabled>✦ Lindungi area solid otomatis</button>
           </div>
           <div class="solid-brush-tools">
-            <div class="solid-brush-topline">
-              <button class="matte-icon-btn" id="solidBrushBtn" type="button" title="Aktifkan brush manual area solid" disabled>✎ Brush area solid</button>
-              <label class="brush-size-control" for="solidBrushSize">Ukuran <input id="solidBrushSize" type="range" min="12" max="220" step="2" value="72"><strong id="solidBrushSizeValue">72 px</strong></label>
-              <div class="solid-brush-mode" role="group" aria-label="Tepi brush solid">
-                <button type="button" id="solidBrushHardBtn" class="active" aria-pressed="true">Solid</button>
-                <button type="button" id="solidBrushSoftBtn" aria-pressed="false">Soft</button>
-              </div>
+            <button class="matte-icon-btn" id="solidBrushBtn" type="button" title="Brush manual untuk mengedit alpha area solid" disabled>✎ Brush area solid</button>
+            <label class="brush-size-control" for="solidBrushSize">Ukuran <input id="solidBrushSize" type="range" min="12" max="220" step="2" value="72"><strong id="solidBrushSizeValue">72 px</strong></label>
+            <div class="solid-brush-mode" role="group" aria-label="Mode brush solid">
+              <button type="button" id="solidBrushHardBtn" class="active" aria-pressed="true">Solid</button>
+              <button type="button" id="solidBrushSoftBtn" aria-pressed="false">Soft</button>
             </div>
-            <div class="solid-brush-actions" role="group" aria-label="Aksi brush alpha solid">
-              <button type="button" id="solidBrushRestoreBtn" class="active" data-action="restore" aria-pressed="true" disabled>Pulihkan opacity</button>
-              <button type="button" id="solidBrushDeleteBtn" data-action="delete" aria-pressed="false" disabled>Delete</button>
-              <button type="button" id="solidBrushTransparencyBtn" data-action="transparency" aria-pressed="false" disabled>Transparansi</button>
-            </div>
-            <label class="solid-transparency-control" id="solidTransparencyControl" for="solidTransparency">
-              Target transparansi <input id="solidTransparency" type="range" min="0" max="100" step="5" value="50" disabled>
-              <strong id="solidTransparencyValue">50%</strong>
-            </label>
-            <div class="solid-brush-history">
-              <button class="matte-icon-btn matte-history-btn" id="solidUndoBtn" type="button" title="Undo perubahan Solid Subject Protection" aria-label="Undo Solid Subject Protection" disabled>↶ Undo</button>
-              <button class="matte-icon-btn matte-history-btn" id="solidRedoBtn" type="button" title="Redo perubahan Solid Subject Protection" aria-label="Redo Solid Subject Protection" disabled>↷ Redo</button>
-              <button class="matte-icon-btn matte-preview-toggle active" id="solidPreviewBtn" type="button" title="Preview seleksi Solid Subject Protection" aria-pressed="true" disabled>Preview: ON</button>
-            </div>
-            <span class="solid-brush-hint">Solid/Soft mengatur tepi sapuan. Pulihkan opacity mengambil piksel dari foto asli; Delete menghapus alpha; Transparansi mengatur alpha ke persentase yang dipilih. Preview dan riwayat khusus panel ini; Undo aktif ketika perubahan terakhir berasal dari panel Solid agar edit panel lain tidak ikut ter-rollback.</span>
+            <span class="solid-brush-hint">Solid: tepi kuas tegas. Soft: tepi kuas bergradasi. Ukuran kuas dan intensitas memakai kontrol di panel Alpha Matting dan Intensitas perlindungan.</span>
           </div>
         </section>
         <section class="sharpen-panel" id="sharpenPanel">
@@ -513,8 +477,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
   const matteEraseBtn = document.getElementById('matteEraseBtn');
   const matteRestoreBtn = document.getElementById('matteRestoreBtn');
   const matteBgRemoveBtn = document.getElementById('matteBgRemoveBtn');
-  const matteBrushHardBtn = document.getElementById('matteBrushHardBtn');
-  const matteBrushSoftBtn = document.getElementById('matteBrushSoftBtn');
   const solidProtectBtn = document.getElementById('solidProtectBtn');
   const solidProtectStrength = document.getElementById('solidProtectStrength');
   const solidProtectValue = document.getElementById('solidProtectValue');
@@ -523,15 +485,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
   const solidBrushSoftBtn = document.getElementById('solidBrushSoftBtn');
   const solidBrushSize = document.getElementById('solidBrushSize');
   const solidBrushSizeValue = document.getElementById('solidBrushSizeValue');
-  const solidBrushRestoreBtn = document.getElementById('solidBrushRestoreBtn');
-  const solidBrushDeleteBtn = document.getElementById('solidBrushDeleteBtn');
-  const solidBrushTransparencyBtn = document.getElementById('solidBrushTransparencyBtn');
-  const solidTransparency = document.getElementById('solidTransparency');
-  const solidTransparencyValue = document.getElementById('solidTransparencyValue');
-  const solidTransparencyControl = document.getElementById('solidTransparencyControl');
-  const solidPreviewBtn = document.getElementById('solidPreviewBtn');
-  const solidUndoBtn = document.getElementById('solidUndoBtn');
-  const solidRedoBtn = document.getElementById('solidRedoBtn');
   const matteBrushSize = document.getElementById('matteBrushSize');
   const matteBrushValue = document.getElementById('matteBrushValue');
   const matteStrength = document.getElementById('matteStrength');
@@ -583,16 +536,10 @@ select:disabled{opacity:.62;cursor:not-allowed}
   let restoreSelectionCanvas = null;
   let backgroundSelectionCanvas = null;
   let solidSelectionCanvas = null;
-  let solidDeleteSelectionCanvas = null;
-  let solidTransparencySelectionCanvas = null;
   let solidBrushMode = 'hard';
-  let solidBrushAction = 'restore';
-  let matteBrushMode = 'hard';
   let backgroundStrengthApplied = 0;
   let matteOverlayCanvas = null;
   let showBrushPreview = true;
-  let showSolidBrushPreview = true;
-  let historyScopeOverride = null;
   let activeSelectionType = 'matte';
   let restoreStrengthApplied = 0;
   let matteStage = null;
@@ -662,15 +609,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
     if (solidBrushHardBtn) solidBrushHardBtn.disabled = busy || !matteReady;
     if (solidBrushSoftBtn) solidBrushSoftBtn.disabled = busy || !matteReady;
     if (solidBrushSize) solidBrushSize.disabled = busy || !matteReady;
-    for (const button of [solidBrushRestoreBtn, solidBrushDeleteBtn, solidBrushTransparencyBtn]) if (button) button.disabled = busy || !matteReady;
-    if (solidTransparency) solidTransparency.disabled = busy || !matteReady || solidBrushAction !== 'transparency';
-    if (solidPreviewBtn) solidPreviewBtn.disabled = busy || !matteReady;
-    if (matteBrushHardBtn) matteBrushHardBtn.disabled = busy || !matteReady;
-    if (matteBrushSoftBtn) matteBrushSoftBtn.disabled = busy || !matteReady;
-    if (matteUndoBtn) matteUndoBtn.disabled = busy || !matteReady || matteHistoryBusy || !historyCanUndo('matte');
-    if (matteRedoBtn) matteRedoBtn.disabled = busy || !matteReady || matteHistoryBusy || !historyCanRedo('matte');
-    if (solidUndoBtn) solidUndoBtn.disabled = busy || !matteReady || matteHistoryBusy || !historyCanUndo('solid');
-    if (solidRedoBtn) solidRedoBtn.disabled = busy || !matteReady || matteHistoryBusy || !historyCanRedo('solid');
     matteBrushSize.disabled = busy || !matteReady;
     matteStrength.disabled = busy || !matteReady || !matteSelectedPixels;
     matteClearBtn.disabled = busy || !matteSelectedPixels;
@@ -1037,20 +975,12 @@ select:disabled{opacity:.62;cursor:not-allowed}
     restoreSelectionCanvas = null;
     backgroundSelectionCanvas = null;
     solidSelectionCanvas = null;
-    solidDeleteSelectionCanvas = null;
-    solidTransparencySelectionCanvas = null;
     backgroundStrengthApplied = 0;
     matteOverlayCanvas = null;
     activeSelectionType = 'matte';
     activeMatteToolKey = null;
     lastBrushSelectionType = 'matte';
     matteTool = 'paint';
-    solidBrushMode = 'hard';
-    solidBrushAction = 'restore';
-    matteBrushMode = 'hard';
-    showBrushPreview = true;
-    showSolidBrushPreview = true;
-    historyScopeOverride = null;
     restoreStrengthApplied = 0;
     matteStage?.classList.remove('editing');
     matteStage = null;
@@ -1071,17 +1001,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
     if (solidBrushHardBtn) solidBrushHardBtn.disabled = true;
     if (solidBrushSoftBtn) solidBrushSoftBtn.disabled = true;
     if (solidBrushSize) solidBrushSize.disabled = true;
-    for (const button of [solidBrushRestoreBtn, solidBrushDeleteBtn, solidBrushTransparencyBtn, solidPreviewBtn, solidUndoBtn, solidRedoBtn, matteBrushHardBtn, matteBrushSoftBtn]) if (button) button.disabled = true;
-    if (solidTransparency) solidTransparency.disabled = true;
-    if (solidTransparencyControl) solidTransparencyControl.classList.add('hidden');
-    solidBrushRestoreBtn?.classList.add('active'); solidBrushDeleteBtn?.classList.remove('active'); solidBrushTransparencyBtn?.classList.remove('active');
-    matteBrushHardBtn?.classList.add('active'); matteBrushSoftBtn?.classList.remove('active');
-    solidBrushHardBtn?.classList.add('active'); solidBrushSoftBtn?.classList.remove('active');
-    solidPreviewBtn?.classList.add('active');
-    if (solidPreviewBtn) { solidPreviewBtn.textContent = 'Preview: ON'; solidPreviewBtn.setAttribute('aria-pressed','true'); }
-    if (mattePreviewBtn) { mattePreviewBtn.classList.add('active'); mattePreviewBtn.textContent = 'Preview: ON'; mattePreviewBtn.setAttribute('aria-pressed','true'); }
-    if (solidTransparency) solidTransparency.value = '50';
-    if (solidTransparencyValue) solidTransparencyValue.textContent = '50%';
     solidProtectStrength.value = '100';
     solidProtectValue.textContent = '100%';
     matteBrushSize.disabled = true;
@@ -1101,8 +1020,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
   function getActiveSelectionCanvas() {
     if (activeSelectionType === 'restore') return restoreSelectionCanvas;
     if (activeSelectionType === 'background') return backgroundSelectionCanvas;
-    if (activeSelectionType === 'solidDelete') return solidDeleteSelectionCanvas;
-    if (activeSelectionType === 'solidTransparency') return solidTransparencySelectionCanvas;
     if (activeSelectionType === 'solid') return solidSelectionCanvas;
     return matteSelectionCanvas;
   }
@@ -1134,8 +1051,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
   function getSelectionCanvasForType(type) {
     if (type === 'restore') return restoreSelectionCanvas;
     if (type === 'background') return backgroundSelectionCanvas;
-    if (type === 'solidDelete') return solidDeleteSelectionCanvas;
-    if (type === 'solidTransparency') return solidTransparencySelectionCanvas;
     if (type === 'solid') return solidSelectionCanvas;
     return matteSelectionCanvas;
   }
@@ -1147,7 +1062,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
     });
   }
 
-  async function captureSelectionSnapshots(types = ['matte', 'restore', 'background', 'solid', 'solidDelete', 'solidTransparency']) {
+  async function captureSelectionSnapshots(types = ['matte', 'restore', 'background', 'solid']) {
     const snapshots = {};
     for (const type of types) {
       const canvas = getSelectionCanvasForType(type);
@@ -1205,53 +1120,19 @@ select:disabled{opacity:.62;cursor:not-allowed}
     updateSharpenControls();
   }
 
-  function historyScopeForType(type = activeSelectionType) {
-    if (historyScopeOverride) return historyScopeOverride;
-    return String(type || '').startsWith('solid') ? 'solid' : 'matte';
-  }
-
-  function historyEntryMatchesScope(entry, scope) {
-    return !!entry && (entry.scope === scope || entry.scope === 'shared');
-  }
-
-  function historyCanUndo(scope) {
-    return matteHistoryIndex > 0 && historyEntryMatchesScope(matteHistory[matteHistoryIndex - 1], scope);
-  }
-
-  function historyCanRedo(scope) {
-    return matteHistoryIndex < matteHistory.length && historyEntryMatchesScope(matteHistory[matteHistoryIndex], scope);
-  }
-
   function updateMatteHistoryButtons() {
+    if (!matteUndoBtn || !matteRedoBtn) return;
     const ready = !!matteSelectionCanvas && !!baseIsnetBlob;
-    if (matteUndoBtn) {
-      matteUndoBtn.disabled = !ready || isProcessing || matteHistoryBusy || !historyCanUndo('matte');
-      matteUndoBtn.title = historyCanUndo('matte')
-        ? `Undo Alpha Matting · ${matteHistory[matteHistoryIndex - 1]?.label || 'Edit terakhir'}`
-        : 'Tidak ada edit Alpha Matting yang bisa di-Undo pada posisi riwayat ini';
-      matteUndoBtn.setAttribute('aria-label', matteUndoBtn.title);
-    }
-    if (matteRedoBtn) {
-      matteRedoBtn.disabled = !ready || isProcessing || matteHistoryBusy || !historyCanRedo('matte');
-      matteRedoBtn.title = historyCanRedo('matte')
-        ? `Redo Alpha Matting · ${matteHistory[matteHistoryIndex]?.label || 'Edit berikutnya'}`
-        : 'Tidak ada edit Alpha Matting yang bisa di-Redo pada posisi riwayat ini';
-      matteRedoBtn.setAttribute('aria-label', matteRedoBtn.title);
-    }
-    if (solidUndoBtn) {
-      solidUndoBtn.disabled = !ready || isProcessing || matteHistoryBusy || !historyCanUndo('solid');
-      solidUndoBtn.title = historyCanUndo('solid')
-        ? `Undo Solid Subject Protection · ${matteHistory[matteHistoryIndex - 1]?.label || 'Edit terakhir'}`
-        : 'Tidak ada edit Solid Subject Protection yang bisa di-Undo pada posisi riwayat ini';
-      solidUndoBtn.setAttribute('aria-label', solidUndoBtn.title);
-    }
-    if (solidRedoBtn) {
-      solidRedoBtn.disabled = !ready || isProcessing || matteHistoryBusy || !historyCanRedo('solid');
-      solidRedoBtn.title = historyCanRedo('solid')
-        ? `Redo Solid Subject Protection · ${matteHistory[matteHistoryIndex]?.label || 'Edit berikutnya'}`
-        : 'Tidak ada edit Solid Subject Protection yang bisa di-Redo pada posisi riwayat ini';
-      solidRedoBtn.setAttribute('aria-label', solidRedoBtn.title);
-    }
+    matteUndoBtn.disabled = !ready || isProcessing || matteHistoryBusy || matteHistoryIndex <= 0;
+    matteRedoBtn.disabled = !ready || isProcessing || matteHistoryBusy || matteHistoryIndex >= matteHistory.length;
+    matteUndoBtn.title = matteHistoryIndex > 0
+      ? `Undo · ${matteHistory[matteHistoryIndex - 1]?.label || 'Edit terakhir'} (Ctrl+Z)`
+      : 'Tidak ada edit untuk di-Undo (Ctrl+Z)';
+    matteRedoBtn.title = matteHistoryIndex < matteHistory.length
+      ? `Redo · ${matteHistory[matteHistoryIndex]?.label || 'Edit berikutnya'} (Ctrl+Y)`
+      : 'Tidak ada edit untuk di-Redo (Ctrl+Y)';
+    matteUndoBtn.setAttribute('aria-label', matteUndoBtn.title);
+    matteRedoBtn.setAttribute('aria-label', matteRedoBtn.title);
   }
 
   function resetMatteHistory() {
@@ -1262,25 +1143,24 @@ select:disabled{opacity:.62;cursor:not-allowed}
     updateMatteHistoryButtons();
   }
 
-  async function pushMatteHistory(entry, scope = historyScopeForType()) {
+  async function pushMatteHistory(entry) {
     if (!entry) return;
-    // Keep one chronological result history so Undo never overwrites edits made
-    // later by another feature. Each panel can operate only on its own top entry.
-    entry.scope = scope;
+    // A new edit after Undo discards the old Redo branch.
     matteHistory.splice(matteHistoryIndex);
     matteHistory.push(entry);
-    if (matteHistory.length > MAX_MATTE_HISTORY) matteHistory.shift();
+    if (matteHistory.length > MAX_MATTE_HISTORY) {
+      matteHistory.shift();
+    }
     matteHistoryIndex = matteHistory.length;
     updateMatteHistoryButtons();
   }
 
-  async function applyMatteHistory(direction, requestedScope = historyScopeForType()) {
+  async function applyMatteHistory(direction) {
     if (matteHistoryBusy || isProcessing || !matteSelectionCanvas) return;
     const isUndo = direction === 'undo';
     if (isUndo ? matteHistoryIndex <= 0 : matteHistoryIndex >= matteHistory.length) return;
 
     const entry = isUndo ? matteHistory[matteHistoryIndex - 1] : matteHistory[matteHistoryIndex];
-    if (!historyEntryMatchesScope(entry, requestedScope)) return;
     const phase = isUndo ? 'before' : 'after';
     matteHistoryBusy = true;
     updateMatteHistoryButtons();
@@ -1293,14 +1173,9 @@ select:disabled{opacity:.62;cursor:not-allowed}
       if (entry.beforeResult || entry.afterResult) {
         await restoreResultHistoryState(isUndo ? entry.beforeResult : entry.afterResult);
       }
-      if (entry.activeType) {
-        activeSelectionType = entry.activeType;
-        if (String(entry.activeType).startsWith('solid')) {
-          solidBrushAction = entry.activeType === 'solidDelete' ? 'delete' : (entry.activeType === 'solidTransparency' ? 'transparency' : 'restore');
-          updateSolidBrushActionButtons(solidBrushAction);
-        }
-      }
-      redrawMatteOverlayFromSelection();
+      if (entry.activeType) activeSelectionType = entry.activeType;
+      if (matteEditing) redrawMatteOverlayFromSelection();
+      else clearMatteOverlayMarks();
       if (isUndo) matteHistoryIndex--;
       else matteHistoryIndex++;
       updateMatteSelectionUI(true);
@@ -1326,7 +1201,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
         if (before[type] && after) snapshots[type] = { before: before[type], after };
       }
       if (Object.keys(snapshots).length) {
-        await pushMatteHistory({ snapshots, activeType: stroke.type, label: stroke.label }, stroke.scope);
+        await pushMatteHistory({ snapshots, activeType: stroke.type, label: stroke.label });
       }
     } catch (error) {
       console.warn('Undo snapshot untuk sapuan kuas gagal dibuat:', error);
@@ -1339,58 +1214,58 @@ select:disabled{opacity:.62;cursor:not-allowed}
     const types = type === 'restore' || type === 'background' ? ['restore', 'background'] : [type];
     const beforePromise = Promise.all(types.map(async maskType => [maskType, await canvasToPngBlob(getSelectionCanvasForType(maskType))]))
       .then(entries => Object.fromEntries(entries));
-    const labels = { matte: 'Sapuan matting', restore: 'Pulihkan objek', background: 'Hapus background', solid: 'Brush proteksi area solid', solidDelete: 'Delete alpha solid', solidTransparency: 'Brush transparansi solid' };
-    currentBrushHistory = { type, types, scope: historyScopeForType(type), label: labels[type] || 'Sapuan kuas', beforePromise };
+    const labels = { matte: 'Sapuan matting', restore: 'Pulihkan objek', background: 'Hapus background', solid: 'Brush proteksi area solid' };
+    currentBrushHistory = { type, types, label: labels[type] || 'Sapuan kuas', beforePromise };
   }
 
-  function getBrushModeForActiveFeature() {
-    return String(activeSelectionType).startsWith('solid') ? solidBrushMode : matteBrushMode;
-  }
-
-  function brushOverlayColor(selectionType) {
-    if (selectionType === 'solidDelete') return '255,105,130';
-    if (selectionType === 'solidTransparency') return '160,130,255';
-    if (selectionType === 'solid') return '70,205,235';
-    if (selectionType === 'restore') return '63,220,145';
-    if (selectionType === 'background') return '255,105,130';
-    return '151,112,255';
-  }
-
-  function drawMatteBrush(ctx, x, y, radius, erase, isOverlay, selectionType = 'matte', brushMode = 'soft') {
+  function drawMatteBrush(ctx, x, y, radius, erase, isOverlay, selectionType = 'matte') {
     ctx.save();
     ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
-    const color = isOverlay ? brushOverlayColor(selectionType) : '255,255,255';
-    if (brushMode === 'hard') {
-      ctx.fillStyle = `rgba(${color},${isOverlay ? 0.62 : 1})`;
+    if (!isOverlay && selectionType === 'solid' && solidBrushMode === 'hard') {
+      ctx.fillStyle = 'rgba(255,255,255,1)';
       ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      return;
+      ctx.restore(); return;
     }
     const gradient = ctx.createRadialGradient(x, y, Math.max(1, radius * 0.25), x, y, radius);
-    if (isOverlay) {
-      gradient.addColorStop(0, `rgba(${color},0.62)`);
-      gradient.addColorStop(0.72, `rgba(${color},0.42)`);
-      gradient.addColorStop(1, `rgba(${color},0)`);
+    if (isOverlay && selectionType === 'solid') {
+      gradient.addColorStop(0, 'rgba(70,205,235,0.66)');
+      gradient.addColorStop(0.72, 'rgba(70,205,235,0.43)');
+      gradient.addColorStop(1, 'rgba(70,205,235,0)');
+    } else if (isOverlay && selectionType === 'restore') {
+      gradient.addColorStop(0, 'rgba(63,220,145,0.62)');
+      gradient.addColorStop(0.72, 'rgba(63,220,145,0.42)');
+      gradient.addColorStop(1, 'rgba(63,220,145,0)');
+    } else if (isOverlay && selectionType === 'background') {
+      gradient.addColorStop(0, 'rgba(255,105,130,0.62)');
+      gradient.addColorStop(0.72, 'rgba(255,105,130,0.42)');
+      gradient.addColorStop(1, 'rgba(255,105,130,0)');
+    } else if (isOverlay) {
+      gradient.addColorStop(0, 'rgba(151,112,255,0.62)');
+      gradient.addColorStop(0.72, 'rgba(151,112,255,0.42)');
+      gradient.addColorStop(1, 'rgba(151,112,255,0)');
     } else {
       gradient.addColorStop(0, 'rgba(255,255,255,1)');
       gradient.addColorStop(0.72, 'rgba(255,255,255,0.9)');
       gradient.addColorStop(1, 'rgba(255,255,255,0)');
     }
     ctx.fillStyle = gradient;
-    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
   function drawMatteStroke(point) {
     const activeMask = getActiveSelectionCanvas();
     if (!activeMask || !matteOverlayCanvas) return;
-    const radius = Number(String(activeSelectionType).startsWith('solid') ? solidBrushSize.value : matteBrushSize.value) / 2;
-    const brushMode = getBrushModeForActiveFeature();
+    const radius = Number(matteBrushSize.value) / 2;
     const isErase = matteTool === 'erase';
     const oppositeMask = activeSelectionType === 'restore' ? backgroundSelectionCanvas
       : (activeSelectionType === 'background' ? restoreSelectionCanvas : null);
     const targets = [
       { canvas: activeMask, overlay: false, erase: isErase },
+      // Restore and Background Brush share one logical selection map: painting
+      // either tool replaces the other tool's mark only beneath this stroke.
       ...(oppositeMask && !isErase ? [{ canvas: oppositeMask, overlay: false, erase: true }] : []),
       { canvas: matteOverlayCanvas, overlay: true, erase: isErase },
     ];
@@ -1403,10 +1278,10 @@ select:disabled{opacity:.62;cursor:not-allowed}
         const steps = Math.max(1, Math.ceil(distance / Math.max(2, radius * 0.22)));
         for (let i = 1; i <= steps; i++) {
           const t = i / steps;
-          drawMatteBrush(ctx, matteLastPoint.x + dx * t, matteLastPoint.y + dy * t, radius, target.erase, target.overlay, activeSelectionType, brushMode);
+          drawMatteBrush(ctx, matteLastPoint.x + dx * t, matteLastPoint.y + dy * t, radius, target.erase, target.overlay, activeSelectionType);
         }
       } else {
-        drawMatteBrush(ctx, point.x, point.y, radius, target.erase, target.overlay, activeSelectionType, brushMode);
+        drawMatteBrush(ctx, point.x, point.y, radius, target.erase, target.overlay, activeSelectionType);
       }
     }
     matteLastPoint = point;
@@ -1432,17 +1307,15 @@ select:disabled{opacity:.62;cursor:not-allowed}
     restoreSelectionCanvas = document.createElement('canvas');
     backgroundSelectionCanvas = document.createElement('canvas');
     solidSelectionCanvas = document.createElement('canvas');
-    solidDeleteSelectionCanvas = document.createElement('canvas');
-    solidTransparencySelectionCanvas = document.createElement('canvas');
     backgroundStrengthApplied = 0;
     matteOverlayCanvas = document.createElement('canvas');
-    for (const canvas of [matteSelectionCanvas, restoreSelectionCanvas, backgroundSelectionCanvas, solidSelectionCanvas, solidDeleteSelectionCanvas, solidTransparencySelectionCanvas, matteOverlayCanvas]) {
+    for (const canvas of [matteSelectionCanvas, restoreSelectionCanvas, backgroundSelectionCanvas, solidSelectionCanvas, matteOverlayCanvas]) {
       canvas.width = imageWidth;
       canvas.height = imageHeight;
     }
     matteOverlayCanvas.setAttribute('aria-label', 'Sapuan seleksi alpha matting');
     matteStage.appendChild(matteOverlayCanvas);
-    redrawMatteOverlayFromSelection();
+    matteOverlayCanvas.style.opacity = showBrushPreview ? '1' : '0';
     matteEditBtn.disabled = false;
     mattePaintBtn.disabled = false;
     matteEraseBtn.disabled = false;
@@ -1453,9 +1326,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
     if (solidBrushHardBtn) solidBrushHardBtn.disabled = false;
     if (solidBrushSoftBtn) solidBrushSoftBtn.disabled = false;
     if (solidBrushSize) solidBrushSize.disabled = false;
-    for (const button of [solidBrushRestoreBtn, solidBrushDeleteBtn, solidBrushTransparencyBtn, solidPreviewBtn, matteBrushHardBtn, matteBrushSoftBtn]) if (button) button.disabled = false;
-    if (solidTransparency) solidTransparency.disabled = solidBrushAction !== 'transparency';
-    if (solidTransparencyControl) solidTransparencyControl.classList.toggle('hidden', solidBrushAction !== 'transparency');
     solidProtectStrength.disabled = false;
     matteBrushSize.disabled = false;
     matteStrengthValue.textContent = `${matteStrength.value}%`;
@@ -1463,16 +1333,19 @@ select:disabled{opacity:.62;cursor:not-allowed}
     matteEraseBtn.classList.remove('active');
     matteRestoreBtn.classList.remove('active');
     matteBgRemoveBtn.classList.remove('active');
-    matteHelp.textContent = 'Preview dan Undo/Redo Alpha terpisah dari panel Solid. Solid/Soft mengatur tepi kuas; Delete brush menghapus tanda seleksi. Riwayat Undo mengikuti urutan edit agar perubahan panel lain tidak tertimpa.';
+    matteHelp.textContent = 'Pilih brush lalu sapukan pada gambar. Setiap sapuan langsung diproses otomatis tanpa tombol Terapkan. Ungu: matting · hijau: pulihkan objek · merah: hapus background. Brush hijau dan merah saling menimpa pada area yang sama.';
     updateMatteSelectionUI(true);
     matteOverlayCanvas.addEventListener('pointerdown', (event) => {
       if (!matteEditing || isProcessing) return;
       event.preventDefault();
       matteOverlayCanvas.setPointerCapture(event.pointerId);
-      // Keep the other feature's preview visible, but always show the current
-      // live stroke even when this feature's persistent Preview is OFF.
-      redrawMatteOverlayFromSelection();
-      if (!isFeaturePreviewEnabled(activeSelectionType)) matteOverlayCanvas.style.opacity = '1';
+      // With Preview OFF, clear only the visual overlay (never the saved masks),
+      // then show the live stroke until its automatic processing has finished.
+      if (!showBrushPreview) {
+        const overlayCtx = matteOverlayCanvas.getContext('2d');
+        overlayCtx.clearRect(0, 0, matteOverlayCanvas.width, matteOverlayCanvas.height);
+        matteOverlayCanvas.style.opacity = '1';
+      }
       mattePointerDown = true;
       matteLastPoint = null;
       captureBrushHistoryStart();
@@ -1499,17 +1372,18 @@ select:disabled{opacity:.62;cursor:not-allowed}
       matteLastPoint = null;
       if (hadStroke) {
         await finishBrushHistory();
-        // Keep the in-progress stroke visible until auto-processing finishes.
-        if (isFeaturePreviewEnabled(activeSelectionType)) redrawMatteOverlayFromSelection();
+        // Keep the in-progress colored stroke visible through the processing step
+        // when persistent preview is OFF. The processing function hides it on completion.
+        if (showBrushPreview) redrawMatteOverlayFromSelection();
         matteSelectedPixels = countSelectedPixels();
         updateMatteSelectionUI(false);
         if (matteSelectedPixels && !isProcessing) {
           if (activeSelectionType === 'restore') await applyRestoreSubject(undefined, true);
           else if (activeSelectionType === 'background') await applyBackgroundBrush(true);
-          else if (String(activeSelectionType).startsWith('solid')) await applySolidBrushProtection(true);
+          else if (activeSelectionType === 'solid') await applySolidBrushProtection(true);
           else await applySelectiveMatting(true);
         } else {
-          redrawMatteOverlayFromSelection();
+          if (!showBrushPreview) redrawMatteOverlayFromSelection();
           updateMatteSelectionUI(true);
         }
       } else {
@@ -1529,56 +1403,37 @@ select:disabled{opacity:.62;cursor:not-allowed}
 
   // Rebuild the purple selection visualization from the retained mask when the
   // user re-enters edit mode. The mask itself stays available after Apply.
-  function isFeaturePreviewEnabled(selectionType) {
-    return String(selectionType || '').startsWith('solid') ? showSolidBrushPreview : showBrushPreview;
-  }
-
   function redrawMatteOverlayFromSelection() {
     if (!matteOverlayCanvas) return;
     const width = matteOverlayCanvas.width, height = matteOverlayCanvas.height;
     const visual = new ImageData(width, height);
-    const readMask = canvas => canvas?.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
-    const matteData = showBrushPreview ? readMask(matteSelectionCanvas) : null;
-    const restoreData = showBrushPreview ? readMask(restoreSelectionCanvas) : null;
-    const backgroundData = showBrushPreview ? readMask(backgroundSelectionCanvas) : null;
-    const solidData = showSolidBrushPreview ? readMask(solidSelectionCanvas) : null;
-    const solidDeleteData = showSolidBrushPreview ? readMask(solidDeleteSelectionCanvas) : null;
-    const solidTransparencyData = showSolidBrushPreview ? readMask(solidTransparencySelectionCanvas) : null;
+    const matteData = matteSelectionCanvas?.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
+    const restoreData = restoreSelectionCanvas?.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
+    const backgroundData = backgroundSelectionCanvas?.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
+    const solidData = solidSelectionCanvas?.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
     for (let i = 0; i < visual.data.length; i += 4) {
       let r = 0, g = 0, b = 0, a = 0;
       if (matteData?.[i + 3] > 0) { r = 151; g = 112; b = 255; a = matteData[i + 3]; }
       if (restoreData?.[i + 3] > 0) { r = 63; g = 220; b = 145; a = restoreData[i + 3]; }
-      if (backgroundData?.[i + 3] > 0) { r = 255; g = 105; b = 130; a = backgroundData[i + 3]; }
       if (solidData?.[i + 3] > 0) { r = 70; g = 205; b = 235; a = solidData[i + 3]; }
-      if (solidDeleteData?.[i + 3] > 0) { r = 255; g = 105; b = 130; a = solidDeleteData[i + 3]; }
-      if (solidTransparencyData?.[i + 3] > 0) { r = 160; g = 130; b = 255; a = solidTransparencyData[i + 3]; }
+      if (backgroundData?.[i + 3] > 0) { r = 255; g = 105; b = 130; a = backgroundData[i + 3]; }
       visual.data[i] = r; visual.data[i + 1] = g; visual.data[i + 2] = b;
       visual.data[i + 3] = Math.round(a * 0.55);
     }
     const ctx = matteOverlayCanvas.getContext('2d');
     ctx.clearRect(0, 0, width, height);
     ctx.putImageData(visual, 0, 0);
-    matteOverlayCanvas.style.opacity = (showBrushPreview || showSolidBrushPreview) ? '1' : '0';
-  }
-
-  function updatePreviewButton(button, isOn, scopeLabel) {
-    if (!button) return;
-    button.classList.toggle('active', isOn);
-    button.textContent = isOn ? 'Preview: ON' : 'Preview: OFF';
-    button.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-    button.title = `Tampilkan/sembunyikan preview ${scopeLabel}`;
+    matteOverlayCanvas.style.opacity = showBrushPreview ? '1' : '0';
   }
 
   function toggleBrushPreview() {
     showBrushPreview = !showBrushPreview;
-    updatePreviewButton(mattePreviewBtn, showBrushPreview, 'Selective Alpha Matting');
-    redrawMatteOverlayFromSelection();
-  }
-
-  function toggleSolidBrushPreview() {
-    showSolidBrushPreview = !showSolidBrushPreview;
-    updatePreviewButton(solidPreviewBtn, showSolidBrushPreview, 'Solid Subject Protection');
-    redrawMatteOverlayFromSelection();
+    if (matteOverlayCanvas) matteOverlayCanvas.style.opacity = showBrushPreview ? '1' : '0';
+    if (mattePreviewBtn) {
+      mattePreviewBtn.classList.toggle('active', showBrushPreview);
+      mattePreviewBtn.textContent = showBrushPreview ? 'Preview: ON' : 'Preview: OFF';
+      mattePreviewBtn.setAttribute('aria-pressed', showBrushPreview ? 'true' : 'false');
+    }
   }
 
   function updateMatteToolButtons(activeKey = null) {
@@ -1587,17 +1442,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
     matteRestoreBtn.classList.toggle('active', activeKey === 'restore');
     matteBgRemoveBtn.classList.toggle('active', activeKey === 'background');
     if (solidBrushBtn) solidBrushBtn.classList.toggle('active', activeKey === 'solid');
-  }
-
-  function updateSolidBrushActionButtons(action = solidBrushAction) {
-    const buttons = { restore: solidBrushRestoreBtn, delete: solidBrushDeleteBtn, transparency: solidBrushTransparencyBtn };
-    for (const [key, button] of Object.entries(buttons)) {
-      if (!button) continue;
-      button.classList.toggle('active', key === action);
-      button.setAttribute('aria-pressed', key === action ? 'true' : 'false');
-    }
-    if (solidTransparencyControl) solidTransparencyControl.classList.toggle('hidden', action !== 'transparency');
-    if (solidTransparency) solidTransparency.disabled = !baseIsnetBlob || isProcessing || action !== 'transparency';
   }
 
   function setMatteEditing(enabled) {
@@ -1614,20 +1458,17 @@ select:disabled{opacity:.62;cursor:not-allowed}
       mattePointerDown = false;
       matteLastPoint = null;
     }
-    if (!enabled) {
-      matteHelp.textContent = `Mode normal aktif. Drag untuk menggeser gambar. Seleksi tersimpan; pilih alat untuk melanjutkan.`;
-    } else if (activeSelectionType === 'restore') {
-      matteHelp.textContent = 'Pulihkan objek aktif: sapukan untuk mengambil kembali piksel dari foto original. Preview dan riwayat panel Alpha berlaku terpisah dari Solid Subject Protection.';
-    } else if (activeSelectionType === 'background') {
-      matteHelp.textContent = 'Background Brush aktif: sapukan pada bagian background yang masih ikut terambil. Area hijau dan merah saling menimpa hanya pada sapuan yang bersinggungan.';
-    } else if (String(activeSelectionType).startsWith('solid')) {
-      const actionLabel = solidBrushAction === 'delete' ? 'menghapus alpha' : (solidBrushAction === 'transparency' ? `mengatur transparansi ke ${solidTransparency.value}%` : 'memulihkan opacity dari foto original');
-      matteHelp.textContent = `Solid Subject Protection aktif: brush ${solidBrushMode === 'hard' ? 'Solid' : 'Soft'} untuk ${actionLabel}. Undo/Redo dan Preview memakai kontrol khusus panel Solid.`;
-    } else if (matteTool === 'erase') {
-      matteHelp.textContent = 'Delete brush aktif: sapukan untuk menghapus tanda seleksi pada alat Alpha yang sedang dipilih. Hasil gambar yang sudah diproses tidak terhapus.';
-    } else {
-      matteHelp.textContent = `Alpha Matting aktif dengan brush ${matteBrushMode === 'hard' ? 'Solid' : 'Soft'}. Sapukan pada rambut/bulu yang ingin diperhalus.`;
-    }
+    matteHelp.textContent = enabled
+      ? (activeSelectionType === 'restore'
+        ? 'Mode pulihkan objek aktif: sapukan pada bagian subjek yang terhapus/tembus untuk mengambil kembali piksel dari foto original. Klik ikon hijau lagi untuk mode normal.'
+        : (activeSelectionType === 'background'
+          ? 'Mode hapus background aktif: sapukan pada benda latar yang masih ikut terambil. Klik ikon merah lagi untuk mode normal.'
+          : (activeSelectionType === 'solid'
+            ? `Mode brush area solid aktif: sapukan untuk mengembalikan opacity. Mode ${solidBrushMode === 'hard' ? 'Solid' : 'Soft'}; warna cyan menunjukkan area yang dilindungi.`
+            : (matteTool === 'erase'
+            ? 'Mode penghapus aktif: sapukan untuk menghapus tanda seleksi pada alat yang sedang dipilih. Klik ikon penghapus lagi untuk mode normal.'
+            : 'Mode alpha matting aktif: sapukan pada rambut/bulu yang ingin diperhalus. Klik ikon kuas ungu lagi untuk mode normal.'))))
+      : `Mode normal aktif. Drag untuk menggeser gambar. Seleksi tersimpan; klik ikon alat untuk melanjutkan. Intensitas ${matteStrength.value}%.`;
   }
 
   function toggleMatteTool(toolKey) {
@@ -1661,7 +1502,8 @@ select:disabled{opacity:.62;cursor:not-allowed}
       matteTool = 'restore';
       document.getElementById('matteStrengthLabel').textContent = 'Intensitas pulihkan';
     } else if (toolKey === 'solid') {
-      activeSelectionType = solidBrushAction === 'delete' ? 'solidDelete' : (solidBrushAction === 'transparency' ? 'solidTransparency' : 'solid');
+      activeSelectionType = 'solid';
+      lastBrushSelectionType = 'solid';
       matteTool = 'paint';
       document.getElementById('matteStrengthLabel').textContent = 'Intensitas matting';
     } else if (toolKey === 'background') {
@@ -1673,7 +1515,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
 
     activeMatteToolKey = toolKey;
     const matteIntensityControl = document.querySelector('.matte-range-control.strength');
-    if (matteIntensityControl) matteIntensityControl.style.display = String(activeSelectionType).startsWith('solid') ? 'none' : '';
+    if (matteIntensityControl) matteIntensityControl.style.display = activeSelectionType === 'solid' ? 'none' : '';
     updateMatteToolButtons(toolKey);
     setMatteEditing(true);
     updateMatteSelectionUI(true);
@@ -1965,7 +1807,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
         beforeResult: historyBefore,
         afterResult: captureResultHistoryState(),
         label: statusLabel || 'Enhancement',
-      }, 'matte');
+      });
     } catch (error) {
       logError('Gagal menerapkan enhancement', error);
     } finally {
@@ -2194,126 +2036,93 @@ select:disabled{opacity:.62;cursor:not-allowed}
   }
 
   async function applySolidBrushProtection(keepToolActive = false) {
-    const solidType = String(activeSelectionType).startsWith('solid') ? activeSelectionType : 'solid';
-    const selectedMask = getSelectionCanvasForType(solidType);
-    if (!currentFile || !baseIsnetBlob || !selectedMask || !matteSelectedPixels || isProcessing) return;
+    if (!currentFile || !baseIsnetBlob || !solidSelectionCanvas || !matteSelectedPixels || isProcessing) return;
     const strength = Math.max(0, Math.min(100, Number(solidProtectStrength.value))) / 100;
-    const action = solidType === 'solidDelete' ? 'delete' : (solidType === 'solidTransparency' ? 'transparency' : solidBrushAction);
-    if (action !== 'transparency' && strength <= 0) {
-      redrawMatteOverlayFromSelection();
-      setStatus('Naikkan intensitas perlindungan di atas 0%.', true);
-      return;
-    }
+    if (strength <= 0) { if (!showBrushPreview) redrawMatteOverlayFromSelection(); setStatus('Naikkan intensitas perlindungan di atas 0%.', true); return; }
     const historyBefore = captureResultHistoryState();
     setBusy(true);
-    setProgress(12, action === 'delete' ? 'Menghapus alpha pada area pilihan…' : action === 'transparency' ? 'Mengatur transparansi area pilihan…' : 'Melindungi area solid pilihan…');
-    setStatus(action === 'delete' ? 'Menghapus area pilihan dari hasil PNG…' : action === 'transparency' ? `Mengatur transparansi area ke ${solidTransparency.value}%…` : 'Mengembalikan opacity area solid dari foto original…');
+    setProgress(12, 'Melindungi area solid pilihan…');
+    setStatus('Mengembalikan opacity area solid dari foto original…');
     try {
       const currentBase = mattingResultBlob || baseIsnetBlob;
       const baseData = await blobToImageData(currentBase);
-      let source = null;
-      if (action === 'restore') {
-        const sourceBitmap = await createImageBitmap(currentFile);
-        const sourceCanvas = document.createElement('canvas');
-        sourceCanvas.width = baseData.width; sourceCanvas.height = baseData.height;
-        const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
-        sourceCtx.drawImage(sourceBitmap, 0, 0, sourceCanvas.width, sourceCanvas.height);
-        sourceBitmap.close?.();
-        source = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height).data;
-      }
+      const sourceBitmap = await createImageBitmap(currentFile);
+      const sourceCanvas = document.createElement('canvas');
+      sourceCanvas.width = baseData.width; sourceCanvas.height = baseData.height;
+      const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+      sourceCtx.drawImage(sourceBitmap, 0, 0, sourceCanvas.width, sourceCanvas.height);
+      sourceBitmap.close?.();
+      const source = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height).data;
       const maskCanvas = document.createElement('canvas');
       maskCanvas.width = baseData.width; maskCanvas.height = baseData.height;
       const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
-      if (solidBrushMode === 'soft') maskCtx.filter = 'blur(1.1px)';
-      maskCtx.drawImage(selectedMask, 0, 0);
-      maskCtx.filter = 'none';
+      if (solidBrushMode === 'soft') { maskCtx.filter = 'blur(1.4px)'; }
+      maskCtx.drawImage(solidSelectionCanvas, 0, 0); maskCtx.filter = 'none';
       const mask = maskCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height).data;
       const out = new ImageData(baseData.width, baseData.height);
-      const transparencyTargetAlpha = Math.round(255 * (1 - Number(solidTransparency.value) / 100));
       for (let i = 0; i < out.data.length; i += 4) {
-        const maskWeight = mask[i + 3] / 255;
-        out.data[i] = baseData.data[i];
-        out.data[i + 1] = baseData.data[i + 1];
-        out.data[i + 2] = baseData.data[i + 2];
-        if (action === 'restore') {
-          const weight = maskWeight * strength;
-          out.data[i] = Math.round(baseData.data[i] * (1 - weight) + source[i] * weight);
-          out.data[i + 1] = Math.round(baseData.data[i + 1] * (1 - weight) + source[i + 1] * weight);
-          out.data[i + 2] = Math.round(baseData.data[i + 2] * (1 - weight) + source[i + 2] * weight);
-          out.data[i + 3] = Math.max(baseData.data[i + 3], Math.round(mask[i + 3] * strength));
-        } else if (action === 'delete') {
-          const deleteWeight = maskWeight * strength;
-          out.data[i + 3] = Math.round(baseData.data[i + 3] * (1 - deleteWeight));
-        } else {
-          out.data[i + 3] = Math.round(baseData.data[i + 3] * (1 - maskWeight) + transparencyTargetAlpha * maskWeight);
-        }
+        const weight = (mask[i + 3] / 255) * strength;
+        out.data[i] = Math.round(baseData.data[i] * (1 - weight) + source[i] * weight);
+        out.data[i + 1] = Math.round(baseData.data[i + 1] * (1 - weight) + source[i + 1] * weight);
+        out.data[i + 2] = Math.round(baseData.data[i + 2] * (1 - weight) + source[i + 2] * weight);
+        out.data[i + 3] = Math.max(baseData.data[i + 3], Math.round(mask[i + 3] * strength));
       }
       const canvas = document.createElement('canvas'); canvas.width = out.width; canvas.height = out.height;
       canvas.getContext('2d').putImageData(out, 0, 0);
-      const finalBlob = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal membuat hasil brush alpha solid.')), 'image/png'));
+      const finalBlob = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal membuat hasil proteksi solid.')), 'image/png'));
       mattingResultBlob = finalBlob; resultBlob = finalBlob;
       isSharpenApplied = false; appliedSharpenStrength = null;
       isEdgeSharpenApplied = false; appliedEdgeSharpenStrength = null;
       isFringeCleanupApplied = false; appliedFringeCleanupStrength = null;
-      updateAfterPreview(finalBlob, 'Hasil brush alpha solid');
+      updateAfterPreview(finalBlob, 'Hasil brush proteksi area solid');
       redrawMatteOverlayFromSelection();
       updateSharpenControls();
       downloadBtn.classList.remove('hidden'); downloadBtn.disabled = false;
       const dims = `${out.width.toLocaleString('id-ID')} × ${out.height.toLocaleString('id-ID')} px`;
       afterResolution.textContent = dims; resultInfo.textContent = dims; sizeInfo.textContent = formatBytes(finalBlob.size);
-      setProgress(100, 'Brush alpha solid selesai');
-      const modeLabel = action === 'delete' ? 'Delete alpha' : (action === 'transparency' ? `Transparansi ${solidTransparency.value}%` : 'Pulihkan opacity');
-      setStatus(`${modeLabel} diterapkan dengan brush ${solidBrushMode === 'hard' ? 'Solid' : 'Soft'}.`);
-      matteHelp.textContent = keepToolActive ? `${modeLabel} diterapkan. Brush tetap aktif untuk sapuan berikutnya.` : `${modeLabel} selesai. Hasil alpha tersimpan.`;
-      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: `Solid Subject Protection · ${modeLabel}` }, 'solid');
+      setProgress(100, 'Proteksi area solid selesai');
+      setStatus(`Brush proteksi solid diterapkan ${Math.round(strength * 100)}% (${solidBrushMode === 'hard' ? 'Solid' : 'Soft'}).`);
+      matteHelp.textContent = keepToolActive ? 'Proteksi area solid diterapkan. Brush tetap aktif untuk sapuan berikutnya.' : 'Proteksi area solid selesai. Hasil alpha tersimpan.';
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Brush proteksi area solid' });
       if (!keepToolActive) deactivateMatteTool();
     } catch (error) {
-      logError('Gagal menerapkan brush alpha solid', error);
+      logError('Gagal menerapkan brush proteksi area solid', error);
     } finally {
-      setBusy(false); redrawMatteOverlayFromSelection(); updateMatteSelectionUI(true); updateSharpenControls();
+      setBusy(false); if (!showBrushPreview) redrawMatteOverlayFromSelection(); updateMatteSelectionUI(true); updateSharpenControls();
     }
   }
 
   async function applyAutomaticSolidProtection() {
-    if (!baseIsnetBlob || !solidSelectionCanvas || isProcessing) return;
+    if (!baseIsnetBlob || !restoreSelectionCanvas || isProcessing) return;
     const previousSelectionType = activeSelectionType;
-    const previousAction = solidBrushAction;
     setStatus('Menganalisis area inti subjek utama…');
     setProgress(8, 'Mencari area solid subjek…');
     try {
-      const beforeSolidMask = await canvasToPngBlob(solidSelectionCanvas);
+      const beforeRestoreMask = await canvasToPngBlob(restoreSelectionCanvas);
       const baseData = await blobToImageData(baseIsnetBlob);
       const coreMaskCanvas = await buildSolidSubjectCoreMask(baseIsnetBlob, baseData.width, baseData.height);
-      const solidCtx = solidSelectionCanvas.getContext('2d');
-      solidCtx.save();
-      solidCtx.globalCompositeOperation = 'source-over';
-      solidCtx.globalAlpha = 1;
-      solidCtx.drawImage(coreMaskCanvas, 0, 0);
-      solidCtx.restore();
-      solidBrushAction = 'restore';
-      updateSolidBrushActionButtons('restore');
-      activeSelectionType = 'solid';
+      const restoreCtx = restoreSelectionCanvas.getContext('2d');
+      restoreCtx.save();
+      restoreCtx.globalCompositeOperation = 'source-over';
+      restoreCtx.globalAlpha = 1;
+      restoreCtx.drawImage(coreMaskCanvas, 0, 0);
+      restoreCtx.restore();
+      activeSelectionType = 'restore';
       matteSelectedPixels = countSelectedPixels();
-      const afterSolidMask = await canvasToPngBlob(solidSelectionCanvas);
+      const afterRestoreMask = await canvasToPngBlob(restoreSelectionCanvas);
       await pushMatteHistory({
-        snapshots: { solid: { before: beforeSolidMask, after: afterSolidMask } },
-        activeType: 'solid',
+        snapshots: { restore: { before: beforeRestoreMask, after: afterRestoreMask } },
+        activeType: 'restore',
         label: 'Solid Subject Protection mask',
-      }, 'solid');
+      });
       matteSelectedPixels = countSelectedPixels();
       updateMatteSelectionUI(false);
-      await applySolidBrushProtection(false);
-      solidBrushAction = previousAction;
-      updateSolidBrushActionButtons(previousAction);
+      await applyRestoreSubject(Number(solidProtectStrength.value), false);
       activeSelectionType = previousSelectionType;
       matteSelectedPixels = countSelectedPixels();
       updateMatteSelectionUI(true);
-      redrawMatteOverlayFromSelection();
-      setStatus(`Solid Subject Protection diterapkan ${solidProtectStrength.value}% pada area inti foreground terbesar. Kontrol Alpha Matting tetap terpisah.`);
+      setStatus(`Solid Subject Protection diterapkan ${solidProtectStrength.value}% pada area inti foreground terbesar. Pengaturan Alpha Matting tidak diubah.`);
     } catch (error) {
-      solidBrushAction = previousAction;
-      updateSolidBrushActionButtons(previousAction);
-      activeSelectionType = previousSelectionType;
       logError('Solid Subject Protection gagal', error);
     }
   }
@@ -2381,7 +2190,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       sizeInfo.textContent = formatBytes(finalBlob.size);
       setProgress(100, 'Area objek berhasil dipulihkan');
       setStatus('Pulihkan objek terhapus diterapkan: area pilihan dikembalikan dari foto original dan dipertahankan saat matting berikutnya.');
-      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Pulihkan objek terhapus' }, 'matte');
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Pulihkan objek terhapus' });
     } catch (error) {
       logError('Gagal memulihkan area objek', error);
     } finally {
@@ -2442,7 +2251,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       setProgress(100, 'Area background dihapus');
       setStatus(`Background Brush diterapkan ${Math.round(strength * 100)}% pada area yang dipilih.`);
       matteHelp.textContent = keepToolActive ? 'Background Brush otomatis diterapkan. Brush tetap aktif untuk sapuan berikutnya.' : 'Bekas sapuan merah langsung hilang; hasil penghapusan tetap tersimpan.';
-      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Background Brush' }, 'matte');
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Background Brush' });
     } catch (error) {
       logError('Gagal menerapkan Background Brush', error);
     } finally {
@@ -2546,7 +2355,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       sizeInfo.textContent = formatBytes(finalBlob.size);
       setProgress(100, 'Matting area terpilih selesai');
       setStatus(`Alpha matting ${Math.round(intensity * 100)}% otomatis diterapkan pada area sapuan.`);
-      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Selective Alpha Matting' }, 'matte');
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Selective Alpha Matting' });
     } catch (error) {
       logError('Gagal menerapkan alpha matting selektif', error);
     } finally {
@@ -2558,8 +2367,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
   }
 
 
-  // Two independent vertical columns prevent an expanded card on one side
-  // from increasing the row height and pushing cards on the other side down.
+  // Convert the feature panels into compact, independently collapsible cards in a two-column grid.
   (function buildFeatureAccordions() {
     const matte = document.getElementById('mattePanel');
     const solid = document.getElementById('solidProtectPanel');
@@ -2569,26 +2377,25 @@ select:disabled{opacity:.62;cursor:not-allowed}
     if (!matte || !solid || !sharpen || !edge || !fringe || !matte.parentNode) return;
     const parent = matte.parentNode;
     const grid = document.createElement('div'); grid.className = 'feature-accordion-grid';
-    const leftColumn = document.createElement('div'); leftColumn.className = 'feature-accordion-column';
-    const rightColumn = document.createElement('div'); rightColumn.className = 'feature-accordion-column';
-    grid.append(leftColumn, rightColumn);
     parent.insertBefore(grid, matte);
     const specs = [
-      [matte, 'Selective Alpha Matting', 'Pulihkan objek, hapus background, dan perhalus alpha', 'matte-feature', leftColumn],
-      [solid, 'Solid Subject Protection', 'Lindungi opacity area inti secara otomatis atau manual', 'solid-feature', rightColumn],
-      [sharpen, 'Detail Sharpening', 'Tingkatkan ketajaman detail RGB', 'sharpen-feature', leftColumn],
-      [edge, 'Edge Sharpening', 'Pertegas transisi alpha di tepi objek', 'edge-feature', rightColumn],
-      [fringe, 'Bersihkan halo warna', 'Kurangi sisa warna background di pinggiran objek', 'fringe-feature', leftColumn]
+      [matte, 'Selective Alpha Matting', 'Pulihkan objek, hapus background, dan perhalus alpha', 'matte-feature'],
+      [solid, 'Solid Subject Protection', 'Lindungi opacity area inti secara otomatis atau manual', 'solid-feature'],
+      [sharpen, 'Detail Sharpening', 'Tingkatkan ketajaman detail RGB', 'sharpen-feature'],
+      [edge, 'Edge Sharpening', 'Pertegas transisi alpha di tepi objek', 'edge-feature'],
+      [fringe, 'Bersihkan halo warna', 'Kurangi sisa warna background di pinggiran objek', 'fringe-feature']
     ];
-    for (const [panel, title, subtitle, cls, column] of specs) {
+    for (const [panel, title, subtitle, cls] of specs) {
       const details = document.createElement('details'); details.className = `feature-accordion ${cls}`;
       const summary = document.createElement('summary');
       const copy = document.createElement('span'); copy.innerHTML = `<strong>${title}</strong><small>${subtitle}</small>`;
       const arrow = document.createElement('span'); arrow.className = 'feature-chevron'; arrow.textContent = '⌄'; arrow.setAttribute('aria-hidden','true');
       summary.append(copy, arrow);
-      column.appendChild(details); details.append(summary, panel);
+      grid.appendChild(details); details.append(summary, panel);
+      // Keep the first two core tools expanded initially; the rest stay compact.
       details.open = false;
       if (panel === fringe) {
+        // Fringe cleanup already has its own details/summary; unwrap its inner controls into the outer card.
         const innerSummary = panel.querySelector(':scope > summary');
         if (innerSummary) innerSummary.remove();
         const innerContents = Array.from(panel.children);
@@ -2780,36 +2587,16 @@ select:disabled{opacity:.62;cursor:not-allowed}
   });
   mattePaintBtn.addEventListener('click', () => toggleMatteTool('paint'));
   matteEraseBtn.addEventListener('click', () => toggleMatteTool('erase'));
-  matteUndoBtn.addEventListener('click', () => applyMatteHistory('undo', 'matte'));
-  matteRedoBtn.addEventListener('click', () => applyMatteHistory('redo', 'matte'));
-  solidUndoBtn?.addEventListener('click', () => applyMatteHistory('undo', 'solid'));
-  solidRedoBtn?.addEventListener('click', () => applyMatteHistory('redo', 'solid'));
+  matteUndoBtn.addEventListener('click', () => applyMatteHistory('undo'));
+  matteRedoBtn.addEventListener('click', () => applyMatteHistory('redo'));
   matteRestoreBtn.addEventListener('click', () => toggleMatteTool('restore'));
   matteBgRemoveBtn.addEventListener('click', () => toggleMatteTool('background'));
   solidBrushBtn?.addEventListener('click', () => toggleMatteTool('solid'));
-  solidBrushSize?.addEventListener('input', () => { if (solidBrushSizeValue) solidBrushSizeValue.textContent = `${solidBrushSize.value} px`; });
+  solidBrushSize?.addEventListener('input', () => { matteBrushSize.value = solidBrushSize.value; matteBrushValue.textContent = `${solidBrushSize.value} px`; if (solidBrushSizeValue) solidBrushSizeValue.textContent = `${solidBrushSize.value} px`; });
+  matteBrushSize?.addEventListener('input', () => { if (solidBrushSize) solidBrushSize.value = matteBrushSize.value; if (solidBrushSizeValue) solidBrushSizeValue.textContent = `${matteBrushSize.value} px`; });
   solidBrushHardBtn?.addEventListener('click', () => { solidBrushMode = 'hard'; solidBrushHardBtn.classList.add('active'); solidBrushSoftBtn?.classList.remove('active'); solidBrushHardBtn.setAttribute('aria-pressed','true'); solidBrushSoftBtn?.setAttribute('aria-pressed','false'); });
   solidBrushSoftBtn?.addEventListener('click', () => { solidBrushMode = 'soft'; solidBrushSoftBtn.classList.add('active'); solidBrushHardBtn?.classList.remove('active'); solidBrushSoftBtn.setAttribute('aria-pressed','true'); solidBrushHardBtn?.setAttribute('aria-pressed','false'); });
-  matteBrushHardBtn?.addEventListener('click', () => { matteBrushMode = 'hard'; matteBrushHardBtn.classList.add('active'); matteBrushSoftBtn?.classList.remove('active'); matteBrushHardBtn.setAttribute('aria-pressed','true'); matteBrushSoftBtn?.setAttribute('aria-pressed','false'); });
-  matteBrushSoftBtn?.addEventListener('click', () => { matteBrushMode = 'soft'; matteBrushSoftBtn.classList.add('active'); matteBrushHardBtn?.classList.remove('active'); matteBrushSoftBtn.setAttribute('aria-pressed','true'); matteBrushHardBtn?.setAttribute('aria-pressed','false'); });
-  solidPreviewBtn?.addEventListener('click', toggleSolidBrushPreview);
   mattePreviewBtn?.addEventListener('click', toggleBrushPreview);
-  function setSolidBrushAction(action) {
-    solidBrushAction = action;
-    const activeType = action === 'delete' ? 'solidDelete' : (action === 'transparency' ? 'solidTransparency' : 'solid');
-    updateSolidBrushActionButtons(action);
-    activeSelectionType = activeType;
-    if (matteEditing && activeMatteToolKey === 'solid') {
-      redrawMatteOverlayFromSelection();
-      setMatteEditing(true);
-    }
-    matteSelectedPixels = countSelectedPixels();
-    updateMatteSelectionUI(false);
-  }
-  solidBrushRestoreBtn?.addEventListener('click', () => setSolidBrushAction('restore'));
-  solidBrushDeleteBtn?.addEventListener('click', () => setSolidBrushAction('delete'));
-  solidBrushTransparencyBtn?.addEventListener('click', () => setSolidBrushAction('transparency'));
-  solidTransparency?.addEventListener('input', () => { if (solidTransparencyValue) solidTransparencyValue.textContent = `${solidTransparency.value}%`; if (matteEditing && activeSelectionType === 'solidTransparency') matteHelp.textContent = `Brush transparansi aktif: area sapuan diarahkan ke transparansi ${solidTransparency.value}%.`; });
 
   matteEditBtn.addEventListener('click', () => {
     if (!matteSelectionCanvas || isProcessing) return;
@@ -2823,8 +2610,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
     restoreSelectionCanvas?.getContext('2d').clearRect(0, 0, restoreSelectionCanvas.width, restoreSelectionCanvas.height);
     backgroundSelectionCanvas?.getContext('2d').clearRect(0, 0, backgroundSelectionCanvas.width, backgroundSelectionCanvas.height);
     solidSelectionCanvas?.getContext('2d').clearRect(0, 0, solidSelectionCanvas.width, solidSelectionCanvas.height);
-    solidDeleteSelectionCanvas?.getContext('2d').clearRect(0, 0, solidDeleteSelectionCanvas.width, solidDeleteSelectionCanvas.height);
-    solidTransparencySelectionCanvas?.getContext('2d').clearRect(0, 0, solidTransparencySelectionCanvas.width, solidTransparencySelectionCanvas.height);
     matteOverlayCanvas?.getContext('2d').clearRect(0, 0, matteOverlayCanvas.width, matteOverlayCanvas.height);
     restoreStrengthApplied = 0;
     backgroundStrengthApplied = 0;
@@ -2855,7 +2640,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       afterResult: captureResultHistoryState(),
       activeType: activeSelectionType,
       label: 'Hapus semua seleksi',
-    }, 'shared');
+    });
   });
 
   sharpenEnabled.addEventListener('change', () => {
@@ -3085,12 +2870,12 @@ select:disabled{opacity:.62;cursor:not-allowed}
     const commandKey = event.ctrlKey || event.metaKey;
     if (!typing && commandKey && event.key.toLowerCase() === 'z') {
       event.preventDefault();
-      applyMatteHistory(event.shiftKey ? 'redo' : 'undo', historyScopeForType());
+      applyMatteHistory(event.shiftKey ? 'redo' : 'undo');
       return;
     }
     if (!typing && commandKey && event.key.toLowerCase() === 'y') {
       event.preventDefault();
-      applyMatteHistory('redo', historyScopeForType());
+      applyMatteHistory('redo');
       return;
     }
     if (event.code === 'Space' && !typing) {
@@ -3139,9 +2924,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
   }
   resetPreviewView();
   updateMatteHistoryButtons();
-  updatePreviewButton(mattePreviewBtn, showBrushPreview, 'Selective Alpha Matting');
-  updatePreviewButton(solidPreviewBtn, showSolidBrushPreview, 'Solid Subject Protection');
-  if (solidTransparencyControl) solidTransparencyControl.classList.toggle('hidden', solidBrushAction !== 'transparency');
 
 </script>
 </body>
