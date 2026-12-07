@@ -218,7 +218,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
 @media(max-width:760px){.feature-accordion-grid{grid-template-columns:1fr}}
 
 
-/* Keep Selective Alpha Matting controls inside the card at every width. */
+/* Keep Selective Perbaikan Alpha controls inside the card at every width. */
 .matte-panel,.matte-toolbar,.matte-icon-row,.matte-slider-row{min-width:0;max-width:100%;width:100%}
 .matte-icon-row{flex-wrap:wrap;align-items:center;row-gap:7px}
 .matte-icon-row>*{max-width:100%;flex-shrink:0}
@@ -334,13 +334,13 @@ select:disabled{opacity:.62;cursor:not-allowed}
 
       <section class="panel preview-panel">
         <div class="preview-head">
-          <div><h2>Preview hasil</h2><p>Periksa detail sebelum mengunduh hasil PNG.</p></div>
+          <div><h2>Pratinjau hasil</h2><p>Periksa detail sebelum mengunduh hasil PNG.</p></div>
           <div class="preview-tools">
-            <span class="nav-hint">Scroll = zoom · Drag = geser · Space + drag saat kuas aktif</span>
+            <span class="nav-hint">Gulir = perbesar/perkecil · Seret = geser · Kuas di SEBELUM, hasil di SESUDAH</span>
             <div class="zoom-control" aria-label="Kontrol zoom">
-              <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+              <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="Kurangi pembesaran" title="Kurangi pembesaran">−</button>
               <span class="zoom-readout" id="zoomReadout">Fit</span>
-              <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+              <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="Tambah pembesaran" title="Tambah pembesaran">+</button>
             </div>
             <button class="tool-btn active" id="fitBtn" type="button">Fit</button>
             <button class="tool-btn" id="actualBtn" type="button" title="Tampilkan pada ukuran piksel asli">1:1</button>
@@ -348,16 +348,16 @@ select:disabled{opacity:.62;cursor:not-allowed}
         </div>
         <div class="preview-grid">
           <article class="preview-card">
-            <div class="preview-card-head"><div class="preview-label"><span class="label-dot"></span>Sebelum</div><span class="preview-resolution" id="beforeResolution">—</span></div>
+            <div class="preview-card-head"><div class="preview-label"><span class="label-dot"></span>SEBELUM <span class="preview-resolution" style="text-transform:none;letter-spacing:0;font-weight:500">· Area kuas</span></div><span class="preview-resolution" id="beforeResolution">—</span></div>
             <div class="canvas-wrap" id="beforeWrap"><div class="placeholder"><span class="placeholder-icon">▧</span>Gambar original akan tampil di sini.</div></div>
           </article>
           <article class="preview-card after">
             <div class="preview-card-head">
-              <div class="preview-label"><span class="label-dot"></span>Sesudah</div>
+              <div class="preview-label"><span class="label-dot"></span>SESUDAH <span class="preview-resolution" style="text-transform:none;letter-spacing:0;font-weight:500">· Hasil edit</span></div>
               <div class="preview-card-metrics">
                 <span class="preview-resolution" id="afterResolution">—</span>
                 <span class="preview-metric-divider" aria-hidden="true">·</span>
-                <span class="preview-file-size" title="Ukuran file PNG hasil"><span>FILE</span><strong id="sizeInfo">—</strong></span>
+                <span class="preview-file-size" title="Ukuran file PNG hasil"><span>UKURAN</span><strong id="sizeInfo">—</strong></span>
               </div>
             </div>
             <div class="canvas-wrap" id="afterWrap"><div class="placeholder"><span class="placeholder-icon">✧</span>Hasil transparan akan tampil di sini.</div></div>
@@ -365,50 +365,50 @@ select:disabled{opacity:.62;cursor:not-allowed}
         </div>
         <div class="global-history-toolbar" id="globalHistoryToolbar" aria-label="Kontrol brush dan riwayat seluruh fitur">
           <div class="global-history-copy">
-            <strong>Kontrol Brush</strong>
-            <span>Satu pengaturan untuk Alpha Matting dan Solid Subject Protection</span>
+            <strong>Kontrol Kuas</strong>
+            <span>Satu pengaturan untuk Perbaikan Alpha dan Perlindungan Area Solid</span>
           </div>
           <div class="global-brush-controls">
-            <label class="global-brush-size" for="globalBrushSize" title="Ukuran brush bersama untuk semua fitur">
-              <span>Ukuran</span>
+            <label class="global-brush-size" for="globalBrushSize" title="Ukuran kuas bersama untuk semua fitur">
+              <span>Ukuran kuas</span>
               <input id="globalBrushSize" type="range" min="12" max="220" step="2" value="72" disabled>
               <strong id="globalBrushSizeValue">72 px</strong>
             </label>
-            <div class="global-brush-mode" role="group" aria-label="Bentuk brush global">
-              <button type="button" id="globalBrushHardBtn" class="active" aria-pressed="true" disabled>Solid</button>
-              <button type="button" id="globalBrushSoftBtn" aria-pressed="false" disabled>Soft</button>
+            <div class="global-brush-mode" role="group" aria-label="Bentuk kuas global">
+              <button type="button" id="globalBrushHardBtn" class="active" aria-pressed="true" disabled>Tegas</button>
+              <button type="button" id="globalBrushSoftBtn" aria-pressed="false" disabled>Lembut</button>
             </div>
           </div>
           <div class="global-history-actions">
-            <button class="matte-icon-btn matte-history-btn" id="globalUndoBtn" type="button" title="Undo perubahan terakhir · Ctrl+Z" aria-label="Undo perubahan terakhir" disabled>
+            <button class="matte-icon-btn matte-history-btn" id="globalUndoBtn" type="button" title="Urungkan perubahan terakhir · Ctrl+Z" aria-label="Urungkan perubahan terakhir" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4.5 9H14a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <button class="matte-icon-btn matte-history-btn" id="globalRedoBtn" type="button" title="Redo perubahan terakhir · Ctrl+Y" aria-label="Redo perubahan terakhir" disabled>
+            <button class="matte-icon-btn matte-history-btn" id="globalRedoBtn" type="button" title="Ulangi perubahan terakhir · Ctrl+Y" aria-label="Ulangi perubahan terakhir" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5m4.5 5H10a6 6 0 0 0 0 12h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <button class="matte-icon-btn matte-preview-toggle active" id="globalPreviewBtn" type="button" title="Tampilkan/sembunyikan semua preview brush" aria-label="Preview semua brush aktif" aria-pressed="true" disabled>Preview: ON</button>
+            <button class="matte-icon-btn matte-preview-toggle active" id="globalPreviewBtn" type="button" title="Tampilkan/sembunyikan seluruh pratinjau kuas" aria-label="Pratinjau semua kuas aktif" aria-pressed="true" disabled>Pratinjau: AKTIF</button>
           </div>
         </div>
         <section class="matte-panel" id="mattePanel">
           <div class="matte-panel-head compact">
             <div>
-              <h3>Selective Alpha Matting</h3>
+              <h3>Perbaikan Alpha Selektif</h3>
               <p>Perbaiki bagian subjek yang tembus, lindungi area solid, atau haluskan detail rambut.</p>
             </div>
             <span class="matte-ready" id="matteSelectionCount">Belum ada area dipilih</span>
           </div>
           <div class="matte-toolbar compact">
-            <div class="matte-icon-row" role="toolbar" aria-label="Selective alpha matting tools">
+            <div class="matte-icon-row" role="toolbar" aria-label="Alat perbaikan alpha selektif">
               <button class="matte-icon-btn" id="mattePaintBtn" type="button" title="Kuas matting (B)" aria-label="Kuas matting">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.2 6.2 3.6 3.6M4 20l4.8-1.1 10.9-10.8a2.55 2.55 0 0 0-3.6-3.6L5.3 15.3 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 21h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </button>
-              <button class="matte-icon-btn" id="matteEraseBtn" type="button" title="Delete brush · hapus tanda seleksi pada alat aktif (E)" aria-label="Delete brush">
+              <button class="matte-icon-btn" id="matteEraseBtn" type="button" title="Kuas penghapus · hapus tanda seleksi pada alat aktif (E)" aria-label="Kuas penghapus">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.2 4.8 12 12a2 2 0 0 1 0 2.8l-.6.6H9.2l-6-6a2 2 0 0 1 0-2.8l4-6a2 2 0 0 1 0-.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.2 17.8 5.5-5.5M9.3 20h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </button>
               <button class="matte-icon-btn restore-tool-btn" id="matteRestoreBtn" type="button" title="Pulihkan objek terhapus · ambil kembali piksel dari foto original (R)" aria-label="Pulihkan objek terhapus">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.1 11.1M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
-              <button class="matte-icon-btn bg-remove-tool-btn" id="matteBgRemoveBtn" type="button" title="Background Brush · hapus area yang salah dianggap objek" aria-label="Background Brush">
+              <button class="matte-icon-btn bg-remove-tool-btn" id="matteBgRemoveBtn" type="button" title="Kuas Hapus Latar · hapus area yang salah dianggap objek" aria-label="Kuas Hapus Latar">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.8-1 9.8-9.8a2.1 2.1 0 0 0-3-3L5.8 16 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 20h7M16.5 16.5v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </button>
               <button class="matte-icon-btn hidden" id="matteEditBtn" type="button" title="Mode edit kuas" aria-label="Mode edit kuas" aria-pressed="false" tabindex="-1">
@@ -430,8 +430,8 @@ select:disabled{opacity:.62;cursor:not-allowed}
         <section class="solid-protect-panel" id="solidProtectPanel">
           <div class="solid-protect-head">
             <div>
-              <h3>Solid Subject Protection</h3>
-              <p>Fitur terpisah untuk mengedit alpha: pulihkan opacity, hapus area, atau atur transparansi tanpa mengubah pengaturan Alpha Matting.</p>
+              <h3>Perlindungan Area Solid</h3>
+              <p>Fitur terpisah untuk mengedit alpha: pulihkan opacity, hapus area, atau atur transparansi tanpa mengubah pengaturan Perbaikan Alpha.</p>
             </div>
             <span class="solid-protect-tag">Proteksi area solid</span>
           </div>
@@ -451,47 +451,45 @@ select:disabled{opacity:.62;cursor:not-allowed}
           </div>
           <div class="solid-brush-tools">
             <div class="solid-brush-topline">
-              <button class="matte-icon-btn" id="solidBrushBtn" type="button" title="Aktifkan brush manual area solid" disabled>✎ Brush area solid</button>
+              <button class="matte-icon-btn" id="solidBrushBtn" type="button" title="Aktifkan brush manual area solid" disabled>✎ Kuas area solid</button>
             </div>
             <div class="solid-brush-actions" role="group" aria-label="Aksi brush alpha solid">
-              <button type="button" id="solidBrushRestoreBtn" class="active" data-action="restore" aria-pressed="true" disabled>Pulihkan opacity</button>
-              <button type="button" id="solidBrushDeleteBtn" data-action="delete" aria-pressed="false" disabled>Delete</button>
+              <button type="button" id="solidBrushRestoreBtn" class="active" data-action="restore" aria-pressed="true" disabled>Pulihkan opasitas</button>
+              <button type="button" id="solidBrushDeleteBtn" data-action="delete" aria-pressed="false" disabled>Hapus</button>
               <button type="button" id="solidBrushTransparencyBtn" data-action="transparency" aria-pressed="false" disabled>Transparansi</button>
             </div>
             <label class="solid-transparency-control" id="solidTransparencyControl" for="solidTransparency" title="Brush transparansi: 0% = opaque, 100% = transparan penuh">
               Transparansi area <input id="solidTransparency" type="range" min="0" max="100" step="5" value="50" disabled>
               <strong id="solidTransparencyValue">50%</strong>
             </label>
-            <span class="solid-brush-hint">Ukuran, bentuk Solid/Soft, dan Preview diatur satu kali pada toolbar global. Panel ini tetap memiliki aksi tersendiri: Pulihkan opacity mengambil piksel dari foto asli; Delete membuat area sapuan transparan; mode Transparansi mengecat nilai alpha sesuai persentase yang dipilih (0% = opaque, 100% = transparan penuh).</span>
+            <span class="solid-brush-hint">Ukuran, bentuk Solid/Soft, dan Preview diatur satu kali pada toolbar global. Panel ini tetap memiliki aksi tersendiri: Pulihkan opasitas mengambil piksel dari foto asli; Hapus membuat area sapuan transparan; mode Transparansi mengecat nilai alpha sesuai persentase yang dipilih (0% = opaque, 100% = transparan penuh).</span>
           </div>
         </section>
         <section class="sharpen-panel" id="sharpenPanel">
           <div class="sharpen-head">
             <div>
-              <h3>Detail sharpening (opsional)</h3>
-              <p>Menambah ketajaman detail RGB secara halus. Alpha/transparansi dan bentuk tepi hasil AI tetap dipertahankan.</p>
+              <h3>Penajaman Detail (opsional)</h3>
+              <p>Menambah ketajaman detail warna secara halus. Alpha/transparansi dan bentuk tepi hasil AI tetap dipertahankan.</p>
             </div>
-            <label class="sharpen-toggle"><input type="checkbox" id="sharpenEnabled" disabled> Aktifkan</label>
           </div>
           <div class="sharpen-controls">
             <label class="sharpen-range" for="sharpenStrength">Intensitas <input id="sharpenStrength" type="range" min="0" max="100" step="5" value="35" disabled><strong id="sharpenValue">35%</strong></label>
-            <button class="btn btn-sharpen" id="applySharpenBtn" type="button" disabled>✧ Terapkan sharpening</button>
-            <button class="tool-btn" id="resetSharpenBtn" type="button" disabled>Kembalikan hasil dasar</button>
+            <button class="btn btn-sharpen" id="applySharpenBtn" type="button" disabled>✧ Terapkan Penajaman Detail</button>
+            <button class="tool-btn" id="resetSharpenBtn" type="button" disabled>Atur Ulang Penajaman Detail</button>
           </div>
           <div class="sharpen-hint" id="sharpenHint">Nonaktif secara default agar hasil AI tetap persis seperti aslinya. Aktifkan dan terapkan hanya jika detail foto terasa kurang tajam. Disarankan mulai dari 25–40%.</div>
         </section>
         <section class="edge-sharpen-panel" id="edgeSharpenPanel">
           <div class="edge-sharpen-head">
             <div>
-              <h3>Edge sharpening · Ketajaman tepi</h3>
+              <h3>Penajaman Tepi</h3>
               <p>Mempertegas transisi alpha di batas objek agar cutout tidak terlihat memiliki garis blur tipis. Efek ini mengubah alpha di area tepi saja, bukan menajamkan seluruh foto.</p>
             </div>
-            <label class="edge-sharpen-toggle"><input type="checkbox" id="edgeSharpenEnabled" disabled> Aktifkan</label>
           </div>
           <div class="sharpen-controls">
             <label class="edge-sharpen-range" for="edgeSharpenStrength">Intensitas tepi <input id="edgeSharpenStrength" type="range" min="0" max="100" step="5" value="30" disabled><strong id="edgeSharpenValue">30%</strong></label>
-            <button class="btn btn-edge-sharpen" id="applyEdgeSharpenBtn" type="button" disabled>✧ Pertajam tepi</button>
-            <button class="tool-btn" id="resetEdgeSharpenBtn" type="button" disabled>Reset tepi</button>
+            <button class="btn btn-edge-sharpen" id="applyEdgeSharpenBtn" type="button" disabled>✧ Terapkan Penajaman Tepi</button>
+            <button class="tool-btn" id="resetEdgeSharpenBtn" type="button" disabled>Atur Ulang Penajaman Tepi</button>
           </div>
           <div class="edge-sharpen-hint" id="edgeSharpenHint">Nonaktif secara default. Mulai dari 20–35% untuk mengurangi tepi yang terlihat terlalu lembut. Intensitas terlalu tinggi bisa membuat helai rambut tipis menghilang atau tepi tampak bergerigi.</div>
         </section>
@@ -513,12 +511,12 @@ select:disabled{opacity:.62;cursor:not-allowed}
           </div>
           <p class="fringe-cleanup-hint" id="fringeCleanupHint">Opsional. Memperbaiki kontaminasi warna pada piksel tepi semi-transparan; alpha tidak diubah. Mulai dari 25–40%.</p>
         </details>
-        <div class="preview-footer"><div class="quality-note"><i></i><span id="qualityNoteText">Output AI original · sharpening RGB dan ketajaman tepi opsional</span></div><span>PNG · Transparansi dipertahankan</span></div>
+        <div class="preview-footer"><div class="quality-note"><i></i><span id="qualityNoteText">Hasil AI asli · penajaman detail dan tepi bersifat opsional</span></div><span>PNG · Transparansi dipertahankan</span></div>
       </section>
     </div>
   </main>
 
-  <footer class="footer"><span>BG Remover Studio · ISNet + selective portrait matting + RGB & alpha-edge sharpening</span><span>Privasi terjaga · Pemrosesan lokal di perangkat</span></footer>
+  <footer class="footer"><span>BG Remover Studio · ISNet + perbaikan alpha selektif + penajaman detail dan tepi</span><span>Privasi terjaga · Pemrosesan lokal di perangkat</span></footer>
 </div>
 
 <script type="module">
@@ -577,14 +575,12 @@ select:disabled{opacity:.62;cursor:not-allowed}
   const globalPreviewBtn = document.getElementById('globalPreviewBtn');
   const matteHelp = document.getElementById('matteHelp');
   const matteSelectionCount = document.getElementById('matteSelectionCount');
-  const sharpenEnabled = document.getElementById('sharpenEnabled');
   const sharpenStrength = document.getElementById('sharpenStrength');
   const sharpenValue = document.getElementById('sharpenValue');
   const applySharpenBtn = document.getElementById('applySharpenBtn');
   const resetSharpenBtn = document.getElementById('resetSharpenBtn');
   const sharpenHint = document.getElementById('sharpenHint');
   const qualityNoteText = document.getElementById('qualityNoteText');
-  const edgeSharpenEnabled = document.getElementById('edgeSharpenEnabled');
   const edgeSharpenStrength = document.getElementById('edgeSharpenStrength');
   const edgeSharpenValue = document.getElementById('edgeSharpenValue');
   const applyEdgeSharpenBtn = document.getElementById('applyEdgeSharpenBtn');
@@ -696,16 +692,14 @@ select:disabled{opacity:.62;cursor:not-allowed}
     if (globalBrushHardBtn) globalBrushHardBtn.disabled = busy || !matteReady;
     if (globalBrushSoftBtn) globalBrushSoftBtn.disabled = busy || !matteReady;
     if (globalPreviewBtn) globalPreviewBtn.disabled = busy || !matteReady;
-    matteStrength.disabled = busy || !matteReady || !matteSelectedPixels;
+    matteStrength.disabled = busy || !matteReady;
     matteClearBtn.disabled = busy || !matteSelectedPixels;
     updateMatteHistoryButtons();
-    sharpenEnabled.disabled = busy || !baseIsnetBlob;
-    sharpenStrength.disabled = busy || !baseIsnetBlob || !sharpenEnabled.checked;
-    applySharpenBtn.disabled = busy || !baseIsnetBlob || !sharpenEnabled.checked || Number(sharpenStrength.value) <= 0;
+    sharpenStrength.disabled = busy || !baseIsnetBlob;
+    applySharpenBtn.disabled = busy || !baseIsnetBlob || Number(sharpenStrength.value) <= 0;
     resetSharpenBtn.disabled = busy || !isSharpenApplied;
-    edgeSharpenEnabled.disabled = busy || !baseIsnetBlob;
-    edgeSharpenStrength.disabled = busy || !baseIsnetBlob || !edgeSharpenEnabled.checked;
-    applyEdgeSharpenBtn.disabled = busy || !baseIsnetBlob || !edgeSharpenEnabled.checked || Number(edgeSharpenStrength.value) <= 0;
+    edgeSharpenStrength.disabled = busy || !baseIsnetBlob;
+    applyEdgeSharpenBtn.disabled = busy || !baseIsnetBlob || Number(edgeSharpenStrength.value) <= 0;
     resetEdgeSharpenBtn.disabled = busy || !isEdgeSharpenApplied;
     fringeCleanupStrength.disabled = busy || !baseIsnetBlob;
     applyFringeCleanupBtn.disabled = busy || !baseIsnetBlob || Number(fringeCleanupStrength.value) <= 0;
@@ -1030,9 +1024,11 @@ select:disabled{opacity:.62;cursor:not-allowed}
 
     if (which === 'before') {
       beforeObjectUrl = url;
+      // Brush interaction lives on the original image (SEBELUM).
+      // All processing functions still write their result to the AFTER preview.
+      matteStage = stage;
     } else {
       afterObjectUrl = url;
-      matteStage = stage;
     }
 
     img.addEventListener('load', () => {
@@ -1146,7 +1142,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       ? `${pct.toFixed(1)}% area dipilih`
       : (baseIsnetBlob ? 'Belum ada area dipilih' : 'Menunggu hasil BG removal');
     matteClearBtn.disabled = !matteSelectedPixels || isProcessing || matteHistoryBusy;
-    matteStrength.disabled = !matteSelectedPixels || !baseIsnetBlob || isProcessing;
+    matteStrength.disabled = !baseIsnetBlob || !matteSelectionCanvas || isProcessing;
     updateMatteHistoryButtons();
   }
 
@@ -1333,7 +1329,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
     const types = type === 'restore' || type === 'background' ? ['restore', 'background'] : [type];
     const beforePromise = Promise.all(types.map(async maskType => [maskType, await canvasToPngBlob(getSelectionCanvasForType(maskType))]))
       .then(entries => Object.fromEntries(entries));
-    const labels = { matte: 'Sapuan matting', restore: 'Pulihkan objek', background: 'Hapus background', solid: 'Brush proteksi area solid', solidDelete: 'Delete alpha solid', solidTransparency: 'Brush transparansi solid' };
+    const labels = { matte: 'Sapuan matting', restore: 'Pulihkan objek', background: 'Hapus background', solid: 'Brush proteksi area solid', solidDelete: 'Hapus alpha solid', solidTransparency: 'Brush transparansi solid' };
     currentBrushHistory = { type, types, label: labels[type] || 'Sapuan kuas', beforePromise };
   }
 
@@ -1407,8 +1403,8 @@ select:disabled{opacity:.62;cursor:not-allowed}
   function initializeMatteEditor(imageWidth, imageHeight) {
     if (!matteStage) return;
     resetMatteHistory();
-    // Each new background-removal result gets a fresh selection canvas on the
-    // AFTER preview. Never attach the brush to the original BEFORE image.
+    // Each new background-removal result gets a fresh selection canvas aligned
+    // over the original BEFORE image. Processing output is committed to AFTER.
     matteEditing = false;
     activeMatteToolKey = null;
     mattePointerDown = false;
@@ -1456,7 +1452,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
     matteEraseBtn.classList.remove('active');
     matteRestoreBtn.classList.remove('active');
     matteBgRemoveBtn.classList.remove('active');
-    matteHelp.textContent = 'Ukuran, bentuk brush, Preview, dan Undo/Redo diatur lewat toolbar global. Pilih alat Alpha Matting atau Solid Subject Protection untuk mengatur tindakan; masing-masing fitur tetap menyimpan area dan hasil editnya sendiri.';
+    matteHelp.textContent = 'Sapukan kuas pada gambar SEBELUM. Hasil perubahan langsung terlihat pada gambar SESUDAH. Ukuran, bentuk kuas, Pratinjau, dan Urungkan/Ulangi diatur lewat toolbar global.';
     updateMatteSelectionUI(true);
     matteOverlayCanvas.addEventListener('pointerdown', (event) => {
       if (!matteEditing || isProcessing) return;
@@ -1557,9 +1553,9 @@ select:disabled{opacity:.62;cursor:not-allowed}
   function updatePreviewButton(button, isOn, scopeLabel) {
     if (!button) return;
     button.classList.toggle('active', isOn);
-    button.textContent = isOn ? 'Preview: ON' : 'Preview: OFF';
+    button.textContent = isOn ? 'Pratinjau: AKTIF' : 'Pratinjau: NONAKTIF';
     button.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-    button.title = `Tampilkan/sembunyikan preview ${scopeLabel}`;
+    button.title = `Tampilkan/sembunyikan pratinjau ${scopeLabel}`;
   }
 
   function toggleGlobalBrushPreview() {
@@ -1602,18 +1598,18 @@ select:disabled{opacity:.62;cursor:not-allowed}
       matteLastPoint = null;
     }
     if (!enabled) {
-      matteHelp.textContent = `Mode normal aktif. Drag untuk menggeser gambar. Seleksi tersimpan; pilih alat untuk melanjutkan.`;
+      matteHelp.textContent = `Mode normal aktif. Seret gambar SEBELUM untuk menggeser. Sapuan dilakukan pada gambar SEBELUM dan hasilnya muncul pada SESUDAH.`;
     } else if (activeSelectionType === 'restore') {
-      matteHelp.textContent = 'Pulihkan objek aktif: sapukan untuk mengambil kembali piksel dari foto original. Preview dan riwayat tetap global; pengaturan aksi fitur tetap terpisah.';
+      matteHelp.textContent = 'Pulihkan objek aktif: sapukan untuk mengambil kembali piksel dari foto original. Pratinjau dan riwayat tetap global; pengaturan aksi fitur tetap terpisah.';
     } else if (activeSelectionType === 'background') {
-      matteHelp.textContent = 'Background Brush aktif: sapukan pada bagian background yang masih ikut terambil. Area hijau dan merah saling menimpa hanya pada sapuan yang bersinggungan.';
+      matteHelp.textContent = 'Kuas Hapus Latar aktif: sapukan pada bagian background yang masih ikut terambil. Area hijau dan merah saling menimpa hanya pada sapuan yang bersinggungan.';
     } else if (String(activeSelectionType).startsWith('solid')) {
-      const actionLabel = solidBrushAction === 'delete' ? 'menghapus alpha' : (solidBrushAction === 'transparency' ? `mengatur transparansi ke ${solidTransparency.value}%` : 'memulihkan opacity dari foto original');
-      matteHelp.textContent = `Solid Subject Protection aktif: brush ${brushMode === 'hard' ? 'Solid' : 'Soft'} untuk ${actionLabel}. Undo/Redo dan Preview memakai kontrol global bersama.`;
+      const actionLabel = solidBrushAction === 'delete' ? 'menghapus alpha' : (solidBrushAction === 'transparency' ? `mengatur transparansi ke ${solidTransparency.value}%` : 'memulihkan opasitas dari foto asli');
+      matteHelp.textContent = `Perlindungan Area Solid aktif: kuas ${brushMode === 'hard' ? 'Tegas' : 'Lembut'} untuk ${actionLabel}. Urungkan/Ulangi dan Pratinjau memakai kontrol global bersama.`;
     } else if (matteTool === 'erase') {
-      matteHelp.textContent = 'Delete brush aktif: sapukan untuk menghapus tanda seleksi pada alat Alpha yang sedang dipilih. Hasil gambar yang sudah diproses tidak terhapus.';
+      matteHelp.textContent = 'Kuas penghapus aktif: sapukan untuk menghapus tanda seleksi pada alat Alpha yang sedang dipilih. Hasil gambar yang sudah diproses tidak terhapus.';
     } else {
-      matteHelp.textContent = `Alpha Matting aktif dengan brush ${brushMode === 'hard' ? 'Solid' : 'Soft'}. Ukuran dan bentuk brush memakai toolbar global. Sapukan pada rambut/bulu yang ingin diperhalus.`;
+      matteHelp.textContent = `Perbaikan Alpha aktif dengan kuas ${brushMode === 'hard' ? 'Tegas' : 'Lembut'}. Ukuran dan bentuk kuas memakai toolbar global. Sapukan pada rambut/bulu yang ingin diperhalus.`;
     }
   }
 
@@ -1693,43 +1689,37 @@ select:disabled{opacity:.62;cursor:not-allowed}
 
   function updateSharpenControls() {
     const hasResult = !!baseIsnetBlob;
-    sharpenEnabled.disabled = !hasResult || isProcessing;
-    sharpenStrength.disabled = !hasResult || isProcessing || !sharpenEnabled.checked;
-    applySharpenBtn.disabled = !hasResult || isProcessing || !sharpenEnabled.checked || Number(sharpenStrength.value) <= 0;
+    sharpenStrength.disabled = !hasResult || isProcessing;
+    applySharpenBtn.disabled = !hasResult || isProcessing || Number(sharpenStrength.value) <= 0;
     resetSharpenBtn.disabled = !isSharpenApplied || isProcessing;
     sharpenValue.textContent = `${sharpenStrength.value}%`;
     sharpenHint.textContent = isSharpenApplied
-      ? `Detail RGB ${appliedSharpenStrength}% diterapkan. Efek tepi alpha tetap dapat diatur terpisah.`
-      : (sharpenEnabled.checked
-        ? 'Pilih intensitas lalu terapkan untuk mempertajam detail warna/tekstur objek. Alpha tidak diubah oleh efek ini.'
-        : 'Opsional untuk detail warna dan tekstur objek. Tidak mengubah bentuk alpha cutout.');
+      ? `Penajaman detail warna ${appliedSharpenStrength}% sudah diterapkan. Penajaman tepi dapat diatur secara terpisah.`
+      : 'Atur intensitas lalu tekan Terapkan Penajaman Detail. Efek ini meningkatkan detail warna/tekstur tanpa mengubah transparansi.';
 
-    edgeSharpenEnabled.disabled = !hasResult || isProcessing;
-    edgeSharpenStrength.disabled = !hasResult || isProcessing || !edgeSharpenEnabled.checked;
-    applyEdgeSharpenBtn.disabled = !hasResult || isProcessing || !edgeSharpenEnabled.checked || Number(edgeSharpenStrength.value) <= 0;
+    edgeSharpenStrength.disabled = !hasResult || isProcessing;
+    applyEdgeSharpenBtn.disabled = !hasResult || isProcessing || Number(edgeSharpenStrength.value) <= 0;
     resetEdgeSharpenBtn.disabled = !isEdgeSharpenApplied || isProcessing;
     edgeSharpenValue.textContent = `${edgeSharpenStrength.value}%`;
     edgeSharpenHint.textContent = isEdgeSharpenApplied
-      ? `Ketajaman tepi alpha ${appliedEdgeSharpenStrength}% diterapkan. Gunakan Reset tepi untuk mengembalikan tepi ke hasil AI/matting.`
-      : (edgeSharpenEnabled.checked
-        ? 'Klik Pertajam tepi untuk mempertegas batas alpha yang lembut. Mulai dari 20–35%; terlalu tinggi dapat mengurangi detail rambut.'
-        : 'Mempertegas batas transparansi/cutout, bukan menajamkan seluruh foto. Nonaktif secara default.');
+      ? `Penajaman tepi ${appliedEdgeSharpenStrength}% sudah diterapkan. Gunakan Atur Ulang Penajaman Tepi untuk mengembalikan tepi.`
+      : 'Atur intensitas lalu tekan Terapkan Penajaman Tepi. Efek ini mempertegas batas transparansi/cutout, bukan menajamkan seluruh foto. Mulai dari 20–35%.';
 
     fringeCleanupStrength.disabled = !hasResult || isProcessing;
     applyFringeCleanupBtn.disabled = !hasResult || isProcessing || Number(fringeCleanupStrength.value) <= 0;
     resetFringeCleanupBtn.disabled = !isFringeCleanupApplied || isProcessing;
     fringeCleanupValue.textContent = `${fringeCleanupStrength.value}%`;
     fringeCleanupHint.textContent = isFringeCleanupApplied
-      ? `Pembersihan halo warna ${appliedFringeCleanupStrength}% diterapkan. Reset untuk mengembalikan warna tepi asli.`
-      : 'Mengurangi warna background yang tertinggal pada piksel semi-transparan. Alpha tetap dipertahankan; gunakan 25–40% terlebih dahulu.';
+      ? `Pembersihan halo warna ${appliedFringeCleanupStrength}% sudah diterapkan. Atur ulang untuk mengembalikan warna tepi asli.`
+      : 'Mengurangi warna background yang tertinggal pada piksel semi-transparan. Transparansi tetap dipertahankan; mulai dari 25–40%.';
 
     const notes = [];
-    if (isSharpenApplied) notes.push(`detail RGB ${appliedSharpenStrength}%`);
+    if (isSharpenApplied) notes.push(`detail warna ${appliedSharpenStrength}%`);
     if (isEdgeSharpenApplied) notes.push(`tepi alpha ${appliedEdgeSharpenStrength}%`);
-    if (isFringeCleanupApplied) notes.push(`bersihkan halo ${appliedFringeCleanupStrength}%`);
+    if (isFringeCleanupApplied) notes.push(`pembersihan halo ${appliedFringeCleanupStrength}%`);
     qualityNoteText.textContent = notes.length
-      ? `Efek diterapkan: ${notes.join(' + ')}`
-      : 'Output AI original · enhancement opsional';
+      ? `Efek yang diterapkan: ${notes.join(' + ')}`
+      : 'Hasil AI asli · peningkatan detail dan tepi bersifat opsional';
   }
 
   function updateAfterPreview(blob, altText = 'Hasil background transparan') {
@@ -1787,7 +1777,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
     const bgBlurCtx = bgBlurCanvas.getContext('2d', { willReadFrequently: true });
     if (![resultCtx, baseCtx, edgeBlurCtx, sourceCtx, sourceBlurCtx, bgSeedCtx, bgBlurCtx].every(Boolean)) {
       baseBitmap.close?.();
-      throw new Error('Browser tidak dapat membuat canvas enhancement.');
+      throw new Error('Browser tidak dapat membuat kanvas penajaman.');
     }
 
     baseCtx.drawImage(baseBitmap, 0, 0, width, height);
@@ -1904,14 +1894,14 @@ select:disabled{opacity:.62;cursor:not-allowed}
         const progress = 5 + Math.round((y / height) * 85);
         const label = fringeStrengthPercent > 0
           ? 'Membersihkan halo warna tepi…'
-          : (edgeStrengthPercent > 0 ? 'Mempertegas batas alpha…' : 'Menajamkan detail RGB…');
+          : (edgeStrengthPercent > 0 ? 'Mempertegas batas alpha…' : 'Menajamkan detail warna…');
         setProgress(progress, label);
         await new Promise(resolve => setTimeout(resolve, 0));
       }
     }
 
     const blob = await new Promise((resolve, reject) => {
-      resultCanvas.toBlob(value => value ? resolve(value) : reject(new Error('Gagal mengekspor PNG hasil enhancement.')), 'image/png');
+      resultCanvas.toBlob(value => value ? resolve(value) : reject(new Error('Gagal mengekspor PNG hasil penajaman.')), 'image/png');
     });
     return blob;
   }
@@ -1921,8 +1911,8 @@ select:disabled{opacity:.62;cursor:not-allowed}
     if (!base || isProcessing) return;
     const historyBefore = captureResultHistoryState();
     setBusy(true);
-    setProgress(2, 'Menyiapkan enhancement…');
-    setStatus(statusLabel || 'Menerapkan peningkatan detail dan perbaikan tepi…');
+    setProgress(2, 'Menyiapkan peningkatan gambar…');
+    setStatus(statusLabel || 'Menerapkan penajaman detail dan perbaikan tepi…');
     try {
       const enhanced = (nextRgbStrength > 0 || nextEdgeStrength > 0 || nextFringeStrength > 0)
         ? await createEnhancedPng(base, currentFile, nextRgbStrength, nextEdgeStrength, nextFringeStrength)
@@ -1934,26 +1924,26 @@ select:disabled{opacity:.62;cursor:not-allowed}
       appliedEdgeSharpenStrength = nextEdgeStrength > 0 ? nextEdgeStrength : null;
       isFringeCleanupApplied = nextFringeStrength > 0;
       appliedFringeCleanupStrength = nextFringeStrength > 0 ? nextFringeStrength : null;
-      updateAfterPreview(enhanced, 'Hasil background removal dengan enhancement');
+      updateAfterPreview(enhanced, 'Hasil penghapusan latar dengan penajaman');
       const bitmap = await createImageBitmap(enhanced);
       const dims = `${bitmap.width.toLocaleString('id-ID')} × ${bitmap.height.toLocaleString('id-ID')} px`;
       afterResolution.textContent = dims;
       sizeInfo.textContent = formatBytes(enhanced.size);
       bitmap.close?.();
       downloadBtn.disabled = false;
-      setProgress(100, 'Enhancement selesai');
+      setProgress(100, 'Penajaman selesai');
       const labels = [];
-      if (nextRgbStrength > 0) labels.push(`detail RGB ${nextRgbStrength}%`);
+      if (nextRgbStrength > 0) labels.push(`detail warna ${nextRgbStrength}%`);
       if (nextEdgeStrength > 0) labels.push(`tepi alpha ${nextEdgeStrength}%`);
       if (nextFringeStrength > 0) labels.push(`bersihkan halo ${nextFringeStrength}%`);
       setStatus(labels.length ? `Selesai: ${labels.join(' + ')}.` : 'Semua efek dikembalikan ke hasil dasar AI/matting.');
       await pushMatteHistory({
         beforeResult: historyBefore,
         afterResult: captureResultHistoryState(),
-        label: statusLabel || 'Enhancement',
+        label: statusLabel || 'Penajaman gambar',
       });
     } catch (error) {
-      logError('Gagal menerapkan enhancement', error);
+      logError('Gagal menerapkan penajaman gambar', error);
     } finally {
       setBusy(false);
       updateSharpenControls();
@@ -1961,7 +1951,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
   }
 
   async function applySharpening() {
-    if (!sharpenEnabled.checked) return;
     const nextRgb = Number(sharpenStrength.value);
     const nextEdge = isEdgeSharpenApplied ? appliedEdgeSharpenStrength : 0;
     const nextFringe = isFringeCleanupApplied ? appliedFringeCleanupStrength : 0;
@@ -1969,11 +1958,10 @@ select:disabled{opacity:.62;cursor:not-allowed}
   }
 
   async function applyEdgeSharpening() {
-    if (!edgeSharpenEnabled.checked) return;
     const nextEdge = Number(edgeSharpenStrength.value);
     const nextRgb = isSharpenApplied ? appliedSharpenStrength : 0;
     const nextFringe = isFringeCleanupApplied ? appliedFringeCleanupStrength : 0;
-    await applyEnhancement(nextRgb, nextEdge, nextFringe, 'Mempertegas garis tepi hasil cutout…');
+    await applyEnhancement(nextRgb, nextEdge, nextFringe, 'Mempertegas garis tepi objek…');
   }
 
   async function applyFringeCleanup() {
@@ -1987,19 +1975,19 @@ select:disabled{opacity:.62;cursor:not-allowed}
   async function resetSharpening() {
     const nextEdge = isEdgeSharpenApplied ? appliedEdgeSharpenStrength : 0;
     const nextFringe = isFringeCleanupApplied ? appliedFringeCleanupStrength : 0;
-    await applyEnhancement(0, nextEdge, nextFringe, 'Menghapus sharpening detail RGB…');
+    await applyEnhancement(0, nextEdge, nextFringe, 'Menghapus penajaman detail warna…');
   }
 
   async function resetEdgeSharpening() {
     const nextRgb = isSharpenApplied ? appliedSharpenStrength : 0;
     const nextFringe = isFringeCleanupApplied ? appliedFringeCleanupStrength : 0;
-    await applyEnhancement(nextRgb, 0, nextFringe, 'Mengembalikan ketajaman tepi ke hasil dasar…');
+    await applyEnhancement(nextRgb, 0, nextFringe, 'Mengembalikan ketajaman tepi ke hasil awal…');
   }
 
   async function resetFringeCleanup() {
     const nextRgb = isSharpenApplied ? appliedSharpenStrength : 0;
     const nextEdge = isEdgeSharpenApplied ? appliedEdgeSharpenStrength : 0;
-    await applyEnhancement(nextRgb, nextEdge, 0, 'Mengembalikan warna tepi ke hasil dasar…');
+    await applyEnhancement(nextRgb, nextEdge, 0, 'Mengembalikan warna tepi ke hasil awal…');
   }
 
   async function buildModnetAlphaCache(width, height) {
@@ -2136,7 +2124,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
     }
 
     if (bestStart < 0 || bestLength < Math.max(30, count * 0.0005)) {
-      throw new Error('Area foreground utama tidak cukup jelas untuk Solid Subject Protection. Gunakan alat Pulihkan Objek Terhapus pada area yang hilang.');
+      throw new Error('Area foreground utama tidak cukup jelas untuk Perlindungan Area Solid. Gunakan alat Pulihkan Objek Terhapus pada area yang hilang.');
     }
 
     let largestMask = new Uint8Array(count);
@@ -2248,10 +2236,10 @@ select:disabled{opacity:.62;cursor:not-allowed}
       const dims = `${out.width.toLocaleString('id-ID')} × ${out.height.toLocaleString('id-ID')} px`;
       afterResolution.textContent = dims; sizeInfo.textContent = formatBytes(finalBlob.size);
       setProgress(100, 'Brush alpha solid selesai');
-      const modeLabel = action === 'delete' ? 'Delete alpha' : (action === 'transparency' ? `Transparansi ${solidTransparency.value}%` : 'Pulihkan opacity');
-      setStatus(`${modeLabel} diterapkan dengan brush ${brushMode === 'hard' ? 'Solid' : 'Soft'}.`);
-      matteHelp.textContent = keepToolActive ? `${modeLabel} diterapkan. Brush tetap aktif untuk sapuan berikutnya.` : `${modeLabel} selesai. Hasil alpha tersimpan.`;
-      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: `Solid Subject Protection · ${modeLabel}` });
+      const modeLabel = action === 'delete' ? 'Hapus alpha' : (action === 'transparency' ? `Transparansi ${solidTransparency.value}%` : 'Pulihkan opasitas');
+      setStatus(`${modeLabel} diterapkan dengan kuas ${brushMode === 'hard' ? 'Tegas' : 'Lembut'}.`);
+      matteHelp.textContent = keepToolActive ? `${modeLabel} diterapkan. Kuas tetap aktif untuk sapuan berikutnya.` : `${modeLabel} selesai. Hasil alpha tersimpan.`;
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: `Perlindungan Area Solid · ${modeLabel}` });
       if (!keepToolActive) deactivateMatteTool();
     } catch (error) {
       logError('Gagal menerapkan brush alpha solid', error);
@@ -2284,7 +2272,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       await pushMatteHistory({
         snapshots: { solid: { before: beforeSolidMask, after: afterSolidMask } },
         activeType: 'solid',
-        label: 'Solid Subject Protection mask',
+        label: 'Perlindungan Area Solid mask',
       });
       matteSelectedPixels = countSelectedPixels();
       updateMatteSelectionUI(false);
@@ -2295,12 +2283,12 @@ select:disabled{opacity:.62;cursor:not-allowed}
       matteSelectedPixels = countSelectedPixels();
       updateMatteSelectionUI(true);
       redrawMatteOverlayFromSelection();
-      setStatus(`Solid Subject Protection diterapkan ${solidProtectStrength.value}% pada area inti foreground terbesar. Kontrol Alpha Matting tetap terpisah.`);
+      setStatus(`Perlindungan Area Solid diterapkan ${solidProtectStrength.value}% pada area inti foreground terbesar. Kontrol Perbaikan Alpha tetap terpisah.`);
     } catch (error) {
       solidBrushAction = previousAction;
       updateSolidBrushActionButtons(previousAction);
       activeSelectionType = previousSelectionType;
-      logError('Solid Subject Protection gagal', error);
+      logError('Perlindungan Area Solid gagal', error);
     }
   }
 
@@ -2358,7 +2346,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       redrawMatteOverlayFromSelection();
       if (!keepToolActive) deactivateMatteTool();
       matteHelp.textContent = keepToolActive
-        ? `Pulihkan objek otomatis diterapkan ${Math.round(strength * 100)}%. Brush tetap aktif untuk sapuan berikutnya.`
+        ? `Pulihkan objek otomatis diterapkan ${Math.round(strength * 100)}%. Kuas tetap aktif untuk sapuan berikutnya.`
         : `Area objek dipulihkan ${Math.round(strength * 100)}%. Bekas sapuan langsung hilang; hasil pemulihan tetap tersimpan.`;
       updateSharpenControls();
       downloadBtn.classList.remove('hidden'); downloadBtn.disabled = false;
@@ -2380,7 +2368,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
   async function applyBackgroundBrush(keepToolActive = false) {
     if (!baseIsnetBlob || !backgroundSelectionCanvas || !matteSelectedPixels || isProcessing) return;
     const strength = Math.max(0, Math.min(100, Number(matteStrength.value))) / 100;
-    if (strength <= 0) { if (!showBrushPreview) redrawMatteOverlayFromSelection(); setStatus('Naikkan intensitas Background Brush di atas 0%.', true); return; }
+    if (strength <= 0) { if (!showBrushPreview) redrawMatteOverlayFromSelection(); setStatus('Naikkan intensitas Kuas Hapus Latar di atas 0%.', true); return; }
     const historyBefore = captureResultHistoryState();
     setBusy(true);
     setProgress(12, 'Menghapus area background yang dipilih…');
@@ -2407,7 +2395,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       const canvas = document.createElement('canvas');
       canvas.width = width; canvas.height = height;
       canvas.getContext('2d').putImageData(output, 0, 0);
-      const finalBlob = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal membuat PNG hasil Background Brush.')), 'image/png'));
+      const finalBlob = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal membuat PNG hasil Kuas Hapus Latar.')), 'image/png'));
       backgroundStrengthApplied = Math.max(backgroundStrengthApplied, strength * 100);
       mattingResultBlob = finalBlob;
       resultBlob = finalBlob;
@@ -2425,11 +2413,11 @@ select:disabled{opacity:.62;cursor:not-allowed}
       const dims = `${width.toLocaleString('id-ID')} × ${height.toLocaleString('id-ID')} px`;
       afterResolution.textContent = dims; sizeInfo.textContent = formatBytes(finalBlob.size);
       setProgress(100, 'Area background dihapus');
-      setStatus(`Background Brush diterapkan ${Math.round(strength * 100)}% pada area yang dipilih.`);
-      matteHelp.textContent = keepToolActive ? 'Background Brush otomatis diterapkan. Brush tetap aktif untuk sapuan berikutnya.' : 'Bekas sapuan merah langsung hilang; hasil penghapusan tetap tersimpan.';
-      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Background Brush' });
+      setStatus(`Kuas Hapus Latar diterapkan ${Math.round(strength * 100)}% pada area yang dipilih.`);
+      matteHelp.textContent = keepToolActive ? 'Kuas Hapus Latar otomatis diterapkan. Kuas tetap aktif untuk sapuan berikutnya.' : 'Bekas sapuan merah langsung hilang; hasil penghapusan tetap tersimpan.';
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Kuas Hapus Latar' });
     } catch (error) {
-      logError('Gagal menerapkan Background Brush', error);
+      logError('Gagal menerapkan Kuas Hapus Latar', error);
     } finally {
       setBusy(false);
       if (!showBrushPreview) redrawMatteOverlayFromSelection();
@@ -2484,7 +2472,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
         const baseAlpha = base[i + 3];
         const matteValue = matteAlpha[pixel];
         let nextAlpha = Math.round(baseAlpha * (1 - selectionWeight) + matteValue * selectionWeight);
-        // Apply cross-tool protections only where this Alpha Matting stroke
+        // Apply cross-tool protections only where this Perbaikan Alpha stroke
         // actually edits pixels. Else the previous restore/background result
         // would be applied a second time on every later tool switch.
         if (selectionWeight > 0 && restoreMaskData && restoreStrengthApplied > 0) {
@@ -2513,14 +2501,12 @@ select:disabled{opacity:.62;cursor:not-allowed}
       isFringeCleanupApplied = false;
       appliedFringeCleanupStrength = null;
       fringeCleanupStrength.value = '35';
-      sharpenEnabled.checked = false;
-      edgeSharpenEnabled.checked = false;
       updateAfterPreview(finalBlob, 'Hasil selective alpha matting');
       // Preserve the saved purple selection visualization after processing.
       redrawMatteOverlayFromSelection();
       if (!keepToolActive) deactivateMatteTool();
       matteHelp.textContent = keepToolActive
-        ? `Alpha Matting otomatis diterapkan ${Math.round(intensity * 100)}%. Brush tetap aktif untuk sapuan berikutnya.`
+        ? `Perbaikan Alpha otomatis diterapkan ${Math.round(intensity * 100)}%. Kuas tetap aktif untuk sapuan berikutnya.`
         : `Alpha matting selesai pada ${Math.round(intensity * 100)}%. Bekas kuas langsung hilang; hasil edit tetap tersimpan. Klik ikon alat yang sesuai untuk mengedit seleksi lagi.`;
       updateSharpenControls();
       downloadBtn.classList.remove('hidden');
@@ -2530,7 +2516,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
       sizeInfo.textContent = formatBytes(finalBlob.size);
       setProgress(100, 'Matting area terpilih selesai');
       setStatus(`Alpha matting ${Math.round(intensity * 100)}% otomatis diterapkan pada area sapuan.`);
-      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Selective Alpha Matting' });
+      await pushMatteHistory({ beforeResult: historyBefore, afterResult: captureResultHistoryState(), label: 'Selective Perbaikan Alpha' });
     } catch (error) {
       logError('Gagal menerapkan alpha matting selektif', error);
     } finally {
@@ -2558,10 +2544,10 @@ select:disabled{opacity:.62;cursor:not-allowed}
     grid.append(leftColumn, rightColumn);
     parent.insertBefore(grid, matte);
     const specs = [
-      [matte, 'Selective Alpha Matting', 'Pulihkan objek, hapus background, dan perhalus alpha', 'matte-feature', leftColumn],
-      [solid, 'Solid Subject Protection', 'Lindungi opacity area inti secara otomatis atau manual', 'solid-feature', rightColumn],
-      [sharpen, 'Detail Sharpening', 'Tingkatkan ketajaman detail RGB', 'sharpen-feature', leftColumn],
-      [edge, 'Edge Sharpening', 'Pertegas transisi alpha di tepi objek', 'edge-feature', rightColumn],
+      [matte, 'Perbaikan Alpha Selektif', 'Pulihkan objek, hapus latar, dan haluskan transparansi', 'matte-feature', leftColumn],
+      [solid, 'Perlindungan Area Solid', 'Pulihkan opasitas bagian inti subjek secara otomatis atau manual', 'solid-feature', rightColumn],
+      [sharpen, 'Penajaman Detail', 'Tingkatkan ketajaman detail objek', 'sharpen-feature', leftColumn],
+      [edge, 'Penajaman Tepi', 'Pertegas batas transparansi di tepi objek', 'edge-feature', rightColumn],
       [fringe, 'Bersihkan halo warna', 'Kurangi sisa warna background di pinggiran objek', 'fringe-feature', leftColumn]
     ];
     for (const [panel, title, subtitle, cls, column] of specs) {
@@ -2617,9 +2603,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
     isFringeCleanupApplied = false;
     appliedFringeCleanupStrength = null;
     fringeCleanupStrength.value = '35';
-    sharpenEnabled.checked = false;
     sharpenStrength.value = '35';
-    edgeSharpenEnabled.checked = false;
     edgeSharpenStrength.value = '30';
     updateSharpenControls();
     resetMatteTools();
@@ -2693,8 +2677,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
       isFringeCleanupApplied = false;
       appliedFringeCleanupStrength = null;
       fringeCleanupStrength.value = '35';
-      sharpenEnabled.checked = false;
-      edgeSharpenEnabled.checked = false;
       updateSharpenControls();
       if (afterObjectUrl) URL.revokeObjectURL(afterObjectUrl);
       const resultImage = showImage(afterWrap, result, 'Hasil background transparan', 'after');
@@ -2716,8 +2698,8 @@ select:disabled{opacity:.62;cursor:not-allowed}
       const engineLabel = selectedModel === 'isnet_fp16' ? 'ISNet FP16' : 'ISNet QUINT8';
       updateMatteSelectionUI();
       setStatus(matteSelectedPixels
-        ? `Selesai dengan ${engineLabel}. Seleksi yang dibuat sejak awal siap diproses dengan Alpha Matting.`
-        : `Selesai dengan ${engineLabel}. Kamu bisa menandai rambut/bulu sejak awal atau sekarang, lalu terapkan Alpha Matting.`);
+        ? `Selesai dengan ${engineLabel}. Seleksi yang dibuat sejak awal siap diproses dengan Perbaikan Alpha.`
+        : `Selesai dengan ${engineLabel}. Kamu bisa menandai rambut/bulu sejak awal atau sekarang, lalu terapkan Perbaikan Alpha.`);
       bitmap.close?.();
     } catch (e) {
       resultBlob = null;
@@ -2787,7 +2769,7 @@ select:disabled{opacity:.62;cursor:not-allowed}
   solidBrushRestoreBtn?.addEventListener('click', () => setSolidBrushAction('restore'));
   solidBrushDeleteBtn?.addEventListener('click', () => setSolidBrushAction('delete'));
   solidBrushTransparencyBtn?.addEventListener('click', () => setSolidBrushAction('transparency'));
-  solidTransparency?.addEventListener('input', () => { if (solidTransparencyValue) solidTransparencyValue.textContent = `${solidTransparency.value}%`; if (matteEditing && activeSelectionType === 'solidTransparency') matteHelp.textContent = `Brush transparansi aktif: area sapuan diarahkan ke transparansi ${solidTransparency.value}%.`; });
+  solidTransparency?.addEventListener('input', () => { if (solidTransparencyValue) solidTransparencyValue.textContent = `${solidTransparency.value}%`; if (matteEditing && activeSelectionType === 'solidTransparency') matteHelp.textContent = `Kuas transparansi aktif: area sapuan diarahkan ke transparansi ${solidTransparency.value}%.`; });
 
   matteEditBtn.addEventListener('click', () => {
     if (!matteSelectionCanvas || isProcessing) return;
@@ -2818,8 +2800,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
       isFringeCleanupApplied = false;
       appliedFringeCleanupStrength = null;
       fringeCleanupStrength.value = '35';
-      sharpenEnabled.checked = false;
-      edgeSharpenEnabled.checked = false;
       updateAfterPreview(baseIsnetBlob, 'Hasil background transparan');
       updateSharpenControls();
     }
@@ -2836,23 +2816,9 @@ select:disabled{opacity:.62;cursor:not-allowed}
     }, 'shared');
   });
 
-  sharpenEnabled.addEventListener('change', () => {
-    if (!sharpenEnabled.checked && isSharpenApplied) {
-      resetSharpening();
-      return;
-    }
-    updateSharpenControls();
-  });
   sharpenStrength.addEventListener('input', updateSharpenControls);
   applySharpenBtn.addEventListener('click', applySharpening);
   resetSharpenBtn.addEventListener('click', resetSharpening);
-  edgeSharpenEnabled.addEventListener('change', () => {
-    if (!edgeSharpenEnabled.checked && isEdgeSharpenApplied) {
-      resetEdgeSharpening();
-      return;
-    }
-    updateSharpenControls();
-  });
   edgeSharpenStrength.addEventListener('input', updateSharpenControls);
   applyEdgeSharpenBtn.addEventListener('click', applyEdgeSharpening);
   resetEdgeSharpenBtn.addEventListener('click', resetEdgeSharpening);
@@ -2885,7 +2851,6 @@ select:disabled{opacity:.62;cursor:not-allowed}
     modnetAlphaCacheSize = null;
     isSharpenApplied = false;
     appliedSharpenStrength = null;
-    sharpenEnabled.checked = false;
     sharpenStrength.value = '35';
     updateSharpenControls();
     resetMatteTools();
