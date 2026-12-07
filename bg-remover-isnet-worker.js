@@ -1,6 +1,6 @@
 /*
  * BG Remover Studio — ISNet Dedicated Worker
- * Must be served from the same origin and kept beside bg-remover-responsive-worker-v3.html.
+ * Must be served from the same origin and kept beside index.html.
  * No main-thread fallback is implemented by design.
  */
 let removeBackgroundPromise = null;
@@ -51,7 +51,8 @@ self.addEventListener('message', async (event) => {
     let usedDevice = requestedDevice;
     try {
       self.postMessage({
-        type: 'stage', id,
+        type: 'stage',
+        id,
         label: requestedDevice === 'gpu'
           ? 'ISNet berjalan pada GPU di Worker…'
           : 'ISNet berjalan pada CPU/WASM di Worker…'
@@ -63,7 +64,8 @@ self.addEventListener('message', async (event) => {
       if (requestedDevice !== 'gpu') throw firstError;
       usedDevice = 'cpu';
       self.postMessage({
-        type: 'stage', id,
+        type: 'stage',
+        id,
         label: `GPU Worker gagal (${firstError?.message || firstError}). Mencoba CPU/WASM di Worker…`
       });
       result = await run('cpu');
