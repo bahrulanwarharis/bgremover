@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BG Remover — Studio</title>
-<meta name="theme-color" content="#0c1020">
+<meta name="theme-color" content="#f7f9fc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -148,8 +148,8 @@
           </div>
           <div class="preview-tools">
             <div class="bg-switcher" id="bgPresetGroup" role="group" aria-label="Latar pratinjau hasil">
-              <button type="button" class="bg-swatch checker-dark active" data-bg="checker-dark" title="Latar checkerboard gelap" aria-label="Checkerboard gelap"></button>
-              <button type="button" class="bg-swatch checker-light" data-bg="checker-light" title="Latar checkerboard terang" aria-label="Checkerboard terang"></button>
+              <button type="button" class="bg-swatch checker-light active" data-bg="checker-light" title="Latar checkerboard terang" aria-label="Checkerboard terang"></button>
+              <button type="button" class="bg-swatch checker-dark" data-bg="checker-dark" title="Latar checkerboard gelap" aria-label="Checkerboard gelap"></button>
               <button type="button" class="bg-swatch solid-white" data-bg="solid-white" title="Latar putih" aria-label="Latar putih"></button>
               <button type="button" class="bg-swatch solid-black" data-bg="solid-black" title="Latar hitam" aria-label="Latar hitam"></button>
               <button type="button" class="bg-swatch chroma-green" data-bg="chroma-green" title="Latar hijau chroma" aria-label="Latar hijau chroma"></button>
@@ -199,7 +199,7 @@
                 <span class="preview-file-size" title="Estimasi ukuran file PNG"><strong id="sizeInfo">—</strong></span>
               </div>
             </div>
-            <div class="canvas-wrap" id="afterWrap">
+            <div class="canvas-wrap bg-checker-light" id="afterWrap">
               <div class="placeholder"><span class="placeholder-icon">✧</span>Hasil transparan akan tampil di sini.</div>
               <div class="brush-cursor-ring mirror" id="afterCursorRing" aria-hidden="true"></div>
             </div>
@@ -266,7 +266,7 @@
           </div>
 
           <div class="solid-subbar hidden" id="solidBrushSubbar">
-            <span style="font-size:11px;font-weight:700;color:#9de8fa;">Aksi Area Solid:</span>
+            <span class="subbar-label">Aksi Area Solid:</span>
             <div class="segmented" role="group" aria-label="Aksi brush area solid">
               <button type="button" id="solidBrushRestoreBtn" class="active" data-action="restore" aria-pressed="true" disabled>Pulihkan Opasitas</button>
               <button type="button" id="solidBrushDeleteBtn" data-action="delete" aria-pressed="false" disabled>Hapus Alpha</button>
@@ -280,7 +280,7 @@
           </div>
 
           <div class="wand-subbar hidden" id="magicWandSubbar">
-            <span style="font-size:11px;font-weight:700;color:#ffd08a;">Magic Wand:</span>
+            <span class="subbar-label">Magic Wand:</span>
             <div class="segmented" role="group" aria-label="Aksi klik Magic Wand">
               <button type="button" id="wandActionRemoveBtn" class="active" data-wand-action="remove" aria-pressed="true" disabled>Hapus Latar</button>
               <button type="button" id="wandActionRestoreBtn" data-wand-action="restore" aria-pressed="false" disabled>Pulihkan Objek</button>

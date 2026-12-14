@@ -146,10 +146,15 @@ const state = {
   strokeCanvas: null,
   masks: {},
   maskHasPixels: {},
+  maskPixelCounts: {},
+  maskAlphaCache: {},
   solidTransparencyTarget: null, // Uint8ClampedArray(w * h)
 
   // Brush & Tool State
   editing: false,
+  isComputing: false,
+  pendingCompositeTimer: null,
+  pendingCompositeDirty: false,
   activeToolKey: null,         // 'paint' | 'restore' | 'background' | 'solid' | 'wand' | 'erase' | null
   activeSelectionType: 'matte',
   lastMaskType: 'matte',
@@ -188,7 +193,7 @@ const state = {
   navDrag: null,
   spacePanHeld: false,
   isActual1to1: false,
-  previewBg: 'checker-dark',
+  previewBg: 'checker-light',
   previewCustomColor: '#3b82f6',
 };
 
@@ -669,7 +674,29 @@ function hasAnyMaskEdits() {
   return MASK_TYPES.some((t) => state.maskHasPixels[t]);
 }
 
-function recomputeMaskFlagsAndCount() {
+function invalidateMaskCache(types = MASK_TYPES) {
+  for (const t of types) {
+    state.maskAlphaCache[t] = null;
+  }
+}
+
+function countNonZeroAlpha(alpha) {
+  if (!alpha) return 0;
+  let c = 0;
+  for (let i = 0; i < alpha.length; i++) {
+    if (alpha[i] > 8) c++;
+  }
+  return c;
+}
+
+function updateMaskCountFromPatch(type, beforeAlpha, afterAlpha) {
+  const delta = countNonZeroAlpha(afterAlpha) - countNonZeroAlpha(beforeAlpha);
+  const next = Math.max(0, (state.maskPixelCounts[type] || 0) + delta);
+  state.maskPixelCounts[type] = next;
+  state.maskHasPixels[type] = next > 0;
+}
+
+function recomputeMaskFlagsAndCount(forceFullScan = false) {
   const totalPixels = state.imageWidth * state.imageHeight;
   if (!totalPixels) {
     dom.matteSelectionCount.textContent = 'Menunggu hasil BG removal';
@@ -682,13 +709,18 @@ function recomputeMaskFlagsAndCount() {
   for (const type of MASK_TYPES) {
     const canvas = state.masks[type];
     if (!canvas) {
+      state.maskPixelCounts[type] = 0;
       state.maskHasPixels[type] = false;
       continue;
     }
-    const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height).data;
-    let count = 0;
-    for (let i = 3; i < data.length; i += 4) {
-      if (data[i] > 8) count++;
+    let count = state.maskPixelCounts[type] ?? 0;
+    if (forceFullScan) {
+      const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height).data;
+      count = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] > 8) count++;
+      }
+      state.maskPixelCounts[type] = count;
     }
     state.maskHasPixels[type] = count > 0;
     totalModified += count;
@@ -711,6 +743,86 @@ function updateClearButtonState() {
   dom.matteClearBtn.disabled = !state.hasResult || state.isProcessing || state.historyBusy || !hasAnyMaskEdits();
 }
 
+// ---- Loading Spinner Cursor & Deferred Post-Brush Processing ----
+function setComputingCursor(active) {
+  state.isComputing = active;
+  document.body.classList.toggle('is-computing', active);
+  state.beforeStage?.classList.toggle('is-computing', active);
+  dom.beforeCursorRing.classList.toggle('loading', active);
+  if (active && state.lastPointerClient) {
+    dom.beforeCursorRing.style.display = 'block';
+    const wrapRect = dom.beforeWrap.getBoundingClientRect();
+    dom.beforeCursorRing.style.left = `${state.lastPointerClient.x - wrapRect.left}px`;
+    dom.beforeCursorRing.style.top = `${state.lastPointerClient.y - wrapRect.top}px`;
+    dom.afterCursorRing.style.display = 'none';
+  } else if (!active && state.lastPointerClient) {
+    updateCursorRings(state.lastPointerClient.x, state.lastPointerClient.y);
+  } else if (!active) {
+    hideCursorRings();
+  }
+}
+
+function waitForPaint() {
+  return new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 16)))
+  );
+}
+
+function cancelPendingCompositeTimer() {
+  if (state.pendingCompositeTimer !== null) {
+    clearTimeout(state.pendingCompositeTimer);
+    state.pendingCompositeTimer = null;
+  }
+}
+
+async function runPendingCompositeNow() {
+  cancelPendingCompositeTimer();
+  if (!state.pendingCompositeDirty || !state.hasResult) return;
+  state.pendingCompositeDirty = false;
+  const needsModnet = state.maskHasPixels.matte && !state.modnetAlphaCache;
+
+  setComputingCursor(true);
+  if (needsModnet) {
+    updateBusyState(true);
+    setProgress(5, 'Menyiapkan MODNet di Worker…');
+  }
+  setStatus(needsModnet ? 'Menyiapkan MODNet untuk menghaluskan rambut…' : 'Memproses sapuan kuas…');
+  await waitForPaint();
+
+  try {
+    await recomputeCompositeAndRender();
+    if (needsModnet) {
+      setProgress(100, 'Selesai');
+      setStatus('Haluskan Rambut (MODNet) diterapkan.');
+    } else {
+      setStatus('Sapuan kuas selesai diterapkan.');
+    }
+  } catch (err) {
+    if (!err?.cancelled) logError('Gagal memproses sapuan kuas', err);
+  } finally {
+    setComputingCursor(false);
+    if (needsModnet) updateBusyState(false);
+  }
+}
+
+function schedulePostBrushComposite() {
+  state.pendingCompositeDirty = true;
+  cancelPendingCompositeTimer();
+  setStatus('Sapuan dicatat — memproses otomatis setelah selesai menyapu…');
+  state.pendingCompositeTimer = setTimeout(() => {
+    state.pendingCompositeTimer = null;
+    if (!state.pointerDown) {
+      runPendingCompositeNow();
+    }
+  }, 260);
+}
+
+async function flushPendingComposite() {
+  if (state.pendingCompositeTimer !== null || state.pendingCompositeDirty) {
+    await runPendingCompositeNow();
+  }
+}
+
 // ---- GPU-Composited Mask Overlay (Zero getImageData) ----
 function redrawOverlay() {
   const overlay = state.overlayCanvas;
@@ -720,7 +832,7 @@ function redrawOverlay() {
   const h = overlay.height;
   ctx.clearRect(0, 0, w, h);
 
-  if (!state.showMaskPreview && !state.pointerDown) {
+  if (!state.showMaskPreview) {
     overlay.style.opacity = '0';
     return;
   }
@@ -728,46 +840,21 @@ function redrawOverlay() {
   const tint = state.tintCanvas;
   const tintCtx = tint.getContext('2d');
 
-  if (state.showMaskPreview) {
-    for (const type of MASK_TYPES) {
-      if (!state.maskHasPixels[type]) continue;
-      const mask = state.masks[type];
-      if (!mask) continue;
-      tintCtx.globalCompositeOperation = 'source-over';
-      tintCtx.clearRect(0, 0, w, h);
-      tintCtx.drawImage(mask, 0, 0);
-      tintCtx.globalCompositeOperation = 'source-in';
-      tintCtx.fillStyle = MASK_COLORS[type];
-      tintCtx.fillRect(0, 0, w, h);
+  for (const type of MASK_TYPES) {
+    if (!state.maskHasPixels[type]) continue;
+    const mask = state.masks[type];
+    if (!mask) continue;
+    tintCtx.globalCompositeOperation = 'source-over';
+    tintCtx.clearRect(0, 0, w, h);
+    tintCtx.drawImage(mask, 0, 0);
+    tintCtx.globalCompositeOperation = 'source-in';
+    tintCtx.fillStyle = MASK_COLORS[type];
+    tintCtx.fillRect(0, 0, w, h);
 
-      ctx.save();
-      ctx.globalAlpha = 0.56;
-      ctx.drawImage(tint, 0, 0);
-      ctx.restore();
-    }
-  }
-
-  // Live in-progress stroke preview
-  if (state.pointerDown && state.strokeCanvas) {
-    if (state.activeToolKey === 'erase') {
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.drawImage(state.strokeCanvas, 0, 0);
-      ctx.restore();
-    } else {
-      const strength = getActiveStrokeStrength();
-      tintCtx.globalCompositeOperation = 'source-over';
-      tintCtx.clearRect(0, 0, w, h);
-      tintCtx.drawImage(state.strokeCanvas, 0, 0);
-      tintCtx.globalCompositeOperation = 'source-in';
-      tintCtx.fillStyle = MASK_COLORS[state.activeSelectionType] || MASK_COLORS.matte;
-      tintCtx.fillRect(0, 0, w, h);
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(0.2, 0.56 * strength);
-      ctx.drawImage(tint, 0, 0);
-      ctx.restore();
-    }
+    ctx.save();
+    ctx.globalAlpha = 0.56;
+    ctx.drawImage(tint, 0, 0);
+    ctx.restore();
   }
 
   overlay.style.opacity = '1';
@@ -780,26 +867,39 @@ function getActiveStrokeStrength() {
   return (state.toolStrengths[state.activeSelectionType] ?? 100) / 100;
 }
 
-// ---- Brush Drawing ----
-function drawBrushDab(ctx, x, y, radius, mode) {
+// ---- Ultra-Lightweight Live Brush Drawing (Zero Overlay Redraw During Drag) ----
+function drawBrushDab(ctx, x, y, radius, mode, colorCss = '255, 255, 255') {
   ctx.save();
   ctx.globalCompositeOperation = 'source-over';
   if (mode === 'hard') {
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = `rgb(${colorCss})`;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
   } else {
     const grad = ctx.createRadialGradient(x, y, Math.max(1, radius * 0.25), x, y, radius);
-    grad.addColorStop(0, 'rgba(255,255,255,1)');
-    grad.addColorStop(0.7, 'rgba(255,255,255,0.88)');
-    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    grad.addColorStop(0, `rgba(${colorCss}, 1)`);
+    grad.addColorStop(0.7, `rgba(${colorCss}, 0.88)`);
+    grad.addColorStop(1, `rgba(${colorCss}, 0)`);
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
+}
+
+function getLiveStrokeRgb() {
+  if (state.activeToolKey === 'erase') return '255, 255, 255';
+  const map = {
+    matte: '151, 112, 255',
+    restore: '63, 220, 145',
+    background: '255, 105, 130',
+    solid: '70, 205, 235',
+    solidDelete: '255, 105, 130',
+    solidTransparency: '160, 130, 255',
+  };
+  return map[state.activeSelectionType] || '151, 112, 255';
 }
 
 function expandStrokeBounds(x, y, radius) {
@@ -822,25 +922,25 @@ function paintStrokeSegment(point) {
   if (!state.strokeCanvas) return;
   const ctx = state.strokeCanvas.getContext('2d');
   const radius = Number(dom.globalBrushSize.value) / 2;
+  const colorCss = getLiveStrokeRgb();
 
   if (state.lastPoint) {
     const dx = point.x - state.lastPoint.x;
     const dy = point.y - state.lastPoint.y;
     const dist = Math.hypot(dx, dy);
-    const steps = Math.max(1, Math.ceil(dist / Math.max(2, radius * 0.22)));
+    const steps = Math.max(1, Math.ceil(dist / Math.max(2, radius * 0.25)));
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
       const px = state.lastPoint.x + dx * t;
       const py = state.lastPoint.y + dy * t;
-      drawBrushDab(ctx, px, py, radius, state.brushMode);
+      drawBrushDab(ctx, px, py, radius, state.brushMode, colorCss);
       expandStrokeBounds(px, py, radius);
     }
   } else {
-    drawBrushDab(ctx, point.x, point.y, radius, state.brushMode);
+    drawBrushDab(ctx, point.x, point.y, radius, state.brushMode, colorCss);
     expandStrokeBounds(point.x, point.y, radius);
   }
   state.lastPoint = point;
-  redrawOverlay();
 }
 
 // ---- Bounding-Box Patch Undo/Redo (Instant & Memory-Efficient) ----
@@ -941,20 +1041,26 @@ function updateHistoryButtons() {
 
 async function applyHistoryStep(direction) {
   if (state.historyBusy || state.isProcessing || !state.hasResult) return;
+  await flushPendingComposite();
   const isUndo = direction === 'undo';
   if (isUndo ? state.historyIndex <= 0 : state.historyIndex >= state.history.length) return;
 
   const entry = isUndo ? state.history[state.historyIndex - 1] : state.history[state.historyIndex];
   const phase = isUndo ? 'before' : 'after';
+  const prevPhase = isUndo ? 'after' : 'before';
 
   state.historyBusy = true;
   updateHistoryButtons();
+  setComputingCursor(true);
+  await waitForPaint();
   try {
     if (entry.maskPatches) {
       for (const [type, pair] of Object.entries(entry.maskPatches)) {
         const canvas = state.masks[type];
         if (canvas && pair[phase]) {
           applyAlphaPatch(canvas, entry.bounds, pair[phase]);
+          updateMaskCountFromPatch(type, pair[prevPhase], pair[phase]);
+          invalidateMaskCache([type]);
         }
       }
     }
@@ -967,13 +1073,14 @@ async function applyHistoryStep(direction) {
     if (isUndo) state.historyIndex--;
     else state.historyIndex++;
 
-    recomputeMaskFlagsAndCount();
+    recomputeMaskFlagsAndCount(false);
     redrawOverlay();
     await recomputeCompositeAndRender();
     setStatus(`${isUndo ? 'Undo' : 'Redo'}: ${entry.label} ${isUndo ? 'dibatalkan' : 'dipulihkan'}.`);
   } catch (err) {
     logError(`Gagal ${isUndo ? 'Undo' : 'Redo'}`, err);
   } finally {
+    setComputingCursor(false);
     state.historyBusy = false;
     updateHistoryButtons();
     updateEnhancementControls();
@@ -983,20 +1090,30 @@ async function applyHistoryStep(direction) {
 
 // ---- Non-Destructive Pixel Compositor ----
 function readMaskAlpha(type, featherPx = 0) {
-  if (!state.maskHasPixels[type]) return null;
+  if (!state.maskHasPixels[type]) {
+    state.maskAlphaCache[type] = null;
+    return null;
+  }
+  if (state.maskAlphaCache[type]) {
+    return state.maskAlphaCache[type];
+  }
   const maskCanvas = state.masks[type];
   if (!maskCanvas) return null;
   const w = state.imageWidth;
   const h = state.imageHeight;
+  let data;
   if (featherPx > 0) {
     const temp = makeCanvas(w, h);
     const tCtx = temp.getContext('2d', { willReadFrequently: true });
     tCtx.filter = `blur(${featherPx}px)`;
     tCtx.drawImage(maskCanvas, 0, 0);
     tCtx.filter = 'none';
-    return tCtx.getImageData(0, 0, w, h).data;
+    data = tCtx.getImageData(0, 0, w, h).data;
+  } else {
+    data = maskCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
   }
-  return maskCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+  state.maskAlphaCache[type] = data;
+  return data;
 }
 
 function applyEnhancementsToImageData(inputImageData) {
@@ -1348,10 +1465,13 @@ async function buildSolidCoreAlpha(baseImageData) {
 
 async function runAutoSolidProtection() {
   if (!state.hasResult || state.isProcessing) return;
+  await flushPendingComposite();
   const strength = Number(dom.solidProtectStrength.value) / 100;
   updateBusyState(true);
+  setComputingCursor(true);
   setProgress(15, 'Menganalisis area inti objek…');
   setStatus('Mencari area inti subjek untuk proteksi opasitas…');
+  await waitForPaint();
 
   try {
     const coreCanvas = await buildSolidCoreAlpha(state.basePixels);
@@ -1366,13 +1486,15 @@ async function runAutoSolidProtection() {
     sCtx.restore();
 
     const afterSolid = extractAlphaPatch(state.masks.solid, bounds);
+    updateMaskCountFromPatch('solid', beforeSolid, afterSolid);
+    invalidateMaskCache(['solid']);
     pushHistory({
       bounds,
       maskPatches: { solid: { before: beforeSolid, after: afterSolid } },
       label: `Proteksi Area Solid (${Math.round(strength * 100)}%)`,
     });
 
-    recomputeMaskFlagsAndCount();
+    recomputeMaskFlagsAndCount(false);
     redrawOverlay();
     await recomputeCompositeAndRender();
     setProgress(100, 'Selesai');
@@ -1380,6 +1502,7 @@ async function runAutoSolidProtection() {
   } catch (err) {
     logError('Proteksi Area Solid gagal', err);
   } finally {
+    setComputingCursor(false);
     updateBusyState(false);
   }
 }
@@ -1481,7 +1604,7 @@ function selectBrushTool(toolKey) {
   }
   state.beforeStage?.classList.add('editing');
   state.beforeStage?.classList.toggle('wand-mode', toolKey === 'wand');
-  if (toolKey === 'wand') hideCursorRings();
+  if (toolKey === 'wand' && !state.isComputing) hideCursorRings();
   updateBusyState(state.isProcessing);
   syncStrengthSliderToTool();
   recomputeMaskFlagsAndCount();
@@ -1502,7 +1625,7 @@ function deactivateBrushTools() {
     btn.classList.remove('active');
   }
   updateBusyState(state.isProcessing);
-  hideCursorRings();
+  if (!state.isComputing) hideCursorRings();
   dom.matteHelp.textContent = getToolHelpText();
 }
 
@@ -1551,6 +1674,15 @@ function hideCursorRings() {
 }
 
 function updateCursorRings(clientX, clientY) {
+  if (state.isComputing) {
+    const wrapRect = dom.beforeWrap.getBoundingClientRect();
+    dom.beforeCursorRing.style.display = 'block';
+    dom.beforeCursorRing.classList.add('loading');
+    dom.beforeCursorRing.style.left = `${clientX - wrapRect.left}px`;
+    dom.beforeCursorRing.style.top = `${clientY - wrapRect.top}px`;
+    dom.afterCursorRing.style.display = 'none';
+    return;
+  }
   if (!state.editing || state.activeToolKey === 'wand' || state.spacePanHeld || !state.beforeStage || !state.afterStage) {
     hideCursorRings();
     return;
@@ -1605,14 +1737,19 @@ function initializeEditorForResult(baseBlob, sourceFile) {
     // Initialize masks
     state.masks = {};
     state.maskHasPixels = {};
+    state.maskPixelCounts = {};
+    state.maskAlphaCache = {};
     for (const type of MASK_TYPES) {
       state.masks[type] = makeCanvas(w, h);
       state.maskHasPixels[type] = false;
+      state.maskPixelCounts[type] = 0;
+      state.maskAlphaCache[type] = null;
     }
     state.solidTransparencyTarget = new Uint8ClampedArray(w * h);
     state.solidTransparencyTarget.fill(128);
     state.tintCanvas = makeCanvas(w, h);
     state.strokeCanvas = makeCanvas(w, h);
+    state.strokeCanvas.className = 'live-stroke-overlay';
 
     // Build AFTER canvas stage
     const afterCanvas = makeCanvas(w, h);
@@ -1630,13 +1767,15 @@ function initializeEditorForResult(baseBlob, sourceFile) {
     dom.afterWrap.replaceChildren(afterStage, dom.afterCursorRing);
     fitStageToViewport(afterStage, w, h);
 
-    // Build overlay canvas on BEFORE stage
+    // Build overlay + live stroke canvases on BEFORE stage
     if (state.overlayCanvas?.parentNode) state.overlayCanvas.remove();
+    const existingLive = state.beforeStage.querySelector('.live-stroke-overlay');
+    if (existingLive) existingLive.remove();
     const overlay = makeCanvas(w, h);
     overlay.className = 'mask-overlay';
     overlay.setAttribute('aria-label', 'Area seleksi kuas');
     state.overlayCanvas = overlay;
-    state.beforeStage.appendChild(overlay);
+    state.beforeStage.append(overlay, state.strokeCanvas);
     attachOverlayPointerHandlers(overlay);
 
     state.hasResult = true;
@@ -1671,6 +1810,7 @@ function attachOverlayPointerHandlers(overlay) {
   overlay.addEventListener('pointerdown', (event) => {
     if (!state.editing || state.isProcessing || state.spacePanHeld || event.button !== 0) return;
     event.preventDefault();
+    cancelPendingCompositeTimer();
     const pt = toImagePoint(event);
     if (state.activeToolKey === 'wand') {
       applyMagicWandAt(pt.x, pt.y);
@@ -1680,6 +1820,7 @@ function attachOverlayPointerHandlers(overlay) {
     state.pointerDown = true;
     state.lastPoint = null;
     state.strokeBounds = null;
+    state.strokeCanvas.classList.toggle('is-erase', state.activeToolKey === 'erase');
     state.strokeCanvas.getContext('2d').clearRect(0, 0, state.imageWidth, state.imageHeight);
     paintStrokeSegment(pt);
     updateCursorRings(event.clientX, event.clientY);
@@ -1782,7 +1923,9 @@ function attachOverlayPointerHandlers(overlay) {
 
     for (const t of affectedTypes) {
       maskPatches[t].after = extractAlphaPatch(state.masks[t], bounds);
+      updateMaskCountFromPatch(t, maskPatches[t].before, maskPatches[t].after);
     }
+    invalidateMaskCache(affectedTypes);
 
     const labels = {
       matte: 'Kuas Haluskan Rambut',
@@ -1800,25 +1943,11 @@ function attachOverlayPointerHandlers(overlay) {
     });
 
     state.strokeCanvas.getContext('2d').clearRect(0, 0, state.imageWidth, state.imageHeight);
-    recomputeMaskFlagsAndCount();
+    recomputeMaskFlagsAndCount(false);
     redrawOverlay();
 
-    // Recompute composite (async only if MODNet hasn't loaded yet)
-    if (targetType === 'matte' && !state.modnetAlphaCache && !isErase) {
-      updateBusyState(true);
-      setProgress(5, 'Menyiapkan MODNet di Worker…');
-      try {
-        await recomputeCompositeAndRender();
-        setProgress(100, 'Selesai');
-        setStatus('Haluskan Rambut (MODNet) diterapkan.');
-      } catch (err) {
-        if (!err?.cancelled) logError('Gagal menjalankan MODNet', err);
-      } finally {
-        updateBusyState(false);
-      }
-    } else {
-      await recomputeCompositeAndRender();
-    }
+    // Defer heavy compositing until brushing stops so multiple strokes feel silky smooth.
+    schedulePostBrushComposite();
   };
 
   overlay.addEventListener('pointerup', finishStroke);
@@ -1829,184 +1958,203 @@ function attachOverlayPointerHandlers(overlay) {
 // ---- Magic Wand Selection (Contiguous BFS or Global Color Match) ----
 async function applyMagicWandAt(imageX, imageY) {
   if (!state.hasResult || !state.sourcePixels || state.isProcessing) return;
-  const w = state.imageWidth;
-  const h = state.imageHeight;
-  const sx = Math.max(0, Math.min(w - 1, Math.floor(imageX)));
-  const sy = Math.max(0, Math.min(h - 1, Math.floor(imageY)));
-  const src = state.sourcePixels.data;
-  const seedIdx = sy * w + sx;
-  const seedOffset = seedIdx * 4;
-  const r0 = src[seedOffset];
-  const g0 = src[seedOffset + 1];
-  const b0 = src[seedOffset + 2];
+  await flushPendingComposite();
+  setComputingCursor(true);
+  setStatus('Magic Wand memproses seleksi warna…');
+  await waitForPaint();
+  try {
+    const w = state.imageWidth;
+    const h = state.imageHeight;
+    const sx = Math.max(0, Math.min(w - 1, Math.floor(imageX)));
+    const sy = Math.max(0, Math.min(h - 1, Math.floor(imageY)));
+    const src = state.sourcePixels.data;
+    const seedIdx = sy * w + sx;
+    const seedOffset = seedIdx * 4;
+    const r0 = src[seedOffset];
+    const g0 = src[seedOffset + 1];
+    const b0 = src[seedOffset + 2];
 
-  const tolerance = Math.max(1, Math.min(100, Number(dom.wandTolerance.value) || 28));
-  const tol = (tolerance / 100) * 255 * 1.15;
-  const tolSq = tol * tol;
-  const softStart = tol * 0.85;
-  const contiguous = dom.wandContiguous.checked;
+    const tolerance = Math.max(1, Math.min(100, Number(dom.wandTolerance.value) || 28));
+    const tol = (tolerance / 100) * 255 * 1.15;
+    const tolSq = tol * tol;
+    const softStart = tol * 0.85;
+    const contiguous = dom.wandContiguous.checked;
 
-  const total = w * h;
-  const selAlpha = new Uint8ClampedArray(total);
-  let minX = w, minY = h, maxX = -1, maxY = -1;
-  let selectedCount = 0;
+    const total = w * h;
+    const selAlpha = new Uint8ClampedArray(total);
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    let selectedCount = 0;
 
-  const matchPixel = (idx) => {
-    const o = idx * 4;
-    const dr = src[o] - r0;
-    const dg = src[o + 1] - g0;
-    const db = src[o + 2] - b0;
-    const distSq = (dr * dr + dg * dg + db * db) / 3;
-    if (distSq > tolSq) return 0;
-    const dist = Math.sqrt(distSq);
-    if (dist <= softStart) return 255;
-    return Math.max(1, Math.round(255 * (1 - (dist - softStart) / Math.max(1, tol - softStart))));
-  };
+    const matchPixel = (idx) => {
+      const o = idx * 4;
+      const dr = src[o] - r0;
+      const dg = src[o + 1] - g0;
+      const db = src[o + 2] - b0;
+      const distSq = (dr * dr + dg * dg + db * db) / 3;
+      if (distSq > tolSq) return 0;
+      const dist = Math.sqrt(distSq);
+      if (dist <= softStart) return 255;
+      return Math.max(1, Math.round(255 * (1 - (dist - softStart) / Math.max(1, tol - softStart))));
+    };
 
-  if (contiguous) {
-    const visited = new Uint8Array(total);
-    const queue = new Int32Array(total);
-    let head = 0;
-    let tail = 0;
-    visited[seedIdx] = 1;
-    queue[tail++] = seedIdx;
+    if (contiguous) {
+      const visited = new Uint8Array(total);
+      const queue = new Int32Array(total);
+      let head = 0;
+      let tail = 0;
+      visited[seedIdx] = 1;
+      queue[tail++] = seedIdx;
 
-    while (head < tail) {
-      const idx = queue[head++];
-      const weight = matchPixel(idx);
-      if (weight <= 0) continue;
+      while (head < tail) {
+        const idx = queue[head++];
+        const weight = matchPixel(idx);
+        if (weight <= 0) continue;
 
-      selAlpha[idx] = weight;
-      selectedCount++;
-      const x = idx % w;
-      const y = (idx / w) | 0;
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
+        selAlpha[idx] = weight;
+        selectedCount++;
+        const x = idx % w;
+        const y = (idx / w) | 0;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
 
-      if (x > 0 && !visited[idx - 1]) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
-      if (x + 1 < w && !visited[idx + 1]) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
-      if (y > 0 && !visited[idx - w]) { visited[idx - w] = 1; queue[tail++] = idx - w; }
-      if (y + 1 < h && !visited[idx + w]) { visited[idx + w] = 1; queue[tail++] = idx + w; }
-    }
-  } else {
-    for (let idx = 0; idx < total; idx++) {
-      const weight = matchPixel(idx);
-      if (weight <= 0) continue;
-      selAlpha[idx] = weight;
-      selectedCount++;
-      const x = idx % w;
-      const y = (idx / w) | 0;
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-  }
-
-  if (!selectedCount || maxX < minX || maxY < minY) {
-    setStatus('Magic Wand: tidak ada area warna serupa yang cocok pada titik tersebut.');
-    return;
-  }
-
-  const bounds = { x0: minX, y0: minY, x1: maxX + 1, y1: maxY + 1 };
-  const bw = bounds.x1 - bounds.x0;
-  const bh = bounds.y1 - bounds.y0;
-
-  // Write bounding box selection into strokeCanvas
-  const patchImg = new ImageData(bw, bh);
-  const pd = patchImg.data;
-  for (let row = 0; row < bh; row++) {
-    const srcRow = (bounds.y0 + row) * w + bounds.x0;
-    for (let col = 0; col < bw; col++) {
-      const a = selAlpha[srcRow + col];
-      if (a > 0) {
-        const di = (row * bw + col) * 4;
-        pd[di] = 255;
-        pd[di + 1] = 255;
-        pd[di + 2] = 255;
-        pd[di + 3] = a;
+        if (x > 0 && !visited[idx - 1]) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
+        if (x + 1 < w && !visited[idx + 1]) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
+        if (y > 0 && !visited[idx - w]) { visited[idx - w] = 1; queue[tail++] = idx - w; }
+        if (y + 1 < h && !visited[idx + w]) { visited[idx + w] = 1; queue[tail++] = idx + w; }
+      }
+    } else {
+      for (let idx = 0; idx < total; idx++) {
+        const weight = matchPixel(idx);
+        if (weight <= 0) continue;
+        selAlpha[idx] = weight;
+        selectedCount++;
+        const x = idx % w;
+        const y = (idx / w) | 0;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
       }
     }
+
+    if (!selectedCount || maxX < minX || maxY < minY) {
+      setStatus('Magic Wand: tidak ada area warna serupa yang cocok pada titik tersebut.');
+      return;
+    }
+
+    const bounds = { x0: minX, y0: minY, x1: maxX + 1, y1: maxY + 1 };
+    const bw = bounds.x1 - bounds.x0;
+    const bh = bounds.y1 - bounds.y0;
+
+    const patchImg = new ImageData(bw, bh);
+    const pd = patchImg.data;
+    for (let row = 0; row < bh; row++) {
+      const srcRow = (bounds.y0 + row) * w + bounds.x0;
+      for (let col = 0; col < bw; col++) {
+        const a = selAlpha[srcRow + col];
+        if (a > 0) {
+          const di = (row * bw + col) * 4;
+          pd[di] = 255;
+          pd[di + 1] = 255;
+          pd[di + 2] = 255;
+          pd[di + 3] = a;
+        }
+      }
+    }
+    const sCtx = state.strokeCanvas.getContext('2d');
+    sCtx.clearRect(0, 0, w, h);
+    sCtx.putImageData(patchImg, bounds.x0, bounds.y0);
+
+    const isRestore = state.wandAction === 'restore';
+    const targetType = isRestore ? 'restore' : 'background';
+    const oppositeType = isRestore ? 'background' : 'restore';
+    const strength = (state.toolStrengths[targetType] ?? 100) / 100;
+
+    const affectedTypes = [targetType];
+    if (state.maskHasPixels[oppositeType]) affectedTypes.push(oppositeType);
+
+    const maskPatches = {};
+    for (const t of affectedTypes) {
+      maskPatches[t] = { before: extractAlphaPatch(state.masks[t], bounds), after: null };
+    }
+
+    const tCtx = state.masks[targetType].getContext('2d');
+    tCtx.save();
+    tCtx.globalCompositeOperation = 'source-over';
+    tCtx.globalAlpha = strength;
+    tCtx.drawImage(state.strokeCanvas, 0, 0);
+    tCtx.restore();
+
+    if (state.maskHasPixels[oppositeType]) {
+      const oCtx = state.masks[oppositeType].getContext('2d');
+      oCtx.save();
+      oCtx.globalCompositeOperation = 'destination-out';
+      oCtx.globalAlpha = 1;
+      oCtx.drawImage(state.strokeCanvas, 0, 0);
+      oCtx.restore();
+    }
+
+    for (const t of affectedTypes) {
+      maskPatches[t].after = extractAlphaPatch(state.masks[t], bounds);
+      updateMaskCountFromPatch(t, maskPatches[t].before, maskPatches[t].after);
+    }
+    invalidateMaskCache(affectedTypes);
+
+    pushHistory({
+      bounds,
+      maskPatches,
+      label: `Magic Wand (${isRestore ? 'Pulihkan Objek' : 'Hapus Latar'})`,
+    });
+
+    sCtx.clearRect(bounds.x0, bounds.y0, bw, bh);
+    recomputeMaskFlagsAndCount(false);
+    redrawOverlay();
+    await recomputeCompositeAndRender();
+
+    const pct = ((selectedCount / total) * 100).toFixed(1);
+    setStatus(`Magic Wand: ${pct}% area ${isRestore ? 'dipulihkan' : 'dihapus'} (toleransi ${tolerance}).`);
+  } finally {
+    setComputingCursor(false);
   }
-  const sCtx = state.strokeCanvas.getContext('2d');
-  sCtx.clearRect(0, 0, w, h);
-  sCtx.putImageData(patchImg, bounds.x0, bounds.y0);
-
-  const isRestore = state.wandAction === 'restore';
-  const targetType = isRestore ? 'restore' : 'background';
-  const oppositeType = isRestore ? 'background' : 'restore';
-  const strength = (state.toolStrengths[targetType] ?? 100) / 100;
-
-  const affectedTypes = [targetType];
-  if (state.maskHasPixels[oppositeType]) affectedTypes.push(oppositeType);
-
-  const maskPatches = {};
-  for (const t of affectedTypes) {
-    maskPatches[t] = { before: extractAlphaPatch(state.masks[t], bounds), after: null };
-  }
-
-  const tCtx = state.masks[targetType].getContext('2d');
-  tCtx.save();
-  tCtx.globalCompositeOperation = 'source-over';
-  tCtx.globalAlpha = strength;
-  tCtx.drawImage(state.strokeCanvas, 0, 0);
-  tCtx.restore();
-
-  if (state.maskHasPixels[oppositeType]) {
-    const oCtx = state.masks[oppositeType].getContext('2d');
-    oCtx.save();
-    oCtx.globalCompositeOperation = 'destination-out';
-    oCtx.globalAlpha = 1;
-    oCtx.drawImage(state.strokeCanvas, 0, 0);
-    oCtx.restore();
-  }
-
-  for (const t of affectedTypes) {
-    maskPatches[t].after = extractAlphaPatch(state.masks[t], bounds);
-  }
-
-  pushHistory({
-    bounds,
-    maskPatches,
-    label: `Magic Wand (${isRestore ? 'Pulihkan Objek' : 'Hapus Latar'})`,
-  });
-
-  sCtx.clearRect(bounds.x0, bounds.y0, bw, bh);
-  recomputeMaskFlagsAndCount();
-  redrawOverlay();
-  await recomputeCompositeAndRender();
-
-  const pct = ((selectedCount / total) * 100).toFixed(1);
-  setStatus(`Magic Wand: ${pct}% area ${isRestore ? 'dipulihkan' : 'dihapus'} (toleransi ${tolerance}).`);
 }
 
 // ---- Clear All Brushes ----
 async function clearAllBrushEdits() {
   if (!state.hasResult || state.isProcessing || state.historyBusy || !hasAnyMaskEdits()) return;
-
-  const bounds = { x0: 0, y0: 0, x1: state.imageWidth, y1: state.imageHeight };
-  const maskPatches = {};
-  for (const t of MASK_TYPES) {
-    if (state.maskHasPixels[t]) {
-      maskPatches[t] = { before: extractAlphaPatch(state.masks[t], bounds), after: null };
-      state.masks[t].getContext('2d').clearRect(0, 0, state.imageWidth, state.imageHeight);
-      maskPatches[t].after = new Uint8ClampedArray(state.imageWidth * state.imageHeight);
+  cancelPendingCompositeTimer();
+  state.pendingCompositeDirty = false;
+  setComputingCursor(true);
+  await waitForPaint();
+  try {
+    const bounds = { x0: 0, y0: 0, x1: state.imageWidth, y1: state.imageHeight };
+    const maskPatches = {};
+    for (const t of MASK_TYPES) {
+      if (state.maskHasPixels[t]) {
+        maskPatches[t] = { before: extractAlphaPatch(state.masks[t], bounds), after: null };
+        state.masks[t].getContext('2d').clearRect(0, 0, state.imageWidth, state.imageHeight);
+        maskPatches[t].after = new Uint8ClampedArray(state.imageWidth * state.imageHeight);
+        state.maskPixelCounts[t] = 0;
+        state.maskHasPixels[t] = false;
+      }
     }
+    invalidateMaskCache();
+    pushHistory({ bounds, maskPatches, label: 'Reset seluruh sapuan kuas' });
+    recomputeMaskFlagsAndCount(false);
+    redrawOverlay();
+    await recomputeCompositeAndRender();
+    dom.matteHelp.textContent = 'Semua sapuan kuas dibersihkan. Efek penajaman/halo yang aktif tetap dipertahankan.';
+    setStatus('Seluruh seleksi kuas direset ke hasil AI asli.');
+  } finally {
+    setComputingCursor(false);
   }
-
-  pushHistory({ bounds, maskPatches, label: 'Reset seluruh sapuan kuas' });
-  recomputeMaskFlagsAndCount();
-  redrawOverlay();
-  await recomputeCompositeAndRender();
-  dom.matteHelp.textContent = 'Semua sapuan kuas dibersihkan. Efek penajaman/halo yang aktif tetap dipertahankan.';
-  setStatus('Seluruh seleksi kuas direset ke hasil AI asli.');
 }
 
 // ---- Post-Processing Enhancements ----
 async function toggleOrApplyEnhancement(kind, apply) {
   if (!state.hasResult || state.isProcessing) return;
+  await flushPendingComposite();
   const before = captureEnhancementSnapshot();
 
   if (kind === 'sharpen') {
@@ -2025,8 +2173,9 @@ async function toggleOrApplyEnhancement(kind, apply) {
   });
 
   updateBusyState(true);
+  setComputingCursor(true);
   setProgress(35, apply ? `Menerapkan ${names[kind]}…` : `Mereset ${names[kind]}…`);
-  await nextPaint();
+  await waitForPaint();
   try {
     await recomputeCompositeAndRender();
     setProgress(100, 'Selesai');
@@ -2034,6 +2183,7 @@ async function toggleOrApplyEnhancement(kind, apply) {
   } catch (err) {
     logError(`Gagal memproses ${names[kind]}`, err);
   } finally {
+    setComputingCursor(false);
     updateBusyState(false);
   }
 }
@@ -2230,6 +2380,10 @@ async function handleFile(file) {
     return;
   }
 
+  cancelPendingCompositeTimer();
+  state.pendingCompositeDirty = false;
+  setComputingCursor(false);
+
   state.currentFile = file;
   state.hasResult = false;
   state.imageWidth = 0;
@@ -2244,6 +2398,8 @@ async function handleFile(file) {
   state.modnetCacheSize = null;
   state.masks = {};
   state.maskHasPixels = {};
+  state.maskPixelCounts = {};
+  state.maskAlphaCache = {};
   state.solidTransparencyTarget = null;
   state.history = [];
   state.historyIndex = 0;
@@ -2317,6 +2473,9 @@ async function handleFile(file) {
 
 function resetEverything() {
   if (state.isProcessing) return;
+  cancelPendingCompositeTimer();
+  state.pendingCompositeDirty = false;
+  setComputingCursor(false);
   if (state.beforeObjectUrl) URL.revokeObjectURL(state.beforeObjectUrl);
   state.beforeObjectUrl = null;
   state.currentFile = null;
@@ -2338,6 +2497,8 @@ function resetEverything() {
   state.overlayCanvas = null;
   state.masks = {};
   state.maskHasPixels = {};
+  state.maskPixelCounts = {};
+  state.maskAlphaCache = {};
   state.history = [];
   state.historyIndex = 0;
   state.sharpen = { applied: false, strength: 0 };
@@ -2414,7 +2575,10 @@ window.addEventListener('paste', (event) => {
 // Main AI Run + Cancel
 dom.runBtn.addEventListener('click', async () => {
   if (!state.currentFile || state.isProcessing) return;
+  cancelPendingCompositeTimer();
+  state.pendingCompositeDirty = false;
   updateBusyState(true);
+  setComputingCursor(true);
   setProgress(0, 'Menyiapkan gambar…');
   setStatus('Memulai proses penghapusan background di Worker…');
 
@@ -2462,6 +2626,7 @@ dom.runBtn.addEventListener('click', async () => {
       logError('Gagal menghapus background', err);
     }
   } finally {
+    setComputingCursor(false);
     updateBusyState(false);
   }
 });
@@ -2477,6 +2642,7 @@ dom.exportFormat.addEventListener('change', () => {
 
 dom.downloadBtn.addEventListener('click', async () => {
   if (!state.finalPixels || !state.currentFile || state.isProcessing) return;
+  await flushPendingComposite();
   try {
     const res = await buildExportBlob(dom.exportFormat.value, dom.exportBgColor.value, dom.autoCropCheck.checked);
     if (!res) return;
@@ -2496,6 +2662,7 @@ dom.downloadBtn.addEventListener('click', async () => {
 
 dom.copyBtn.addEventListener('click', async () => {
   if (!state.finalPixels || state.isProcessing) return;
+  await flushPendingComposite();
   if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
     setStatus('Browser tidak mendukung penyalinan gambar ke clipboard.', true);
     return;
