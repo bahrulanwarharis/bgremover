@@ -25,6 +25,7 @@ const dom = {
   progressPercent: document.getElementById('progressPercent'),
   progressFill: document.getElementById('progressFill'),
   statusBox: document.getElementById('statusBox'),
+  catBubbleText: document.getElementById('catBubbleText'),
   exportSection: document.getElementById('exportSection'),
   exportFormat: document.getElementById('exportFormat'),
   exportBgColorWrap: document.getElementById('exportBgColorWrap'),
@@ -155,6 +156,7 @@ const state = {
   isComputing: false,
   pendingCompositeTimer: null,
   pendingCompositeDirty: false,
+  pendingCompositePromise: null,
   activeToolKey: null,         // 'paint' | 'restore' | 'background' | 'solid' | 'wand' | 'erase' | null
   activeSelectionType: 'matte',
   lastMaskType: 'matte',
@@ -198,6 +200,10 @@ const state = {
 };
 
 // ---- Helpers ----
+function setCatMood(text) {
+  if (dom.catBubbleText && text) dom.catBubbleText.textContent = text;
+}
+
 function setStatus(text, isError = false) {
   dom.statusBox.textContent = text;
   dom.statusBox.classList.toggle('error', isError);
@@ -207,6 +213,7 @@ function logError(label, err) {
   const detail = err?.message || String(err);
   console.error(label, err);
   setStatus(`⚠️ ${label}: ${detail}`.slice(0, 500), true);
+  setCatMood('Meow! Ada kendala kecil, cek pesan status ya.');
 }
 
 function formatBytes(bytes) {
@@ -279,7 +286,7 @@ async function fileToScaledFile(file, maxDim) {
   const blob = await new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Gagal mengubah ukuran gambar.'))), 'image/png')
   );
-  return new File([blob], file.name, { type: 'image/png' });
+  return new File([blob], file.name || 'gambar.png', { type: 'image/png' });
 }
 
 // ---- WebGPU Capability Detection ----
@@ -777,31 +784,48 @@ function cancelPendingCompositeTimer() {
 
 async function runPendingCompositeNow() {
   cancelPendingCompositeTimer();
-  if (!state.pendingCompositeDirty || !state.hasResult) return;
-  state.pendingCompositeDirty = false;
-  const needsModnet = state.maskHasPixels.matte && !state.modnetAlphaCache;
-
-  setComputingCursor(true);
-  if (needsModnet) {
-    updateBusyState(true);
-    setProgress(5, 'Menyiapkan MODNet di Worker…');
+  if (state.pendingCompositePromise) {
+    await state.pendingCompositePromise;
   }
-  setStatus(needsModnet ? 'Menyiapkan MODNet untuk menghaluskan rambut…' : 'Memproses sapuan kuas…');
-  await waitForPaint();
+  if (!state.pendingCompositeDirty || !state.hasResult) return;
 
-  try {
-    await recomputeCompositeAndRender();
-    if (needsModnet) {
-      setProgress(100, 'Selesai');
-      setStatus('Haluskan Rambut (MODNet) diterapkan.');
-    } else {
-      setStatus('Sapuan kuas selesai diterapkan.');
+  const task = (async () => {
+    while (state.pendingCompositeDirty && state.hasResult) {
+      state.pendingCompositeDirty = false;
+      const needsModnet = state.maskHasPixels.matte && !state.modnetAlphaCache;
+
+      setComputingCursor(true);
+      if (needsModnet) {
+        updateBusyState(true);
+        setProgress(5, 'Menyiapkan MODNet di Worker…');
+      }
+      setStatus(needsModnet ? 'Menyiapkan MODNet untuk menghaluskan rambut…' : 'Memproses sapuan kuas…');
+      setCatMood(needsModnet ? 'Sebentar ya, kucing lagi menghaluskan rambut… ✨' : 'Sedang merapikan sapuan kuas… 🐾');
+      await waitForPaint();
+
+      try {
+        await recomputeCompositeAndRender();
+        if (needsModnet) {
+          setProgress(100, 'Selesai');
+          setStatus('Haluskan Rambut (MODNet) diterapkan.');
+        } else {
+          setStatus('Sapuan kuas selesai diterapkan.');
+        }
+        setCatMood('Mantap! Sapuan kuas sudah diterapkan~ 😺');
+      } catch (err) {
+        if (!err?.cancelled) logError('Gagal memproses sapuan kuas', err);
+      } finally {
+        setComputingCursor(false);
+        if (needsModnet) updateBusyState(false);
+      }
     }
-  } catch (err) {
-    if (!err?.cancelled) logError('Gagal memproses sapuan kuas', err);
+  })();
+
+  state.pendingCompositePromise = task;
+  try {
+    await task;
   } finally {
-    setComputingCursor(false);
-    if (needsModnet) updateBusyState(false);
+    if (state.pendingCompositePromise === task) state.pendingCompositePromise = null;
   }
 }
 
@@ -818,6 +842,9 @@ function schedulePostBrushComposite() {
 }
 
 async function flushPendingComposite() {
+  if (state.pendingCompositePromise) {
+    await state.pendingCompositePromise;
+  }
   if (state.pendingCompositeTimer !== null || state.pendingCompositeDirty) {
     await runPendingCompositeNow();
   }
@@ -1129,15 +1156,17 @@ function applyEnhancementsToImageData(inputImageData) {
   const h = inputImageData.height;
   const out = new ImageData(new Uint8ClampedArray(inputImageData.data), w, h);
   const d = out.data;
+  const src = state.sourcePixels.data;
 
   const baseCanvas = makeCanvas(w, h);
   baseCanvas.getContext('2d').putImageData(inputImageData, 0, 0);
 
   let edgeBlurData = null;
   if (edgePct > 0) {
+    const edgeS = edgePct / 100;
     const edgeCanvas = makeCanvas(w, h);
     const eCtx = edgeCanvas.getContext('2d', { willReadFrequently: true });
-    const edgeRadius = 0.7 + (edgePct / 100) * 0.95;
+    const edgeRadius = 0.9 + edgeS * 1.5;
     eCtx.filter = `blur(${edgeRadius.toFixed(2)}px)`;
     eCtx.drawImage(baseCanvas, 0, 0);
     eCtx.filter = 'none';
@@ -1146,77 +1175,129 @@ function applyEnhancementsToImageData(inputImageData) {
 
   let blurRgbData = null;
   if (rgbPct > 0) {
+    // Fill transparent region with source RGB on an opaque canvas so blur never
+    // bleeds transparent black zeros across cutout edges.
+    const opaqueImg = new ImageData(w, h);
+    const od = opaqueImg.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] > 0) {
+        od[i] = d[i];
+        od[i + 1] = d[i + 1];
+        od[i + 2] = d[i + 2];
+      } else {
+        od[i] = src[i];
+        od[i + 1] = src[i + 1];
+        od[i + 2] = src[i + 2];
+      }
+      od[i + 3] = 255;
+    }
+    const opaqueCanvas = makeCanvas(w, h);
+    opaqueCanvas.getContext('2d').putImageData(opaqueImg, 0, 0);
+
     const rgbBlurCanvas = makeCanvas(w, h);
     const rCtx = rgbBlurCanvas.getContext('2d', { willReadFrequently: true });
-    const rgbRadius = 0.65 + (rgbPct / 100) * 0.85;
+    const rgbRadius = 0.75 + (rgbPct / 100) * 1.45;
     rCtx.filter = `blur(${rgbRadius.toFixed(2)}px)`;
-    rCtx.drawImage(baseCanvas, 0, 0);
+    rCtx.drawImage(opaqueCanvas, 0, 0);
     rCtx.filter = 'none';
     blurRgbData = rCtx.getImageData(0, 0, w, h).data;
   }
 
   let bgData = null;
+  let fgData = null;
   if (fringePct > 0) {
-    const bgSeedCanvas = makeCanvas(w, h);
-    const bgSeedCtx = bgSeedCanvas.getContext('2d');
-    const seedImg = new ImageData(w, h);
-    const seed = seedImg.data;
-    const src = state.sourcePixels.data;
+    const f = fringePct / 100;
+    const bgSeedImg = new ImageData(w, h);
+    const bgSeed = bgSeedImg.data;
+    const fgSeedImg = new ImageData(w, h);
+    const fgSeed = fgSeedImg.data;
+
     for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] <= 8) {
-        seed[i] = src[i];
-        seed[i + 1] = src[i + 1];
-        seed[i + 2] = src[i + 2];
-        seed[i + 3] = 255;
+      const a = d[i + 3];
+      if (a <= 18) {
+        bgSeed[i] = src[i];
+        bgSeed[i + 1] = src[i + 1];
+        bgSeed[i + 2] = src[i + 2];
+        bgSeed[i + 3] = 255;
+      } else if (a >= 235) {
+        fgSeed[i] = d[i];
+        fgSeed[i + 1] = d[i + 1];
+        fgSeed[i + 2] = d[i + 2];
+        fgSeed[i + 3] = 255;
       }
     }
-    bgSeedCtx.putImageData(seedImg, 0, 0);
+
+    const bgSeedCanvas = makeCanvas(w, h);
+    bgSeedCanvas.getContext('2d').putImageData(bgSeedImg, 0, 0);
     const bgBlurCanvas = makeCanvas(w, h);
     const bCtx = bgBlurCanvas.getContext('2d', { willReadFrequently: true });
-    const radius = 7 + Math.round(fringePct * 0.07);
-    bCtx.filter = `blur(${radius}px)`;
+    const bgRadius = 8 + Math.round(f * 12);
+    bCtx.filter = `blur(${bgRadius}px)`;
     bCtx.drawImage(bgSeedCanvas, 0, 0);
     bCtx.filter = 'none';
     bgData = bCtx.getImageData(0, 0, w, h).data;
+
+    const fgSeedCanvas = makeCanvas(w, h);
+    fgSeedCanvas.getContext('2d').putImageData(fgSeedImg, 0, 0);
+    const fgBlurCanvas = makeCanvas(w, h);
+    const fgCtx = fgBlurCanvas.getContext('2d', { willReadFrequently: true });
+    const fgRadius = 6 + Math.round(f * 10);
+    fgCtx.filter = `blur(${fgRadius}px)`;
+    fgCtx.drawImage(fgSeedCanvas, 0, 0);
+    fgCtx.filter = 'none';
+    fgData = fgCtx.getImageData(0, 0, w, h).data;
   }
 
-  const rgbAmount = rgbPct > 0 ? (rgbPct / 100) * 1.15 : 0;
-  const edgeAmount = edgePct > 0 ? (edgePct / 100) * 1.15 : 0;
-  const fringeAmount = fringePct > 0 ? fringePct / 100 : 0;
+  const rgbAmount = rgbPct > 0 ? (rgbPct / 100) * 2.85 : 0;
+  const edgeS = edgePct > 0 ? edgePct / 100 : 0;
+  const edgeAmount = edgeS * 2.4;
+  const edgeGain = 1 + edgeS * 5.0;
+  const fringeS = fringePct > 0 ? fringePct / 100 : 0;
 
   for (let i = 0; i < d.length; i += 4) {
     const alpha = d[i + 3];
     if (alpha === 0) continue;
 
+    // 1. Strong Edge-Safe Detail Sharpen
     if (rgbPct > 0 && blurRgbData) {
-      const visibleWeight = Math.min(1, alpha / 96);
+      const visibleWeight = Math.min(1, alpha / 48);
       const k = rgbAmount * visibleWeight;
       d[i] = Math.max(0, Math.min(255, Math.round(d[i] + k * (d[i] - blurRgbData[i]))));
       d[i + 1] = Math.max(0, Math.min(255, Math.round(d[i + 1] + k * (d[i + 1] - blurRgbData[i + 1]))));
       d[i + 2] = Math.max(0, Math.min(255, Math.round(d[i + 2] + k * (d[i + 2] - blurRgbData[i + 2]))));
     }
 
-    if (fringePct > 0 && bgData && alpha >= 40 && alpha <= 242) {
+    // 2. Strong Dual-Color Fringe / Halo Decontamination (alpha untouched)
+    if (fringePct > 0 && bgData && alpha >= 4 && alpha <= 250) {
       const a = alpha / 255;
-      const bgConfidence = Math.min(1, bgData[i + 3] / 96);
-      if (bgConfidence > 0.08) {
-        const safeAlpha = Math.max(0.34, a);
-        const blend = fringeAmount * 0.58 * bgConfidence * Math.min(1, (1 - a) / 0.3);
+      const bgConfidence = Math.min(1, bgData[i + 3] / 64);
+      if (bgConfidence > 0.05) {
+        const safeAlpha = Math.max(0.2, a);
+        const edgeFactor = Math.min(1, (1 - a) / 0.22);
+        const blend = Math.min(1, fringeS * 1.2 * edgeFactor * bgConfidence);
         if (blend > 0.002) {
+          const fgConfidence = fgData ? Math.min(1, fgData[i + 3] / 64) : 0;
+          const fgPull = fgConfidence * Math.max(0, Math.min(1, (0.45 - a) / 0.4)) * 0.65;
           for (let c = 0; c < 3; c++) {
             const composite = d[i + c];
             const background = bgData[i + c];
-            const foreground = (composite - background * (1 - a)) / safeAlpha;
-            d[i + c] = Math.max(0, Math.min(255, Math.round(composite + (foreground - composite) * blend)));
+            const unmixed = Math.max(0, Math.min(255, (composite - background * (1 - a)) / safeAlpha));
+            const cleanTarget = fgPull > 0 ? unmixed * (1 - fgPull) + fgData[i + c] * fgPull : unmixed;
+            d[i + c] = Math.max(0, Math.min(255, Math.round(composite + (cleanTarget - composite) * blend)));
           }
         }
       }
     }
 
-    if (edgePct > 0 && edgeBlurData && alpha < 255) {
+    // 3. Strong Alpha Edge Tightening (Unsharp + S-curve contrast)
+    if (edgePct > 0 && edgeBlurData && (alpha < 255 || edgeBlurData[i + 3] < 254)) {
       const blurredAlpha = edgeBlurData[i + 3];
-      const diff = alpha - blurredAlpha;
-      d[i + 3] = Math.max(0, Math.min(255, Math.round(alpha + edgeAmount * diff)));
+      const unsharp = Math.max(0, Math.min(1, (alpha + edgeAmount * (alpha - blurredAlpha)) / 255));
+      const curved = unsharp < 0.5
+        ? 0.5 * Math.pow(2 * unsharp, edgeGain)
+        : 1 - 0.5 * Math.pow(2 * (1 - unsharp), edgeGain);
+      const finalA = unsharp * (1 - edgeS * 0.85) + curved * (edgeS * 0.85);
+      d[i + 3] = Math.max(0, Math.min(255, Math.round(finalA * 255)));
     }
   }
 
@@ -1808,7 +1889,7 @@ function attachOverlayPointerHandlers(overlay) {
   };
 
   overlay.addEventListener('pointerdown', (event) => {
-    if (!state.editing || state.isProcessing || state.spacePanHeld || event.button !== 0) return;
+    if (!state.editing || state.isProcessing || state.isComputing || state.spacePanHeld || event.button !== 0) return;
     event.preventDefault();
     cancelPendingCompositeTimer();
     const pt = toImagePoint(event);
@@ -1836,7 +1917,7 @@ function attachOverlayPointerHandlers(overlay) {
 
   overlay.addEventListener('pointerleave', () => {
     state.lastPointerClient = null;
-    if (!state.pointerDown) hideCursorRings();
+    if (!state.pointerDown && !state.isComputing) hideCursorRings();
   });
 
   const finishStroke = async () => {
@@ -2464,6 +2545,7 @@ async function handleFile(file) {
       dom.fileWarn.classList.remove('hidden');
     }
     setStatus(`Gambar siap: ${file.name || 'Gambar dari clipboard'}. Klik "Hapus Background".`);
+    setCatMood('Fotonya keren! Klik "Hapus Background" yuk~ 🐾');
   } catch (_) {
     state.sourceDimensions = null;
     dom.beforeResolution.textContent = '—';
@@ -2521,13 +2603,14 @@ function resetEverything() {
   dom.afterResolution.textContent = '—';
   dom.sizeInfo.textContent = '—';
 
-  createPlaceholder(dom.beforeWrap, '▧', 'Gambar original akan tampil di sini.', dom.beforeCursorRing);
-  createPlaceholder(dom.afterWrap, '✧', 'Hasil transparan akan tampil di sini.', dom.afterCursorRing);
+  createPlaceholder(dom.beforeWrap, '🐱', 'Gambar original akan tampil di sini.', dom.beforeCursorRing);
+  createPlaceholder(dom.afterWrap, '✨', 'Hasil transparan akan tampil di sini.', dom.afterCursorRing);
   deactivateBrushTools();
   resetPreviewView();
   recomputeMaskFlagsAndCount();
   updateBusyState(false);
   setStatus('Pilih gambar atau tekan Ctrl+V untuk memulai.');
+  setCatMood('Meow! Pilih foto atau tempel pakai Ctrl+V ya~');
 }
 
 // ---- Event Listeners ----
@@ -2581,6 +2664,7 @@ dom.runBtn.addEventListener('click', async () => {
   setComputingCursor(true);
   setProgress(0, 'Menyiapkan gambar…');
   setStatus('Memulai proses penghapusan background di Worker…');
+  setCatMood('Meow! Lagi fokus memotong background nih… ✨');
 
   try {
     const maxDim = Number(dom.maxDimSelect.value) || 0;
@@ -2619,9 +2703,11 @@ dom.runBtn.addEventListener('click', async () => {
     const engineLabel = selectedModel === 'isnet_fp16' ? 'ISNet FP16' : 'ISNet QUINT8';
     const devLabel = device === 'cpu' ? 'CPU/WASM' : 'GPU/WebGPU';
     setStatus(`Selesai dengan ${engineLabel} (${devLabel}). Pilih kuas di bawah jika ingin menyempurnakan tepi atau memulihkan bagian objek.`);
+    setCatMood('Purrfect! Hasil tajam langsung di browser! 🐾');
   } catch (err) {
     if (err?.cancelled) {
       setStatus(err.message);
+      setCatMood('Oke, proses dibatalkan! Mau coba lagi?');
     } else {
       logError('Gagal menghapus background', err);
     }
@@ -2901,7 +2987,7 @@ window.addEventListener('blur', () => {
   dom.beforeWrap.classList.remove('is-panning', 'space-pan-ready');
   dom.afterWrap.classList.remove('is-panning');
   state.beforeStage?.classList.remove('space-panning');
-  hideCursorRings();
+  if (!state.isComputing) hideCursorRings();
 });
 
 // Resize Observer for Preview Panels

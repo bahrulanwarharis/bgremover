@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BG Remover — Studio</title>
-<meta name="theme-color" content="#f7f9fc">
+<title>MeowBG Studio — AI Background Remover</title>
+<meta name="theme-color" content="#eef4ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -13,15 +13,23 @@
 <body>
 <div class="app">
   <div id="protocolWarning" class="protocol-banner hidden" role="alert">
-    <strong>Halaman dibuka lewat <code>file://</code>.</strong> Dedicated Worker dan modul ES memerlukan server lokal atau HTTPS. Jalankan di folder ini: <code>python -m http.server 8000</code> lalu buka <code>http://localhost:8000</code>.
+    <strong>Halaman dibuka lewat <code>file://</code>.</strong> Dedicated Worker dan modul ES memerlukan server lokal atau HTTPS. Jalankan: <code>python -m http.server 8000</code> lalu buka <code>http://localhost:8000</code>.
   </div>
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">✦</div>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+          <path d="M7 13L10 5L16 10H20L26 5L29 13C30.4 15.1 31 17.5 31 20C31 26.5 25.4 31 18 31C10.6 31 5 26.5 5 20C5 17.5 5.6 15.1 7 13Z" fill="#fff"/>
+          <circle cx="13.5" cy="19" r="1.8" fill="#2563eb"/>
+          <circle cx="22.5" cy="19" r="1.8" fill="#ec4899"/>
+          <path d="M16.5 22.2L18 23.8L19.5 22.2" stroke="#ec4899" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15.2 24.8C16.2 25.8 19.8 25.8 20.8 24.8" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
       <div>
-        <div class="brand-name">BG Remover</div>
-        <div class="brand-sub">Local AI Image Studio</div>
+        <div class="brand-name">MeowBG <span class="brand-pill">Studio</span></div>
+        <div class="brand-sub">Local AI Cat-Powered Cutout Studio</div>
       </div>
     </div>
     <div class="top-right">
@@ -31,26 +39,19 @@
       </div>
       <div class="pill-badge local">
         <span class="status-dot"></span>
-        <span class="badge-text">Pemrosesan lokal · gambar tidak diunggah</span>
+        <span class="badge-text">100% Lokal di Browser · Tanpa Unggah</span>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="intro-bar">
-      <div class="intro-copy">
-        <h1>Hapus background, <span class="intro-gradient">pertahankan detailnya.</span></h1>
-        <p>ISNet &amp; MODNet berjalan lokal di Dedicated Worker. Mendukung tempel langsung via <code>Ctrl+V</code>.</p>
-      </div>
-      <div class="intro-chip">✧ ISNet + MODNet Workers</div>
-    </section>
-
-    <div class="workspace">
-      <aside class="panel control-panel">
-        <section>
-          <h2 class="section-title"><span class="step">01</span> Input gambar</h2>
+    <div class="workspace-3col">
+      <!-- LEFT STICKY SIDEBAR (Reversed Theme: Blue + Pink Dominant) -->
+      <aside class="panel control-panel" aria-label="Input gambar dan pengaturan AI">
+        <section class="sidebar-block">
+          <h2 class="section-title"><span class="step">01</span> Input Gambar</h2>
           <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih, jatuhkan, atau tempel gambar">
-            <div class="upload-icon">↑</div>
+            <div class="upload-icon">🐾</div>
             <div class="drop-title">Drag &amp; drop atau Ctrl+V di sini</div>
             <div class="drop-sub">atau <span class="browse-link">jelajahi file</span> · JPG · PNG · WEBP</div>
           </div>
@@ -62,9 +63,7 @@
           </div>
         </section>
 
-        <div class="divider"></div>
-
-        <section>
+        <section class="sidebar-block">
           <h2 class="section-title"><span class="step">02</span> Pengaturan AI</h2>
           <div class="field">
             <label for="modelSelect">Kualitas model</label>
@@ -74,28 +73,28 @@
             </select>
             <div class="hint" id="modelHint">ISNet FP16 adalah engine utama dengan detail alpha penuh.</div>
           </div>
-          <div class="field">
-            <label for="deviceSelect">Akselerasi perangkat</label>
-            <select id="deviceSelect">
-              <option value="gpu">GPU · WebGPU</option>
-              <option value="cpu">CPU · Kompatibilitas luas</option>
-            </select>
-            <div class="hint" id="deviceHint">Mengecek dukungan WebGPU perangkat…</div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="deviceSelect">Perangkat</label>
+              <select id="deviceSelect">
+                <option value="gpu">GPU · WebGPU</option>
+                <option value="cpu">CPU · WASM</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="maxDimSelect">Resolusi</label>
+              <select id="maxDimSelect">
+                <option value="0">Asli (Penuh)</option>
+                <option value="2560">Maks 2560 px</option>
+                <option value="1920">Maks 1920 px</option>
+              </select>
+            </div>
           </div>
-          <div class="field">
-            <label for="maxDimSelect">Batas resolusi proses</label>
-            <select id="maxDimSelect">
-              <option value="0">Asli (Resolusi penuh)</option>
-              <option value="2560">Maks 2560 px (Hemat RAM foto 4K+)</option>
-              <option value="1920">Maks 1920 px (Paling cepat)</option>
-            </select>
-          </div>
+          <div class="hint" id="deviceHint" style="margin-top:4px;">Mengecek dukungan WebGPU…</div>
         </section>
 
-        <div class="divider"></div>
-
         <section class="actions">
-          <button class="btn btn-primary" id="runBtn" type="button" disabled><span>✦</span> Hapus Background</button>
+          <button class="btn btn-primary" id="runBtn" type="button" disabled><span>✨</span> Hapus Background</button>
           <button class="btn btn-danger hidden" id="cancelBtn" type="button"><span>✕</span> Batalkan Proses</button>
 
           <div class="progress-area" id="progressArea">
@@ -126,7 +125,7 @@
               <span>Potong margin transparan (Auto-crop)</span>
             </label>
             <div class="export-btn-row">
-              <button class="btn btn-primary" id="downloadBtn" type="button" disabled><span>↓</span> Download</button>
+              <button class="btn btn-export" id="downloadBtn" type="button" disabled><span>↓</span> Download</button>
               <button class="btn btn-secondary" id="copyBtn" type="button" disabled title="Salin PNG transparan ke clipboard">Salin</button>
             </div>
           </div>
@@ -134,197 +133,263 @@
           <button class="btn btn-quiet hidden" id="resetBtn" type="button">↺ &nbsp; Ganti gambar</button>
         </section>
 
-        <div class="privacy-note">
-          <span>✓</span>
-          <div>Semua pemrosesan AI berjalan lokal di Dedicated Worker terpisah; file tidak pernah dikirim ke server.</div>
+        <!-- Cute Cat Mascot Widget -->
+        <div class="cat-mascot-card" aria-hidden="true">
+          <svg class="cat-svg" viewBox="0 0 96 96" fill="none">
+            <!-- Ears -->
+            <path d="M22 36L19 13L38 26Z" fill="#ffb36b" stroke="#6b3e26" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M24 31L22.5 19L33 27Z" fill="#ff8fb1"/>
+            <path d="M74 36L77 13L58 26Z" fill="#ffb36b" stroke="#6b3e26" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M72 31L73.5 19L63 27Z" fill="#ff8fb1"/>
+            <!-- Head & Body -->
+            <ellipse cx="48" cy="48" rx="30" ry="25" fill="#fff8f0" stroke="#6b3e26" stroke-width="2.4"/>
+            <path d="M24 37C30 27 40 24 48 25C43 32 34 38 24 37Z" fill="#ffb36b"/>
+            <path d="M72 37C66 27 56 24 48 25C53 32 62 38 72 37Z" fill="#ffb36b"/>
+            <!-- Cheeks -->
+            <ellipse cx="29" cy="51" rx="4.5" ry="2.8" fill="#ff9ebb" opacity="0.8"/>
+            <ellipse cx="67" cy="51" rx="4.5" ry="2.8" fill="#ff9ebb" opacity="0.8"/>
+            <!-- Happy Eyes -->
+            <circle cx="36" cy="45" r="3.4" fill="#3b261d"/>
+            <circle cx="34.8" cy="43.8" r="1.2" fill="#fff"/>
+            <circle cx="60" cy="45" r="3.4" fill="#3b261d"/>
+            <circle cx="58.8" cy="43.8" r="1.2" fill="#fff"/>
+            <!-- Nose & Smile -->
+            <polygon points="48,50 45.5,47.5 50.5,47.5" fill="#ff6f9c"/>
+            <path d="M43 52.5C44.5 55 47.5 55 48 52C48.5 55 51.5 55 53 52.5" stroke="#6b3e26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Whiskers -->
+            <path d="M18 47L26 48M17 52L26 51.5M78 47L70 48M79 52L70 51.5" stroke="#8a5a44" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- Waving Paws -->
+            <ellipse cx="26" cy="76" rx="9" ry="7" fill="#fff8f0" stroke="#6b3e26" stroke-width="2.2"/>
+            <circle cx="26" cy="76.5" r="2.5" fill="#ff9ebb"/>
+            <ellipse cx="70" cy="76" rx="9" ry="7" fill="#fff8f0" stroke="#6b3e26" stroke-width="2.2"/>
+            <circle cx="70" cy="76.5" r="2.5" fill="#ff9ebb"/>
+          </svg>
+          <div class="cat-bubble">
+            <span id="catBubbleText">Meow! Pilih foto atau tempel pakai Ctrl+V ya~</span>
+          </div>
         </div>
       </aside>
 
-      <section class="panel preview-panel">
-        <div class="preview-head">
-          <div>
-            <h2>Pratinjau &amp; Studio Kuas</h2>
-            <p>Scroll: Zoom · Spasi+Seret: Geser · <code>[</code> / <code>]</code>: Ukuran kuas</p>
+      <!-- CENTER COLUMN: Before/After Previews + Selective Brush Studio -->
+      <section class="center-column">
+        <div class="panel preview-panel">
+          <div class="preview-head">
+            <div>
+              <h2>Pratinjau &amp; Area Edit</h2>
+              <p>Scroll: Zoom · Spasi+Seret: Geser · <code>[</code> / <code>]</code>: Ukuran kuas · <code>Ctrl+V</code>: Tempel foto</p>
+            </div>
+            <div class="preview-tools">
+              <div class="bg-switcher" id="bgPresetGroup" role="group" aria-label="Latar pratinjau hasil">
+                <button type="button" class="bg-swatch checker-light active" data-bg="checker-light" title="Latar checkerboard terang" aria-label="Checkerboard terang"></button>
+                <button type="button" class="bg-swatch checker-dark" data-bg="checker-dark" title="Latar checkerboard gelap" aria-label="Checkerboard gelap"></button>
+                <button type="button" class="bg-swatch solid-white" data-bg="solid-white" title="Latar putih" aria-label="Latar putih"></button>
+                <button type="button" class="bg-swatch solid-black" data-bg="solid-black" title="Latar hitam" aria-label="Latar hitam"></button>
+                <button type="button" class="bg-swatch chroma-green" data-bg="chroma-green" title="Latar hijau chroma" aria-label="Latar hijau chroma"></button>
+                <input type="color" class="bg-custom-input" id="bgCustomColor" value="#3b82f6" title="Pilih warna latar pratinjau kustom" aria-label="Warna latar pratinjau kustom">
+              </div>
+
+              <div class="zoom-group">
+                <div class="zoom-control" aria-label="Kontrol zoom">
+                  <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="Perkecil" title="Perkecil (-)">−</button>
+                  <span class="zoom-readout" id="zoomReadout">Fit</span>
+                  <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="Perbesar" title="Perbesar (+)">+</button>
+                </div>
+                <button class="tool-btn active" id="fitBtn" type="button" title="Sesuaikan layar (0)">Fit</button>
+                <button class="tool-btn" id="actualBtn" type="button" title="Tampilkan ukuran piksel asli 1:1">1:1</button>
+              </div>
+            </div>
           </div>
-          <div class="preview-tools">
-            <div class="bg-switcher" id="bgPresetGroup" role="group" aria-label="Latar pratinjau hasil">
-              <button type="button" class="bg-swatch checker-light active" data-bg="checker-light" title="Latar checkerboard terang" aria-label="Checkerboard terang"></button>
-              <button type="button" class="bg-swatch checker-dark" data-bg="checker-dark" title="Latar checkerboard gelap" aria-label="Checkerboard gelap"></button>
-              <button type="button" class="bg-swatch solid-white" data-bg="solid-white" title="Latar putih" aria-label="Latar putih"></button>
-              <button type="button" class="bg-swatch solid-black" data-bg="solid-black" title="Latar hitam" aria-label="Latar hitam"></button>
-              <button type="button" class="bg-swatch chroma-green" data-bg="chroma-green" title="Latar hijau chroma" aria-label="Latar hijau chroma"></button>
-              <input type="color" class="bg-custom-input" id="bgCustomColor" value="#3b82f6" title="Pilih warna latar pratinjau kustom" aria-label="Warna latar pratinjau kustom">
+
+          <div class="preview-grid">
+            <article class="preview-card">
+              <div class="preview-card-head">
+                <div class="preview-label">
+                  <span class="label-dot"></span>
+                  SEBELUM
+                  <span class="preview-sub-label">· Area kuas</span>
+                </div>
+                <div class="preview-card-metrics">
+                  <span id="beforeResolution">—</span>
+                </div>
+              </div>
+              <div class="canvas-wrap" id="beforeWrap">
+                <div class="placeholder"><span class="placeholder-icon">🐱</span>Gambar original akan tampil di sini.</div>
+                <div class="brush-cursor-ring" id="beforeCursorRing" aria-hidden="true"></div>
+              </div>
+            </article>
+
+            <article class="preview-card after">
+              <div class="preview-card-head">
+                <div class="preview-label">
+                  <span class="label-dot"></span>
+                  SESUDAH
+                  <span class="preview-sub-label">· Hasil cutout</span>
+                </div>
+                <div class="preview-card-metrics">
+                  <span id="afterResolution">—</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="preview-file-size" title="Estimasi ukuran file PNG"><strong id="sizeInfo">—</strong></span>
+                </div>
+              </div>
+              <div class="canvas-wrap bg-checker-light" id="afterWrap">
+                <div class="placeholder"><span class="placeholder-icon">✨</span>Hasil transparan akan tampil di sini.</div>
+                <div class="brush-cursor-ring mirror" id="afterCursorRing" aria-hidden="true"></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Unified Brush Studio Dock -->
+          <section class="brush-dock" id="brushDock" aria-label="Studio Kuas dan Riwayat">
+            <div class="brush-dock-head">
+              <div class="brush-dock-title">
+                <h3>🐾 Studio Kuas Selektif</h3>
+                <span class="selection-pill" id="matteSelectionCount">Menunggu hasil BG removal</span>
+              </div>
+              <div class="history-actions">
+                <button class="icon-action-btn" id="globalUndoBtn" type="button" title="Urungkan (Ctrl+Z)" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4.5 9H14a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Undo</span>
+                </button>
+                <button class="icon-action-btn" id="globalRedoBtn" type="button" title="Ulangi (Ctrl+Y)" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5m4.5 5H10a6 6 0 0 0 0 12h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Redo</span>
+                </button>
+                <button class="icon-action-btn active" id="globalPreviewBtn" type="button" aria-pressed="true" title="Tampilkan/sembunyikan warna seleksi kuas" disabled>
+                  <span>Mask: AKTIF</span>
+                </button>
+                <button class="icon-action-btn danger-quiet" id="matteClearBtn" type="button" title="Hapus seluruh sapuan kuas dan kembalikan hasil AI asli" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m3.5 3v6m5-6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Reset Kuas</span>
+                </button>
+              </div>
             </div>
 
-            <div class="zoom-group">
-              <div class="zoom-control" aria-label="Kontrol zoom">
-                <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="Perkecil" title="Perkecil (-)">−</button>
-                <span class="zoom-readout" id="zoomReadout">Fit</span>
-                <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="Perbesar" title="Perbesar (+)">+</button>
-              </div>
-              <button class="tool-btn active" id="fitBtn" type="button" title="Sesuaikan layar (0)">Fit</button>
-              <button class="tool-btn" id="actualBtn" type="button" title="Tampilkan ukuran piksel asli 1:1">1:1</button>
+            <div class="brush-tool-grid" role="toolbar" aria-label="Pilih alat kuas">
+              <button class="brush-tool-btn" id="mattePaintBtn" data-tool="paint" type="button" disabled title="Haluskan rambut/bulu dengan MODNet (B)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.2 6.2 3.6 3.6M4 20l4.8-1.1 10.9-10.8a2.55 2.55 0 0 0-3.6-3.6L5.3 15.3 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="tool-text">Haluskan Rambut</span>
+                <kbd>B</kbd>
+              </button>
+              <button class="brush-tool-btn" id="matteRestoreBtn" data-tool="restore" type="button" disabled title="Pulihkan bagian objek yang terhapus (R)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.1 11.1M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="tool-text">Pulihkan Objek</span>
+                <kbd>R</kbd>
+              </button>
+              <button class="brush-tool-btn" id="matteBgRemoveBtn" data-tool="background" type="button" disabled title="Hapus area background yang masih tersisa (X)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                <span class="tool-text">Hapus Latar</span>
+                <kbd>X</kbd>
+              </button>
+              <button class="brush-tool-btn" id="solidBrushBtn" data-tool="solid" type="button" disabled title="Kuas Area Solid: pulihkan opasitas, hapus, atau atur transparansi (S)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V7l-8-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <span class="tool-text">Area Solid</span>
+                <kbd>S</kbd>
+              </button>
+              <button class="brush-tool-btn" id="magicWandBtn" data-tool="wand" type="button" disabled title="Magic Wand: pilih area warna serupa dalam 1 klik (W)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-1 3-3 1 3 1 1 3 1-3 3-1-3-1-1-3ZM5 19l8.5-8.5M11.5 8.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="tool-text">Magic Wand</span>
+                <kbd>W</kbd>
+              </button>
+              <button class="brush-tool-btn" id="matteEraseBtn" data-tool="erase" type="button" disabled title="Hapus sapuan kuas aktif dan kembalikan ke hasil AI (E)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.2 4.8 12 12a2 2 0 0 1 0 2.8l-.6.6H9.2l-6-6a2 2 0 0 1 0-2.8l4-6a2 2 0 0 1 0-.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.3 20h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span class="tool-text">Penghapus Kuas</span>
+                <kbd>E</kbd>
+              </button>
             </div>
+
+            <div class="solid-subbar hidden" id="solidBrushSubbar">
+              <span class="subbar-label">Aksi Area Solid:</span>
+              <div class="segmented" role="group" aria-label="Aksi brush area solid">
+                <button type="button" id="solidBrushRestoreBtn" class="active" data-action="restore" aria-pressed="true" disabled>Pulihkan Opasitas</button>
+                <button type="button" id="solidBrushDeleteBtn" data-action="delete" aria-pressed="false" disabled>Hapus Alpha</button>
+                <button type="button" id="solidBrushTransparencyBtn" data-action="transparency" aria-pressed="false" disabled>Transparansi</button>
+              </div>
+              <label class="range-pill hidden" id="solidTransparencyControl" for="solidTransparency" style="flex:1 1 200px;">
+                <span>Transparansi</span>
+                <input id="solidTransparency" type="range" min="0" max="100" step="5" value="50" disabled>
+                <strong id="solidTransparencyValue">50%</strong>
+              </label>
+            </div>
+
+            <div class="wand-subbar hidden" id="magicWandSubbar">
+              <span class="subbar-label">Magic Wand:</span>
+              <div class="segmented" role="group" aria-label="Aksi klik Magic Wand">
+                <button type="button" id="wandActionRemoveBtn" class="active" data-wand-action="remove" aria-pressed="true" disabled>Hapus Latar</button>
+                <button type="button" id="wandActionRestoreBtn" data-wand-action="restore" aria-pressed="false" disabled>Pulihkan Objek</button>
+              </div>
+              <label class="range-pill" for="wandTolerance" style="flex:1 1 190px;">
+                <span>Toleransi</span>
+                <input id="wandTolerance" type="range" min="1" max="100" step="1" value="28" disabled>
+                <strong id="wandToleranceValue">28</strong>
+              </label>
+              <label class="checkbox-row" for="wandContiguous" title="Hanya pilih piksel yang saling terhubung dari titik klik">
+                <input type="checkbox" id="wandContiguous" checked disabled>
+                <span>Berdampingan (Contiguous)</span>
+              </label>
+            </div>
+
+            <div class="brush-params-row">
+              <label class="range-pill" for="globalBrushSize">
+                <span>Ukuran</span>
+                <input id="globalBrushSize" type="range" min="8" max="320" step="2" value="72" disabled>
+                <strong id="globalBrushSizeValue">72 px</strong>
+              </label>
+              <div class="segmented" role="group" aria-label="Bentuk kuas">
+                <button type="button" id="globalBrushHardBtn" class="active" aria-pressed="true" disabled>Tegas</button>
+                <button type="button" id="globalBrushSoftBtn" aria-pressed="false" disabled>Lembut</button>
+              </div>
+              <label class="range-pill" id="matteStrengthControl" for="matteStrength">
+                <span id="matteStrengthLabel">Intensitas</span>
+                <input id="matteStrength" type="range" min="0" max="100" step="5" value="70" disabled>
+                <strong id="matteStrengthValue">70%</strong>
+              </label>
+            </div>
+
+            <div class="brush-help" id="matteHelp">
+              Setelah background dihapus, pilih kuas di atas lalu sapukan di area <strong>SEBELUM</strong>. Pemrosesan berjalan otomatis setelah kamu selesai menyapu.
+            </div>
+          </section>
+
+          <div class="preview-footer">
+            <div class="quality-note"><i></i><span id="qualityNoteText">Hasil AI asli · penajaman dan pembersihan halo bersifat opsional</span></div>
+            <span>Pemrosesan non-destruktif · Ekspor PNG / WEBP / JPG</span>
           </div>
         </div>
 
-        <div class="preview-grid">
-          <article class="preview-card">
-            <div class="preview-card-head">
-              <div class="preview-label">
-                <span class="label-dot"></span>
-                SEBELUM
-                <span class="preview-sub-label">· Area kuas</span>
-              </div>
-              <div class="preview-card-metrics">
-                <span id="beforeResolution">—</span>
-              </div>
-            </div>
-            <div class="canvas-wrap" id="beforeWrap">
-              <div class="placeholder"><span class="placeholder-icon">▧</span>Gambar original akan tampil di sini.</div>
-              <div class="brush-cursor-ring" id="beforeCursorRing" aria-hidden="true"></div>
-            </div>
-          </article>
+        <!-- Cheerful Feature Highlight Cards -->
+        <div class="feature-highlights" aria-label="Keunggulan studio">
+          <div class="fh-card mint">
+            <span class="fh-icon">⚡</span>
+            <div><strong>Cepat &amp; Ringan</strong><small>Dedicated Worker terpisah</small></div>
+          </div>
+          <div class="fh-card lavender">
+            <span class="fh-icon">🛡️</span>
+            <div><strong>Privasi Terjaga</strong><small>Semua proses lokal di perangkat</small></div>
+          </div>
+          <div class="fh-card sky">
+            <span class="fh-icon">🎯</span>
+            <div><strong>Hasil Presisi</strong><small>ISNet + MODNet + Magic Wand</small></div>
+          </div>
+          <div class="fh-card peach">
+            <span class="fh-icon">🐾</span>
+            <div><strong>Gratis &amp; Unlimited</strong><small>Tanpa batas jumlah foto</small></div>
+          </div>
+        </div>
+      </section>
 
-          <article class="preview-card after">
-            <div class="preview-card-head">
-              <div class="preview-label">
-                <span class="label-dot"></span>
-                SESUDAH
-                <span class="preview-sub-label">· Hasil cutout</span>
-              </div>
-              <div class="preview-card-metrics">
-                <span id="afterResolution">—</span>
-                <span aria-hidden="true">·</span>
-                <span class="preview-file-size" title="Estimasi ukuran file PNG"><strong id="sizeInfo">—</strong></span>
-              </div>
-            </div>
-            <div class="canvas-wrap bg-checker-light" id="afterWrap">
-              <div class="placeholder"><span class="placeholder-icon">✧</span>Hasil transparan akan tampil di sini.</div>
-              <div class="brush-cursor-ring mirror" id="afterCursorRing" aria-hidden="true"></div>
-            </div>
-          </article>
+      <!-- RIGHT PANEL: Solid Protection & Image Enhancements -->
+      <aside class="panel right-panel" aria-label="Proteksi area solid dan penyempurnaan hasil">
+        <div class="right-panel-head">
+          <span class="rp-badge">✨ Penyempurnaan Otomatis</span>
+          <p>Tingkatkan kekuatan tepi, detail, dan kebersihan warna cutout.</p>
         </div>
 
-        <!-- Unified Brush Studio Dock -->
-        <section class="brush-dock" id="brushDock" aria-label="Studio Kuas dan Riwayat">
-          <div class="brush-dock-head">
-            <div class="brush-dock-title">
-              <h3>Studio Kuas Selektif</h3>
-              <span class="selection-pill" id="matteSelectionCount">Menunggu hasil BG removal</span>
-            </div>
-            <div class="history-actions">
-              <button class="icon-action-btn" id="globalUndoBtn" type="button" title="Urungkan (Ctrl+Z)" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4.5 9H14a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Undo</span>
-              </button>
-              <button class="icon-action-btn" id="globalRedoBtn" type="button" title="Ulangi (Ctrl+Y)" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5m4.5 5H10a6 6 0 0 0 0 12h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Redo</span>
-              </button>
-              <button class="icon-action-btn active" id="globalPreviewBtn" type="button" aria-pressed="true" title="Tampilkan/sembunyikan warna seleksi kuas" disabled>
-                <span>Mask: AKTIF</span>
-              </button>
-              <button class="icon-action-btn danger-quiet" id="matteClearBtn" type="button" title="Hapus seluruh sapuan kuas dan kembalikan hasil AI asli" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m3.5 3v6m5-6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Reset Kuas</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="brush-tool-grid" role="toolbar" aria-label="Pilih alat kuas">
-            <button class="brush-tool-btn" id="mattePaintBtn" data-tool="paint" type="button" disabled title="Haluskan rambut/bulu dengan MODNet (B)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.2 6.2 3.6 3.6M4 20l4.8-1.1 10.9-10.8a2.55 2.55 0 0 0-3.6-3.6L5.3 15.3 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="tool-text">Haluskan Rambut</span>
-              <kbd>B</kbd>
-            </button>
-            <button class="brush-tool-btn" id="matteRestoreBtn" data-tool="restore" type="button" disabled title="Pulihkan bagian objek yang terhapus (R)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.1 11.1M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="tool-text">Pulihkan Objek</span>
-              <kbd>R</kbd>
-            </button>
-            <button class="brush-tool-btn" id="matteBgRemoveBtn" data-tool="background" type="button" disabled title="Hapus area background yang masih tersisa (X)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-              <span class="tool-text">Hapus Latar</span>
-              <kbd>X</kbd>
-            </button>
-            <button class="brush-tool-btn" id="solidBrushBtn" data-tool="solid" type="button" disabled title="Kuas Area Solid: pulihkan opasitas, hapus, atau atur transparansi (S)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V7l-8-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              <span class="tool-text">Area Solid</span>
-              <kbd>S</kbd>
-            </button>
-            <button class="brush-tool-btn" id="magicWandBtn" data-tool="wand" type="button" disabled title="Magic Wand: pilih area warna serupa dalam 1 klik (W)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-1 3-3 1 3 1 1 3 1-3 3-1-3-1-1-3ZM5 19l8.5-8.5M11.5 8.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="tool-text">Magic Wand</span>
-              <kbd>W</kbd>
-            </button>
-            <button class="brush-tool-btn" id="matteEraseBtn" data-tool="erase" type="button" disabled title="Hapus sapuan kuas aktif dan kembalikan ke hasil AI (E)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.2 4.8 12 12a2 2 0 0 1 0 2.8l-.6.6H9.2l-6-6a2 2 0 0 1 0-2.8l4-6a2 2 0 0 1 0-.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.3 20h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              <span class="tool-text">Penghapus Kuas</span>
-              <kbd>E</kbd>
-            </button>
-          </div>
-
-          <div class="solid-subbar hidden" id="solidBrushSubbar">
-            <span class="subbar-label">Aksi Area Solid:</span>
-            <div class="segmented" role="group" aria-label="Aksi brush area solid">
-              <button type="button" id="solidBrushRestoreBtn" class="active" data-action="restore" aria-pressed="true" disabled>Pulihkan Opasitas</button>
-              <button type="button" id="solidBrushDeleteBtn" data-action="delete" aria-pressed="false" disabled>Hapus Alpha</button>
-              <button type="button" id="solidBrushTransparencyBtn" data-action="transparency" aria-pressed="false" disabled>Transparansi</button>
-            </div>
-            <label class="range-pill hidden" id="solidTransparencyControl" for="solidTransparency" style="flex:1 1 200px;">
-              <span>Transparansi</span>
-              <input id="solidTransparency" type="range" min="0" max="100" step="5" value="50" disabled>
-              <strong id="solidTransparencyValue">50%</strong>
-            </label>
-          </div>
-
-          <div class="wand-subbar hidden" id="magicWandSubbar">
-            <span class="subbar-label">Magic Wand:</span>
-            <div class="segmented" role="group" aria-label="Aksi klik Magic Wand">
-              <button type="button" id="wandActionRemoveBtn" class="active" data-wand-action="remove" aria-pressed="true" disabled>Hapus Latar</button>
-              <button type="button" id="wandActionRestoreBtn" data-wand-action="restore" aria-pressed="false" disabled>Pulihkan Objek</button>
-            </div>
-            <label class="range-pill" for="wandTolerance" style="flex:1 1 190px;">
-              <span>Toleransi</span>
-              <input id="wandTolerance" type="range" min="1" max="100" step="1" value="28" disabled>
-              <strong id="wandToleranceValue">28</strong>
-            </label>
-            <label class="checkbox-row" for="wandContiguous" title="Hanya pilih piksel yang saling terhubung dari titik klik">
-              <input type="checkbox" id="wandContiguous" checked disabled>
-              <span>Berdampingan (Contiguous)</span>
-            </label>
-          </div>
-
-          <div class="brush-params-row">
-            <label class="range-pill" for="globalBrushSize">
-              <span>Ukuran</span>
-              <input id="globalBrushSize" type="range" min="8" max="320" step="2" value="72" disabled>
-              <strong id="globalBrushSizeValue">72 px</strong>
-            </label>
-            <div class="segmented" role="group" aria-label="Bentuk kuas">
-              <button type="button" id="globalBrushHardBtn" class="active" aria-pressed="true" disabled>Tegas</button>
-              <button type="button" id="globalBrushSoftBtn" aria-pressed="false" disabled>Lembut</button>
-            </div>
-            <label class="range-pill" id="matteStrengthControl" for="matteStrength">
-              <span id="matteStrengthLabel">Intensitas</span>
-              <input id="matteStrength" type="range" min="0" max="100" step="5" value="70" disabled>
-              <strong id="matteStrengthValue">70%</strong>
-            </label>
-          </div>
-
-          <div class="brush-help" id="matteHelp">
-            Setelah background dihapus, pilih salah satu kuas di atas lalu sapukan di area <strong>SEBELUM</strong>. Klik ulang ikon kuas yang aktif untuk kembali ke mode geser/normal.
-          </div>
-        </section>
-
-        <!-- Balanced 2x2 Automatic & Post-Processing Grid -->
-        <section class="enhancement-grid" aria-label="Penyempurnaan otomatis dan pasca-proses">
-          <article class="enh-card emerald">
+        <section class="enhancement-stack">
+          <article class="enh-card sky">
             <div class="enh-head">
               <div>
-                <h4>Proteksi Area Solid Otomatis</h4>
-                <p>Pulihkan opasitas bagian inti objek terbesar dari foto asli tanpa mengubah tepi rambut.</p>
+                <h4>🛡️ Proteksi Area Solid</h4>
+                <p>Pulihkan opasitas bagian inti objek terbesar dari foto asli tanpa mengubah rambut.</p>
               </div>
             </div>
             <div class="enh-controls">
@@ -333,80 +398,83 @@
                 <input id="solidProtectStrength" type="range" min="10" max="100" step="5" value="100" disabled>
                 <strong id="solidProtectValue">100%</strong>
               </label>
-              <button class="btn btn-enh emerald" id="solidProtectBtn" type="button" disabled>✦ Lindungi Otomatis</button>
+              <div class="enh-btn-row">
+                <button class="btn btn-enh blue full" id="solidProtectBtn" type="button" disabled>✦ Lindungi Otomatis</button>
+              </div>
             </div>
             <p class="enh-hint">Cocok jika bagian pakaian, wajah, atau benda padat tampak sedikit menerawang.</p>
           </article>
 
-          <article class="enh-card blue">
+          <article class="enh-card indigo">
             <div class="enh-head">
               <div>
-                <h4>Penajaman Detail Warna</h4>
-                <p>Meningkatkan ketajaman tekstur warna secara halus tanpa mengubah bentuk alpha.</p>
+                <h4>✨ Penajaman Detail Warna</h4>
+                <p>Mempertajam tekstur dan detail objek tanpa halo di batas transparansi.</p>
               </div>
             </div>
             <div class="enh-controls">
               <label class="range-pill" for="sharpenStrength">
-                <span>Intensitas</span>
+                <span>Kekuatan</span>
                 <input id="sharpenStrength" type="range" min="0" max="100" step="5" value="35" disabled>
                 <strong id="sharpenValue">35%</strong>
               </label>
-              <button class="btn btn-enh blue" id="applySharpenBtn" type="button" disabled>Terapkan</button>
-              <button class="tool-btn" id="resetSharpenBtn" type="button" disabled>Reset</button>
+              <div class="enh-btn-row">
+                <button class="btn btn-enh blue" id="applySharpenBtn" type="button" disabled>Terapkan</button>
+                <button class="tool-btn" id="resetSharpenBtn" type="button" disabled>Reset</button>
+              </div>
             </div>
-            <p class="enh-hint" id="sharpenHint">Opsional. Mulai dari 25–40% jika foto terasa sedikit lunak.</p>
+            <p class="enh-hint" id="sharpenHint">Opsional. 25–45% untuk ketajaman natural, hingga 100% untuk detail ekstra kuat.</p>
           </article>
 
-          <article class="enh-card teal">
+          <article class="enh-card cyan">
             <div class="enh-head">
               <div>
-                <h4>Penajaman Tepi Alpha</h4>
-                <p>Mempertegas transisi alpha di batas objek agar cutout tidak tampak buram.</p>
+                <h4>✂️ Penajaman Tepi Alpha</h4>
+                <p>Mempertegas batas alpha agar pinggiran objek bebas buram dan lebih solid.</p>
               </div>
             </div>
             <div class="enh-controls">
               <label class="range-pill" for="edgeSharpenStrength">
-                <span>Intensitas</span>
+                <span>Kekuatan</span>
                 <input id="edgeSharpenStrength" type="range" min="0" max="100" step="5" value="30" disabled>
                 <strong id="edgeSharpenValue">30%</strong>
               </label>
-              <button class="btn btn-enh teal" id="applyEdgeSharpenBtn" type="button" disabled>Terapkan</button>
-              <button class="tool-btn" id="resetEdgeSharpenBtn" type="button" disabled>Reset</button>
+              <div class="enh-btn-row">
+                <button class="btn btn-enh blue" id="applyEdgeSharpenBtn" type="button" disabled>Terapkan</button>
+                <button class="tool-btn" id="resetEdgeSharpenBtn" type="button" disabled>Reset</button>
+              </div>
             </div>
-            <p class="enh-hint" id="edgeSharpenHint">Opsional. Mulai dari 20–35%; terlalu tinggi bisa mengikis helai rambut halus.</p>
+            <p class="enh-hint" id="edgeSharpenHint">Opsional. 20–40% untuk tepi rapi; 70–100% membuat batas sangat tegas.</p>
           </article>
 
-          <article class="enh-card amber">
+          <article class="enh-card rose">
             <div class="enh-head">
               <div>
-                <h4>Bersihkan Halo Warna</h4>
-                <p>Mengurangi kontaminasi warna latar di piksel tepi semi-transparan.</p>
+                <h4>🌸 Bersihkan Halo Warna</h4>
+                <p>Menghilangkan sisa warna background di pinggiran rambut &amp; tepi semi-transparan.</p>
               </div>
             </div>
             <div class="enh-controls">
               <label class="range-pill" for="fringeCleanupStrength">
-                <span>Intensitas</span>
+                <span>Kekuatan</span>
                 <input id="fringeCleanupStrength" type="range" min="0" max="100" step="5" value="35" disabled>
                 <strong id="fringeCleanupValue">35%</strong>
               </label>
-              <button class="btn btn-enh amber" id="applyFringeCleanupBtn" type="button" disabled>Terapkan</button>
-              <button class="tool-btn" id="resetFringeCleanupBtn" type="button" disabled>Reset</button>
+              <div class="enh-btn-row">
+                <button class="btn btn-enh pink" id="applyFringeCleanupBtn" type="button" disabled>Terapkan</button>
+                <button class="tool-btn" id="resetFringeCleanupBtn" type="button" disabled>Reset</button>
+              </div>
             </div>
-            <p class="enh-hint" id="fringeCleanupHint">Opsional. Alpha tetap utuh; disarankan mulai dari 25–40%.</p>
+            <p class="enh-hint" id="fringeCleanupHint">Opsional. Alpha tetap utuh; 60–100% kuat membersihkan halo warna terang.</p>
           </article>
         </section>
-
-        <div class="preview-footer">
-          <div class="quality-note"><i></i><span id="qualityNoteText">Hasil AI asli · penajaman dan pembersihan halo bersifat opsional</span></div>
-          <span>Pemrosesan non-destruktif · Ekspor PNG / WEBP / JPG</span>
-        </div>
-      </section>
+      </aside>
     </div>
   </main>
 
   <footer class="footer">
-    <span>BG Remover Studio · ISNet + MODNet Workers · Non-Destructive Alpha Editor</span>
-    <span>Privasi terjaga · 100% Lokal di Browser</span>
+    <span>MeowBG Studio · ISNet + MODNet Workers · Non-Destructive Alpha Editor</span>
+    <span>🐾 Privasi terjaga · 100% Lokal di Browser</span>
   </footer>
 </div>
 
